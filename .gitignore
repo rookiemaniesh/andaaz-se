@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+# CDK
+cdk.out/
+.cdk.staging/
+# Node
+node_modules/
+dist/
+# Env / secrets
+.env
+.env.*
+*.pem
+# Media (keep sample videos out of git)
+*.mp4
+*.mov
+*.mkv
+samples/raw/
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
