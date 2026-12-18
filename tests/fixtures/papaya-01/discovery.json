@@ -1,0 +1,2796 @@
+{
+ "envelope": {
+  "schema_version": "1.0",
+  "recording_id": "papaya-01",
+  "run_id": "nova-full",
+  "stage": "discovery",
+  "artifact_id": "papaya-01:nova-full:discovery",
+  "input_artifact_ids": [
+   "papaya-01:nova-full:frame_index"
+  ],
+  "content_hashes": {
+   "original": "cfba8f7470fadc014b77350ace0204a3a5ef510cf8415089edec0e5183b3c36d"
+  },
+  "model_id": "us.amazon.nova-2-lite-v1:0",
+  "prompt_version": "discovery.v1",
+  "created_at": "2026-12-18T16:42:28+00:00"
+ },
+ "payload": {
+  "schema_version": "1.0",
+  "recording_id": "papaya-01",
+  "title": null,
+  "language_hint": null,
+  "duration_ms": 203569,
+  "media_ref": "papaya-01/media/original.mp4",
+  "evidence": [
+   {
+    "start_ms": 11500,
+    "end_ms": 14000,
+    "kind": "observation",
+    "id": "VD-011500-b002-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b002",
+    "scene_id": "scene-002",
+    "action_hint": "cover_or_uncover",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": null,
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person places lid on metal bowl",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F011500",
+      "pts_ms": 11500,
+      "claim": "person holds metal lid above metal bowl"
+     },
+     {
+      "frame_id": "F012000",
+      "pts_ms": 12000,
+      "claim": "person places lid on metal bowl"
+     },
+     {
+      "frame_id": "F012500",
+      "pts_ms": 12500,
+      "claim": "lid is on metal bowl"
+     },
+     {
+      "frame_id": "F013000",
+      "pts_ms": 13000,
+      "claim": "person points at metal bowl with lid"
+     },
+     {
+      "frame_id": "F013500",
+      "pts_ms": 13500,
+      "claim": "person holds handle of metal bowl"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 13500,
+    "end_ms": 24000,
+    "kind": "observation",
+    "id": "VD-013500-b003-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b003+b004",
+    "scene_id": "scene-002",
+    "action_hint": "hold_or_present",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": null,
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "hand holds and shows the bowl with fruit slices",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F013500",
+      "pts_ms": 13500,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F014000",
+      "pts_ms": 14000,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F014500",
+      "pts_ms": 14500,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F015000",
+      "pts_ms": 15000,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F015500",
+      "pts_ms": 15500,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F016000",
+      "pts_ms": 16000,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F016500",
+      "pts_ms": 16500,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F017000",
+      "pts_ms": 17000,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F017500",
+      "pts_ms": 17500,
+      "claim": "hand holding metal bowl with yellow fruit slices"
+     },
+     {
+      "frame_id": "F018000",
+      "pts_ms": 18000,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F018500",
+      "pts_ms": 18500,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F019000",
+      "pts_ms": 19000,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F019500",
+      "pts_ms": 19500,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F020000",
+      "pts_ms": 20000,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F020500",
+      "pts_ms": 20500,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F021000",
+      "pts_ms": 21000,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F021500",
+      "pts_ms": 21500,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F022000",
+      "pts_ms": 22000,
+      "claim": "hand is touching the bowl of sliced fruit"
+     },
+     {
+      "frame_id": "F023500",
+      "pts_ms": 23500,
+      "claim": "hand is touching the bowl of sliced fruit"
+     }
+    ],
+    "limitations": [
+     "merged with VD-018000-b004-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 25000,
+    "end_ms": 33000,
+    "kind": "observation",
+    "id": "VD-025000-b005-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b005+b006",
+    "scene_id": "scene-002",
+    "action_hint": "peel_or_cut",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-002/b005/pan-1",
+    "tool_track": "scene-002/b005/knife",
+    "material_description": "yellow fruit with visible seeds",
+    "ingredient_candidates": [
+     "melon"
+    ],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person peels yellow fruit using a knife | state: yellow fruit with visible seeds",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F025000",
+      "pts_ms": 25000,
+      "claim": "person holding yellow fruit slice and knife, preparing to peel"
+     },
+     {
+      "frame_id": "F025500",
+      "pts_ms": 25500,
+      "claim": "person peeling yellow fruit with knife, fruit slice in other hand"
+     },
+     {
+      "frame_id": "F026000",
+      "pts_ms": 26000,
+      "claim": "person continues peeling yellow fruit, knife in contact with fruit"
+     },
+     {
+      "frame_id": "F026500",
+      "pts_ms": 26500,
+      "claim": "person peeling yellow fruit, fruit slice visible in hand"
+     },
+     {
+      "frame_id": "F027000",
+      "pts_ms": 27000,
+      "claim": "person peeling yellow fruit, knife moving across fruit surface"
+     },
+     {
+      "frame_id": "F027500",
+      "pts_ms": 27500,
+      "claim": "person peeling yellow fruit, fruit slice being held steady"
+     },
+     {
+      "frame_id": "F028000",
+      "pts_ms": 28000,
+      "claim": "A person is peeling a yellow fruit with a knife over a metal bowl."
+     },
+     {
+      "frame_id": "F028500",
+      "pts_ms": 28500,
+      "claim": "The person continues peeling the fruit, placing the peeled pieces into the bowl."
+     },
+     {
+      "frame_id": "F029000",
+      "pts_ms": 29000,
+      "claim": "The person cuts the fruit into smaller pieces and places them into the bowl."
+     },
+     {
+      "frame_id": "F029500",
+      "pts_ms": 29500,
+      "claim": "The person continues cutting and placing the fruit pieces into the bowl."
+     },
+     {
+      "frame_id": "F030000",
+      "pts_ms": 30000,
+      "claim": "The person places more fruit pieces into the bowl."
+     },
+     {
+      "frame_id": "F030500",
+      "pts_ms": 30500,
+      "claim": "The person continues cutting and placing the fruit pieces into the bowl."
+     },
+     {
+      "frame_id": "F031000",
+      "pts_ms": 31000,
+      "claim": "The person places more fruit pieces into the bowl."
+     },
+     {
+      "frame_id": "F031500",
+      "pts_ms": 31500,
+      "claim": "The person continues cutting and placing the fruit pieces into the bowl."
+     },
+     {
+      "frame_id": "F032000",
+      "pts_ms": 32000,
+      "claim": "The person places more fruit pieces into the bowl."
+     },
+     {
+      "frame_id": "F032500",
+      "pts_ms": 32500,
+      "claim": "The person continues cutting and placing the fruit pieces into the bowl."
+     }
+    ],
+    "limitations": [
+     "merged with VD-028000-b006-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 33500,
+    "end_ms": 46500,
+    "kind": "observation",
+    "id": "VD-033500-b007-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b007+b008+b009",
+    "scene_id": "scene-002",
+    "action_hint": "peel_or_cut",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-002/b007/bowl-2",
+    "tool_track": "scene-002/b007/knife",
+    "material_description": "yellow fruit",
+    "ingredient_candidates": [
+     "fruit"
+    ],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person peels fruit with a knife",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F033500",
+      "pts_ms": 33500,
+      "claim": "person holds fruit and knife, preparing to peel"
+     },
+     {
+      "frame_id": "F034000",
+      "pts_ms": 34000,
+      "claim": "person cuts fruit with knife"
+     },
+     {
+      "frame_id": "F034500",
+      "pts_ms": 34500,
+      "claim": "person continues cutting fruit"
+     },
+     {
+      "frame_id": "F035000",
+      "pts_ms": 35000,
+      "claim": "person peels fruit with knife"
+     },
+     {
+      "frame_id": "F035500",
+      "pts_ms": 35500,
+      "claim": "person peels fruit and places pieces in bowl"
+     },
+     {
+      "frame_id": "F036000",
+      "pts_ms": 36000,
+      "claim": "person places peeled fruit pieces into bowl"
+     },
+     {
+      "frame_id": "F036500",
+      "pts_ms": 36500,
+      "claim": "person continues peeling fruit"
+     },
+     {
+      "frame_id": "F037000",
+      "pts_ms": 37000,
+      "claim": "A person is seen peeling a yellow fruit with a knife."
+     },
+     {
+      "frame_id": "F037500",
+      "pts_ms": 37500,
+      "claim": "The person continues peeling the fruit and places pieces into a metal bowl."
+     },
+     {
+      "frame_id": "F038000",
+      "pts_ms": 38000,
+      "claim": "The person continues peeling and cutting the fruit, placing pieces into the bowl."
+     },
+     {
+      "frame_id": "F038500",
+      "pts_ms": 38500,
+      "claim": "The person continues peeling and cutting the fruit, placing pieces into the bowl."
+     },
+     {
+      "frame_id": "F039000",
+      "pts_ms": 39000,
+      "claim": "The person continues peeling and cutting the fruit, placing pieces into the bowl."
+     },
+     {
+      "frame_id": "F039500",
+      "pts_ms": 39500,
+      "claim": "The person continues peeling and cutting the fruit, placing pieces into the bowl."
+     },
+     {
+      "frame_id": "F040000",
+      "pts_ms": 40000,
+      "claim": "The person continues peeling and cutting the fruit, placing pieces into the bowl."
+     },
+     {
+      "frame_id": "F040500",
+      "pts_ms": 40500,
+      "claim": "The person continues peeling and cutting the fruit, placing pieces into the bowl."
+     },
+     {
+      "frame_id": "F041000",
+      "pts_ms": 41000,
+      "claim": "The person continues peeling and cutting the fruit, placing pieces into the bowl."
+     },
+     {
+      "frame_id": "F041500",
+      "pts_ms": 41500,
+      "claim": "A person is holding an orange fruit over a metal bowl, preparing to peel it."
+     },
+     {
+      "frame_id": "F042000",
+      "pts_ms": 42000,
+      "claim": "The person continues to peel the orange fruit, placing the peeled pieces into the bowl."
+     },
+     {
+      "frame_id": "F042500",
+      "pts_ms": 42500,
+      "claim": "The person uses a knife to peel the orange fruit, placing the peeled pieces into the bowl."
+     },
+     {
+      "frame_id": "F043000",
+      "pts_ms": 43000,
+      "claim": "The person continues to peel the orange fruit, using a knife to remove the skin."
+     },
+     {
+      "frame_id": "F043500",
+      "pts_ms": 43500,
+      "claim": "The person continues to peel the orange fruit, placing the peeled pieces into the bowl."
+     },
+     {
+      "frame_id": "F044000",
+      "pts_ms": 44000,
+      "claim": "The person continues to peel the orange fruit, using a knife to remove the skin."
+     },
+     {
+      "frame_id": "F044500",
+      "pts_ms": 44500,
+      "claim": "The person continues to peel the orange fruit, placing the peeled pieces into the bowl."
+     },
+     {
+      "frame_id": "F045000",
+      "pts_ms": 45000,
+      "claim": "The person continues to peel the orange fruit, using a knife to remove the skin."
+     },
+     {
+      "frame_id": "F045500",
+      "pts_ms": 45500,
+      "claim": "The person continues to peel the orange fruit, placing the peeled pieces into the bowl."
+     },
+     {
+      "frame_id": "F046000",
+      "pts_ms": 46000,
+      "claim": "The person continues to peel the orange fruit, using a knife to remove the skin."
+     }
+    ],
+    "limitations": [
+     "merged with VD-037000-b008-0 across a batch boundary",
+     "merged with VD-041500-b009-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 46000,
+    "end_ms": 47000,
+    "kind": "observation",
+    "id": "VD-046000-b010-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b010",
+    "scene_id": "scene-002",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": "scene-002/b010/bowl-1",
+    "target_track": "scene-002/b010/cup-1",
+    "tool_track": "scene-002/b010/hand",
+    "material_description": "yellow chunks",
+    "ingredient_candidates": [],
+    "count": 1,
+    "possible_count": null,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "person adds yellow chunks from bowl-1 into cup-1",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F046000",
+      "pts_ms": 46000,
+      "claim": "hand holding bowl-1 over cup-1, yellow chunks visible"
+     },
+     {
+      "frame_id": "F046500",
+      "pts_ms": 46500,
+      "claim": "hand moving bowl-1, yellow chunks falling into cup-1"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 47000,
+    "end_ms": 51000,
+    "kind": "observation",
+    "id": "VD-047000-b010-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b010",
+    "scene_id": "scene-002",
+    "action_hint": "hold_or_present",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": "scene-002/b010/hand",
+    "material_description": "yellow chunks",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person holds bowl-1 showing its contents",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F047000",
+      "pts_ms": 47000,
+      "claim": "person holding bowl-1 with yellow chunks"
+     },
+     {
+      "frame_id": "F047500",
+      "pts_ms": 47500,
+      "claim": "person holding bowl-1, showing yellow chunks"
+     },
+     {
+      "frame_id": "F048000",
+      "pts_ms": 48000,
+      "claim": "person holding bowl-1, showing yellow chunks"
+     },
+     {
+      "frame_id": "F048500",
+      "pts_ms": 48500,
+      "claim": "person holding bowl-1, showing yellow chunks"
+     },
+     {
+      "frame_id": "F049000",
+      "pts_ms": 49000,
+      "claim": "person holding bowl-1, showing yellow chunks"
+     },
+     {
+      "frame_id": "F049500",
+      "pts_ms": 49500,
+      "claim": "person holding bowl-1, showing yellow chunks"
+     },
+     {
+      "frame_id": "F050000",
+      "pts_ms": 50000,
+      "claim": "person holding bowl-1, showing yellow chunks"
+     },
+     {
+      "frame_id": "F050500",
+      "pts_ms": 50500,
+      "claim": "person holding bowl-1, showing yellow chunks"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 55500,
+    "end_ms": 65000,
+    "kind": "observation",
+    "id": "VD-055500-b012-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b012+b013",
+    "scene_id": "scene-002",
+    "action_hint": "cover_or_uncover",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": null,
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person holds lid over bowl-1",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F055500",
+      "pts_ms": 55500,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F056000",
+      "pts_ms": 56000,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F056500",
+      "pts_ms": 56500,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F057000",
+      "pts_ms": 57000,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F057500",
+      "pts_ms": 57500,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F058000",
+      "pts_ms": 58000,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F058500",
+      "pts_ms": 58500,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F059000",
+      "pts_ms": 59000,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F059500",
+      "pts_ms": 59500,
+      "claim": "person holds lid over bowl-1"
+     },
+     {
+      "frame_id": "F060000",
+      "pts_ms": 60000,
+      "claim": "person holds open lid of metal cup showing thick orange mixture inside"
+     },
+     {
+      "frame_id": "F060500",
+      "pts_ms": 60500,
+      "claim": "person holds open lid of metal cup showing thick orange mixture inside"
+     },
+     {
+      "frame_id": "F061000",
+      "pts_ms": 61000,
+      "claim": "person holds open lid of metal cup showing thick orange mixture inside"
+     },
+     {
+      "frame_id": "F061500",
+      "pts_ms": 61500,
+      "claim": "person holds open lid of metal cup showing thick orange mixture inside"
+     },
+     {
+      "frame_id": "F062000",
+      "pts_ms": 62000,
+      "claim": "person holds open lid of metal cup showing thick orange mixture inside"
+     },
+     {
+      "frame_id": "F062500",
+      "pts_ms": 62500,
+      "claim": "person holds open lid of metal cup showing thick orange mixture inside"
+     },
+     {
+      "frame_id": "F063000",
+      "pts_ms": 63000,
+      "claim": "person holds open lid of metal cup showing thick orange mixture inside"
+     },
+     {
+      "frame_id": "F063500",
+      "pts_ms": 63500,
+      "claim": "person places lid back onto metal cup containing thick orange mixture"
+     },
+     {
+      "frame_id": "F064000",
+      "pts_ms": 64000,
+      "claim": "metal cup with lid placed on counter, thick orange mixture visible inside"
+     },
+     {
+      "frame_id": "F064500",
+      "pts_ms": 64500,
+      "claim": "metal cup with lid placed on counter, thick orange mixture visible inside"
+     }
+    ],
+    "limitations": [
+     "merged with VD-060000-b013-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 66000,
+    "end_ms": 70000,
+    "kind": "observation",
+    "id": "VD-066000-b014-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b014+b015",
+    "scene_id": "scene-003",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b014/pan-2",
+    "tool_track": "scene-003/b014/hand",
+    "material_description": "small pieces of food",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": 2,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A hand holds small pieces of food and adds them to the pan",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F066000",
+      "pts_ms": 66000,
+      "claim": "hand holding small pieces of food above the pan"
+     },
+     {
+      "frame_id": "F066500",
+      "pts_ms": 66500,
+      "claim": "hand holding small pieces of food above the pan"
+     },
+     {
+      "frame_id": "F067000",
+      "pts_ms": 67000,
+      "claim": "hand holding small pieces of food above the pan"
+     },
+     {
+      "frame_id": "F067500",
+      "pts_ms": 67500,
+      "claim": "hand holding small pieces of food above the pan"
+     },
+     {
+      "frame_id": "F068000",
+      "pts_ms": 68000,
+      "claim": "hand holding small pieces of food above the pan"
+     },
+     {
+      "frame_id": "F068500",
+      "pts_ms": 68500,
+      "claim": "hand holding small pieces of food above the pan"
+     },
+     {
+      "frame_id": "F069000",
+      "pts_ms": 69000,
+      "claim": "hand holding small pieces of yellow material and black specks above the pan"
+     },
+     {
+      "frame_id": "F069500",
+      "pts_ms": 69500,
+      "claim": "hand placing the yellow material and black specks into the pan"
+     }
+    ],
+    "limitations": [
+     "merged with VD-069000-b015-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 70000,
+    "end_ms": 71000,
+    "kind": "observation",
+    "id": "VD-070000-b015-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b015",
+    "scene_id": "scene-003",
+    "action_hint": "heat_change",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": "scene-003/b015/burner",
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "The stove burner is ignited, starting to heat the pan",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F070000",
+      "pts_ms": 70000,
+      "claim": "hand igniting the stove burner under the pan"
+     },
+     {
+      "frame_id": "F070500",
+      "pts_ms": 70500,
+      "claim": "flame visible under the pan, burner ignited"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 71000,
+    "end_ms": 75500,
+    "kind": "observation",
+    "id": "VD-071000-b015-2",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b015+b016",
+    "scene_id": "scene-003",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b015/pan-1",
+    "tool_track": "scene-003/b015/spoon-1",
+    "material_description": "yellow granules",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A spoon stirs the contents of the pan",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F071000",
+      "pts_ms": 71000,
+      "claim": "spoon entering the pan and stirring the yellow material"
+     },
+     {
+      "frame_id": "F071500",
+      "pts_ms": 71500,
+      "claim": "spoon continues stirring the yellow material in the pan"
+     },
+     {
+      "frame_id": "F072000",
+      "pts_ms": 72000,
+      "claim": "spoon still stirring the yellow material in the pan"
+     },
+     {
+      "frame_id": "F072500",
+      "pts_ms": 72500,
+      "claim": "spoon continues to stir the yellow material in the pan"
+     },
+     {
+      "frame_id": "F073000",
+      "pts_ms": 73000,
+      "claim": "spoon still stirring the yellow material in the pan"
+     },
+     {
+      "frame_id": "F073500",
+      "pts_ms": 73500,
+      "claim": "A person stirs a small amount of yellow, solid material in the pan with a metal spoon."
+     },
+     {
+      "frame_id": "F074000",
+      "pts_ms": 74000,
+      "claim": "The stirring continues, showing the yellow solid being mixed into the oil."
+     },
+     {
+      "frame_id": "F074500",
+      "pts_ms": 74500,
+      "claim": "The stirring continues, with the yellow solid still visible in the oil."
+     },
+     {
+      "frame_id": "F075000",
+      "pts_ms": 75000,
+      "claim": "The stirring stops, and the yellow solid is still visible in the oil."
+     }
+    ],
+    "limitations": [
+     "merged with VD-073500-b016-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 76000,
+    "end_ms": 81500,
+    "kind": "observation",
+    "id": "VD-076000-b016-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b016+b017",
+    "scene_id": "scene-003",
+    "action_hint": "pour",
+    "phase": null,
+    "source_track": "scene-003/b016/cup-1",
+    "target_track": "scene-003/b016/pan-1",
+    "tool_track": null,
+    "material_description": "orange liquid",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": 2,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A person pours an orange liquid from a metal cup into the pan. | state: orange liquid being added to the pan with oil and yellow solid",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F076000",
+      "pts_ms": 76000,
+      "claim": "A person holds a metal cup containing orange liquid above the pan."
+     },
+     {
+      "frame_id": "F076500",
+      "pts_ms": 76500,
+      "claim": "The person begins to pour the orange liquid from the cup into the pan."
+     },
+     {
+      "frame_id": "F077000",
+      "pts_ms": 77000,
+      "claim": "The pouring continues, with the orange liquid flowing into the pan."
+     },
+     {
+      "frame_id": "F077500",
+      "pts_ms": 77500,
+      "claim": "The pouring continues, with the orange liquid still flowing into the pan."
+     },
+     {
+      "frame_id": "F078000",
+      "pts_ms": 78000,
+      "claim": "metal cup tilted over pan, orange liquid flowing"
+     },
+     {
+      "frame_id": "F078500",
+      "pts_ms": 78500,
+      "claim": "metal cup still tilted, orange liquid flowing into pan"
+     },
+     {
+      "frame_id": "F079000",
+      "pts_ms": 79000,
+      "claim": "metal cup still tilted, orange liquid flowing into pan"
+     },
+     {
+      "frame_id": "F079500",
+      "pts_ms": 79500,
+      "claim": "metal cup still tilted, orange liquid flowing into pan"
+     },
+     {
+      "frame_id": "F080000",
+      "pts_ms": 80000,
+      "claim": "metal cup still tilted, orange liquid flowing into pan"
+     },
+     {
+      "frame_id": "F080500",
+      "pts_ms": 80500,
+      "claim": "metal cup still tilted, orange liquid flowing into pan"
+     },
+     {
+      "frame_id": "F081000",
+      "pts_ms": 81000,
+      "claim": "metal cup lifted, orange liquid fully poured into pan"
+     }
+    ],
+    "limitations": [
+     "merged with VD-078000-b017-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 81500,
+    "end_ms": 82000,
+    "kind": "observation",
+    "id": "VD-081500-b017-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b017",
+    "scene_id": "scene-003",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b017/pan-1",
+    "tool_track": "scene-003/b017/spoon",
+    "material_description": "orange liquid",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person stirs orange liquid in pan with metal spoon | state: orange liquid being stirred",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F081500",
+      "pts_ms": 81500,
+      "claim": "metal spoon stirring orange liquid in pan"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 82000,
+    "end_ms": 87500,
+    "kind": "observation",
+    "id": "VD-082000-b017-2",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b017+b018",
+    "scene_id": "scene-003",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": null,
+    "material_description": "white granules",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person adds small white granules to their hand | state: white granules in hand",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F082000",
+      "pts_ms": 82000,
+      "claim": "person holding small white granules in hand"
+     },
+     {
+      "frame_id": "F082500",
+      "pts_ms": 82500,
+      "claim": "person holds a small amount of white granules above a pan containing a yellow-orange mixture"
+     },
+     {
+      "frame_id": "F083000",
+      "pts_ms": 83000,
+      "claim": "person holds white granules above the pan"
+     },
+     {
+      "frame_id": "F083500",
+      "pts_ms": 83500,
+      "claim": "person drops white granules into the pan and stirs the mixture"
+     },
+     {
+      "frame_id": "F084000",
+      "pts_ms": 84000,
+      "claim": "person continues adding white granules and stirring"
+     },
+     {
+      "frame_id": "F084500",
+      "pts_ms": 84500,
+      "claim": "person adds more white granules and stirs"
+     },
+     {
+      "frame_id": "F085000",
+      "pts_ms": 85000,
+      "claim": "person adds more white granules and stirs"
+     },
+     {
+      "frame_id": "F085500",
+      "pts_ms": 85500,
+      "claim": "person adds more white granules and stirs"
+     },
+     {
+      "frame_id": "F086000",
+      "pts_ms": 86000,
+      "claim": "person adds more white granules and stirs"
+     },
+     {
+      "frame_id": "F086500",
+      "pts_ms": 86500,
+      "claim": "person adds more white granules and stirs"
+     },
+     {
+      "frame_id": "F087000",
+      "pts_ms": 87000,
+      "claim": "pan continues to contain the yellow-orange mixture with white granules stirred in"
+     }
+    ],
+    "limitations": [
+     "merged with VD-082500-b018-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 92500,
+    "end_ms": 103000,
+    "kind": "observation",
+    "id": "VD-092500-b019-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b019+b020+b021",
+    "scene_id": "scene-003",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b019/pan-1",
+    "tool_track": "scene-003/b019/spoon-1",
+    "material_description": "yellow-orange paste",
+    "ingredient_candidates": [
+     "egg"
+    ],
+    "count": null,
+    "possible_count": 2,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A person adds a slice of egg to the pan using a spoon | state: yellow-orange paste",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F092500",
+      "pts_ms": 92500,
+      "claim": "person holds a plate with yellow liquid and a spoon, preparing to transfer"
+     },
+     {
+      "frame_id": "F093000",
+      "pts_ms": 93000,
+      "claim": "person tilts plate and begins transferring yellow liquid into pan with spoon"
+     },
+     {
+      "frame_id": "F093500",
+      "pts_ms": 93500,
+      "claim": "person continues transferring yellow liquid from plate to pan"
+     },
+     {
+      "frame_id": "F094000",
+      "pts_ms": 94000,
+      "claim": "person continues transferring yellow liquid from plate to pan"
+     },
+     {
+      "frame_id": "F094500",
+      "pts_ms": 94500,
+      "claim": "person continues transferring yellow liquid from plate to pan"
+     },
+     {
+      "frame_id": "F095000",
+      "pts_ms": 95000,
+      "claim": "person continues transferring yellow liquid from plate to pan"
+     },
+     {
+      "frame_id": "F095500",
+      "pts_ms": 95500,
+      "claim": "person continues transferring yellow liquid from plate to pan"
+     },
+     {
+      "frame_id": "F096000",
+      "pts_ms": 96000,
+      "claim": "person continues transferring yellow liquid from plate to pan"
+     },
+     {
+      "frame_id": "F096500",
+      "pts_ms": 96500,
+      "claim": "person continues transferring yellow liquid from plate to pan"
+     },
+     {
+      "frame_id": "F097000",
+      "pts_ms": 97000,
+      "claim": "person holds plate with egg mixture and spoon over pan"
+     },
+     {
+      "frame_id": "F097500",
+      "pts_ms": 97500,
+      "claim": "person tilts plate and uses spoon to transfer egg mixture into pan"
+     },
+     {
+      "frame_id": "F098000",
+      "pts_ms": 98000,
+      "claim": "person continues transferring egg mixture from plate to pan"
+     },
+     {
+      "frame_id": "F098500",
+      "pts_ms": 98500,
+      "claim": "person still transferring egg mixture from plate to pan"
+     },
+     {
+      "frame_id": "F099000",
+      "pts_ms": 99000,
+      "claim": "person continues transferring egg mixture from plate to pan"
+     },
+     {
+      "frame_id": "F099500",
+      "pts_ms": 99500,
+      "claim": "person continues transferring egg mixture from plate to pan"
+     },
+     {
+      "frame_id": "F100000",
+      "pts_ms": 100000,
+      "claim": "person continues transferring egg mixture from plate to pan"
+     },
+     {
+      "frame_id": "F100500",
+      "pts_ms": 100500,
+      "claim": "person finishes transferring egg mixture from plate to pan"
+     },
+     {
+      "frame_id": "F101000",
+      "pts_ms": 101000,
+      "claim": "plate is empty, egg mixture is in pan"
+     },
+     {
+      "frame_id": "F101500",
+      "pts_ms": 101500,
+      "claim": "pan with egg mixture is on stove"
+     }
+    ],
+    "limitations": [
+     "count downgraded: fewer than two supporting frames",
+     "merged with VD-092500-b020-0 across a batch boundary",
+     "review: event split across batches; count needs inspection",
+     "merged with VD-097000-b021-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 101500,
+    "end_ms": 115000,
+    "kind": "observation",
+    "id": "VD-101500-b022-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b022+b023+b024",
+    "scene_id": "scene-003",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": "scene-003/b022/spatula-1",
+    "material_description": "yellow-orange",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "The yellow-orange mixture in the pan is being stirred with a long metal spatula | state: viscous, slightly bubbling",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F101500",
+      "pts_ms": 101500,
+      "claim": "Pan on stove with yellow-orange mixture being stirred by a long metal spatula"
+     },
+     {
+      "frame_id": "F103000",
+      "pts_ms": 103000,
+      "claim": "Continued stirring of the yellow-orange mixture in the pan"
+     },
+     {
+      "frame_id": "F103500",
+      "pts_ms": 103500,
+      "claim": "Stirring continues, the mixture appears slightly thicker"
+     },
+     {
+      "frame_id": "F104000",
+      "pts_ms": 104000,
+      "claim": "Stirring continues, the mixture shows slight bubbling"
+     },
+     {
+      "frame_id": "F104500",
+      "pts_ms": 104500,
+      "claim": "Stirring continues, the mixture appears more homogeneous"
+     },
+     {
+      "frame_id": "F105000",
+      "pts_ms": 105000,
+      "claim": "Stirring continues, the mixture shows slight bubbling"
+     },
+     {
+      "frame_id": "F105500",
+      "pts_ms": 105500,
+      "claim": "Stirring continues, the mixture appears slightly thicker"
+     },
+     {
+      "frame_id": "F106000",
+      "pts_ms": 106000,
+      "claim": "Stirring continues, the mixture shows slight bubbling"
+     },
+     {
+      "frame_id": "F106500",
+      "pts_ms": 106500,
+      "claim": "Stirring continues, the mixture appears more homogeneous"
+     },
+     {
+      "frame_id": "F107000",
+      "pts_ms": 107000,
+      "claim": "spoon stirring yellow mixture in pan"
+     },
+     {
+      "frame_id": "F107500",
+      "pts_ms": 107500,
+      "claim": "spoon stirring yellow mixture in pan"
+     },
+     {
+      "frame_id": "F108000",
+      "pts_ms": 108000,
+      "claim": "spoon stirring yellow mixture in pan"
+     },
+     {
+      "frame_id": "F111500",
+      "pts_ms": 111500,
+      "claim": "A large stainless steel pan on a gas stove burner contains a yellow-orange mixture being stirred with a long metal spatula."
+     },
+     {
+      "frame_id": "F112000",
+      "pts_ms": 112000,
+      "claim": "The yellow-orange mixture continues to be stirred in the pan, showing slight bubbling."
+     },
+     {
+      "frame_id": "F112500",
+      "pts_ms": 112500,
+      "claim": "The stirring action persists, with the mixture maintaining its yellow-orange color and slight bubbling."
+     },
+     {
+      "frame_id": "F113000",
+      "pts_ms": 113000,
+      "claim": "The stirring continues, with the mixture still yellow-orange and slightly bubbling."
+     },
+     {
+      "frame_id": "F113500",
+      "pts_ms": 113500,
+      "claim": "The stirring action remains consistent, with the mixture still yellow-orange and slightly bubbling."
+     },
+     {
+      "frame_id": "F114500",
+      "pts_ms": 114500,
+      "claim": "The stirring continues, with the mixture still yellow-orange and slightly bubbling."
+     }
+    ],
+    "limitations": [
+     "merged with VD-107000-b023-1 across a batch boundary",
+     "merged with VD-111500-b024-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 108500,
+    "end_ms": 112000,
+    "kind": "observation",
+    "id": "VD-108500-b023-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b023",
+    "scene_id": "scene-003",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b023/pan-1",
+    "tool_track": null,
+    "material_description": "clear liquid",
+    "ingredient_candidates": [],
+    "count": 1,
+    "possible_count": null,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A person pours a liquid from a metal container into the pan containing a yellow mixture | state: yellow mixture with visible bubbles",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F108500",
+      "pts_ms": 108500,
+      "claim": "hand holding a metal container tilted over the pan"
+     },
+     {
+      "frame_id": "F109000",
+      "pts_ms": 109000,
+      "claim": "liquid pouring from container into pan"
+     },
+     {
+      "frame_id": "F109500",
+      "pts_ms": 109500,
+      "claim": "liquid pouring from container into pan"
+     },
+     {
+      "frame_id": "F110000",
+      "pts_ms": 110000,
+      "claim": "liquid pouring from container into pan"
+     },
+     {
+      "frame_id": "F110500",
+      "pts_ms": 110500,
+      "claim": "liquid pouring from container into pan"
+     },
+     {
+      "frame_id": "F111000",
+      "pts_ms": 111000,
+      "claim": "container empty, liquid fully poured into pan"
+     },
+     {
+      "frame_id": "F111500",
+      "pts_ms": 111500,
+      "claim": "pan with yellow mixture and spoon inside"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 115000,
+    "end_ms": 117000,
+    "kind": "observation",
+    "id": "VD-115000-b024-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b024",
+    "scene_id": "scene-004",
+    "action_hint": "hold_or_present",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": null,
+    "material_description": "yellow-orange",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A metal cup containing a yellow-orange mixture is held and presented, with a hand visible holding the cup. | state: viscous, slightly chunky",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F115000",
+      "pts_ms": 115000,
+      "claim": "A metal cup with a white handle contains a yellow-orange mixture, placed on a black countertop next to a round plate with a yellow-orange circular pattern."
+     },
+     {
+      "frame_id": "F115500",
+      "pts_ms": 115500,
+      "claim": "The metal cup with the yellow-orange mixture is still on the countertop, with a hand visible near it."
+     },
+     {
+      "frame_id": "F116000",
+      "pts_ms": 116000,
+      "claim": "A hand is seen holding the metal cup containing the yellow-orange mixture, presenting it."
+     },
+     {
+      "frame_id": "F116500",
+      "pts_ms": 116500,
+      "claim": "The metal cup with the yellow-orange mixture is being held by a hand, with another metal cup containing a white liquid visible in the background."
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 117000,
+    "end_ms": 120000,
+    "kind": "observation",
+    "id": "VD-117000-b025-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b025",
+    "scene_id": "scene-004",
+    "action_hint": "pour",
+    "phase": null,
+    "source_track": "scene-004/b025/bowl-2",
+    "target_track": "scene-004/b025/bowl-1",
+    "tool_track": null,
+    "material_description": "white liquid",
+    "ingredient_candidates": [],
+    "count": 1,
+    "possible_count": null,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "white liquid is poured from bowl-2 into bowl-1",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F117000",
+      "pts_ms": 117000,
+      "claim": "white liquid is being poured from bowl-2 into bowl-1"
+     },
+     {
+      "frame_id": "F117500",
+      "pts_ms": 117500,
+      "claim": "white liquid is being poured from bowl-2 into bowl-1"
+     },
+     {
+      "frame_id": "F118000",
+      "pts_ms": 118000,
+      "claim": "white liquid is being poured from bowl-2 into bowl-1"
+     },
+     {
+      "frame_id": "F118500",
+      "pts_ms": 118500,
+      "claim": "white liquid is being poured from bowl-2 into bowl-1"
+     },
+     {
+      "frame_id": "F119000",
+      "pts_ms": 119000,
+      "claim": "white liquid is being poured from bowl-2 into bowl-1"
+     },
+     {
+      "frame_id": "F119500",
+      "pts_ms": 119500,
+      "claim": "white liquid is being poured from bowl-2 into bowl-1"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 119500,
+    "end_ms": 126000,
+    "kind": "observation",
+    "id": "VD-119500-b025-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b025+b026",
+    "scene_id": "scene-004",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": "scene-004/b025/hand",
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": 1,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "hand holding bowl-1 stirs the mixture inside",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F119500",
+      "pts_ms": 119500,
+      "claim": "hand holding bowl-1 stirs the mixture inside"
+     },
+     {
+      "frame_id": "F120000",
+      "pts_ms": 120000,
+      "claim": "hand holding bowl-1 stirs the mixture inside"
+     },
+     {
+      "frame_id": "F120500",
+      "pts_ms": 120500,
+      "claim": "hand holding bowl-1 stirs the mixture inside"
+     },
+     {
+      "frame_id": "F121000",
+      "pts_ms": 121000,
+      "claim": "metal pan with white handle contains a mixture of yellow and white substances, with a metal spoon inside"
+     },
+     {
+      "frame_id": "F121500",
+      "pts_ms": 121500,
+      "claim": "hand holding the handle of the pan, stirring the mixture with the metal spoon"
+     },
+     {
+      "frame_id": "F122000",
+      "pts_ms": 122000,
+      "claim": "hand continues stirring the mixture in the pan"
+     },
+     {
+      "frame_id": "F122500",
+      "pts_ms": 122500,
+      "claim": "hand continues stirring the mixture in the pan"
+     },
+     {
+      "frame_id": "F123000",
+      "pts_ms": 123000,
+      "claim": "hand continues stirring the mixture in the pan"
+     },
+     {
+      "frame_id": "F123500",
+      "pts_ms": 123500,
+      "claim": "hand continues stirring the mixture in the pan"
+     },
+     {
+      "frame_id": "F124000",
+      "pts_ms": 124000,
+      "claim": "small white bowl is held above the pan, ready to pour its contents"
+     },
+     {
+      "frame_id": "F124500",
+      "pts_ms": 124500,
+      "claim": "small white bowl tilted, pouring white granular substance into the pan"
+     },
+     {
+      "frame_id": "F125000",
+      "pts_ms": 125000,
+      "claim": "small white bowl continues pouring white granular substance into the pan"
+     },
+     {
+      "frame_id": "F125500",
+      "pts_ms": 125500,
+      "claim": "small white bowl finishes pouring white granular substance into the pan"
+     }
+    ],
+    "limitations": [
+     "count reported for non-transfer action stir",
+     "merged with VD-121000-b026-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 125500,
+    "end_ms": 127500,
+    "kind": "observation",
+    "id": "VD-125500-b027-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b027",
+    "scene_id": "scene-004",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": "scene-004/b027/cup-1",
+    "target_track": "scene-004/b027/bowl-1",
+    "tool_track": "scene-004/b027/hand",
+    "material_description": "white granules",
+    "ingredient_candidates": [],
+    "count": 1,
+    "possible_count": null,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "white granules are poured from cup-1 into bowl-1",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F125500",
+      "pts_ms": 125500,
+      "claim": "white granules in cup-1 being poured into bowl-1"
+     },
+     {
+      "frame_id": "F126000",
+      "pts_ms": 126000,
+      "claim": "white granules continue pouring from cup-1 into bowl-1"
+     },
+     {
+      "frame_id": "F126500",
+      "pts_ms": 126500,
+      "claim": "white granules still pouring from cup-1 into bowl-1"
+     },
+     {
+      "frame_id": "F127000",
+      "pts_ms": 127000,
+      "claim": "cup-1 is empty, white granules fully in bowl-1"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 129000,
+    "end_ms": 136000,
+    "kind": "observation",
+    "id": "VD-129000-b027-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b027+b028+b029",
+    "scene_id": "scene-004",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-004/b027/bowl-1",
+    "tool_track": "scene-004/b027/spoon-2",
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "hand stirs contents of bowl-1 with spoon-2 | state: mixture appears thick and creamy",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F129000",
+      "pts_ms": 129000,
+      "claim": "hand holding spoon-2 stirs mixture in bowl-1"
+     },
+     {
+      "frame_id": "F129500",
+      "pts_ms": 129500,
+      "claim": "hand continues stirring mixture in bowl-1 with spoon-2"
+     },
+     {
+      "frame_id": "F130000",
+      "pts_ms": 130000,
+      "claim": "A person is holding a metal spoon and stirring a creamy yellow mixture in a metal container."
+     },
+     {
+      "frame_id": "F130500",
+      "pts_ms": 130500,
+      "claim": "The person continues to stir the creamy yellow mixture in the metal container."
+     },
+     {
+      "frame_id": "F131000",
+      "pts_ms": 131000,
+      "claim": "The person continues to stir the creamy yellow mixture in the metal container."
+     },
+     {
+      "frame_id": "F131500",
+      "pts_ms": 131500,
+      "claim": "The person continues to stir the creamy yellow mixture in the metal container."
+     },
+     {
+      "frame_id": "F132000",
+      "pts_ms": 132000,
+      "claim": "The person continues to stir the creamy yellow mixture in the metal container."
+     },
+     {
+      "frame_id": "F132500",
+      "pts_ms": 132500,
+      "claim": "The person continues to stir the creamy yellow mixture in the metal container."
+     },
+     {
+      "frame_id": "F133000",
+      "pts_ms": 133000,
+      "claim": "The person continues to stir the creamy yellow mixture in the metal container."
+     },
+     {
+      "frame_id": "F133500",
+      "pts_ms": 133500,
+      "claim": "The person continues to stir the creamy yellow mixture in the metal container."
+     },
+     {
+      "frame_id": "F134000",
+      "pts_ms": 134000,
+      "claim": "The person continues to stir the creamy yellow mixture in the metal container."
+     },
+     {
+      "frame_id": "F134500",
+      "pts_ms": 134500,
+      "claim": "person holds metal cup with creamy yellow liquid and stirs with metal spoon"
+     },
+     {
+      "frame_id": "F135000",
+      "pts_ms": 135000,
+      "claim": "person continues stirring creamy yellow liquid in metal cup"
+     },
+     {
+      "frame_id": "F135500",
+      "pts_ms": 135500,
+      "claim": "person still stirring creamy yellow liquid in metal cup"
+     }
+    ],
+    "limitations": [
+     "merged with VD-130000-b028-0 across a batch boundary",
+     "merged with VD-134500-b029-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 136500,
+    "end_ms": 140500,
+    "kind": "observation",
+    "id": "VD-136500-b029-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b029+b030",
+    "scene_id": "scene-005",
+    "action_hint": "pour",
+    "phase": null,
+    "source_track": "scene-005/b029/cup-1",
+    "target_track": "scene-005/b029/pan-1",
+    "tool_track": null,
+    "material_description": "creamy yellow liquid",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": 2,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "person pours creamy yellow liquid from metal cup into metal pan on stove | state: creamy yellow",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F136500",
+      "pts_ms": 136500,
+      "claim": "person tilts metal cup over metal pan on stove, preparing to pour"
+     },
+     {
+      "frame_id": "F137000",
+      "pts_ms": 137000,
+      "claim": "person begins pouring creamy yellow liquid from metal cup into metal pan"
+     },
+     {
+      "frame_id": "F137500",
+      "pts_ms": 137500,
+      "claim": "person continues pouring creamy yellow liquid from metal cup into metal pan"
+     },
+     {
+      "frame_id": "F138000",
+      "pts_ms": 138000,
+      "claim": "person still pouring creamy yellow liquid from metal cup into metal pan"
+     },
+     {
+      "frame_id": "F138500",
+      "pts_ms": 138500,
+      "claim": "person continues pouring creamy yellow liquid from metal cup into metal pan"
+     },
+     {
+      "frame_id": "F139000",
+      "pts_ms": 139000,
+      "claim": "A metal cup is tilted over a pan, pouring a clear liquid."
+     },
+     {
+      "frame_id": "F139500",
+      "pts_ms": 139500,
+      "claim": "The liquid continues to pour into the pan."
+     },
+     {
+      "frame_id": "F140000",
+      "pts_ms": 140000,
+      "claim": "The pouring stops, and the cup is lifted away."
+     }
+    ],
+    "limitations": [
+     "merged with VD-139000-b030-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 141000,
+    "end_ms": 146500,
+    "kind": "observation",
+    "id": "VD-141000-b030-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b030+b031",
+    "scene_id": "scene-005",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-005/b030/pan-1",
+    "tool_track": "scene-005/b030/spatula",
+    "material_description": "yellowish liquid",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A person stirs the contents of the pan with a long metal spatula. | state: bubbling, yellowish liquid",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F141000",
+      "pts_ms": 141000,
+      "claim": "A hand holding a spatula stirs the contents of the pan."
+     },
+     {
+      "frame_id": "F141500",
+      "pts_ms": 141500,
+      "claim": "The stirring continues, with the liquid bubbling."
+     },
+     {
+      "frame_id": "F142000",
+      "pts_ms": 142000,
+      "claim": "The stirring continues steadily."
+     },
+     {
+      "frame_id": "F142500",
+      "pts_ms": 142500,
+      "claim": "The stirring continues, with the liquid still bubbling."
+     },
+     {
+      "frame_id": "F143000",
+      "pts_ms": 143000,
+      "claim": "The stirring continues, with the liquid still bubbling."
+     },
+     {
+      "frame_id": "F143500",
+      "pts_ms": 143500,
+      "claim": "A person is stirring a yellow liquid mixture in a large stainless steel pan on a gas stove using a metal spoon."
+     },
+     {
+      "frame_id": "F144000",
+      "pts_ms": 144000,
+      "claim": "The stirring continues, with the yellow liquid mixture being mixed thoroughly."
+     },
+     {
+      "frame_id": "F144500",
+      "pts_ms": 144500,
+      "claim": "The stirring action is consistent, ensuring the mixture is well combined."
+     },
+     {
+      "frame_id": "F145000",
+      "pts_ms": 145000,
+      "claim": "The stirring continues, maintaining the consistency of the yellow liquid mixture."
+     },
+     {
+      "frame_id": "F145500",
+      "pts_ms": 145500,
+      "claim": "The stirring action remains steady, with the mixture appearing smooth and uniform."
+     },
+     {
+      "frame_id": "F146000",
+      "pts_ms": 146000,
+      "claim": "The stirring stops, and the yellow liquid mixture is left undisturbed in the pan."
+     }
+    ],
+    "limitations": [
+     "merged with VD-143500-b031-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 146500,
+    "end_ms": 151500,
+    "kind": "observation",
+    "id": "VD-146500-b031-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b031+b032",
+    "scene_id": "scene-005",
+    "action_hint": "sprinkle",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-005/b031/pan-1",
+    "tool_track": null,
+    "material_description": "white granules",
+    "ingredient_candidates": [
+     "salt"
+    ],
+    "count": null,
+    "possible_count": 1,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A person sprinkles white granules into the yellow liquid mixture in the pan. | state: viscous yellow liquid with white granules added",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F146500",
+      "pts_ms": 146500,
+      "claim": "A person holds a handful of white granules above the pan, preparing to add them."
+     },
+     {
+      "frame_id": "F147000",
+      "pts_ms": 147000,
+      "claim": "The person begins to sprinkle the white granules into the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F147500",
+      "pts_ms": 147500,
+      "claim": "The sprinkling continues, with the white granules visibly entering the mixture."
+     },
+     {
+      "frame_id": "F148000",
+      "pts_ms": 148000,
+      "claim": "white granules being sprinkled into the pan"
+     },
+     {
+      "frame_id": "F148500",
+      "pts_ms": 148500,
+      "claim": "white granules being sprinkled into the pan"
+     },
+     {
+      "frame_id": "F149000",
+      "pts_ms": 149000,
+      "claim": "white granules being sprinkled into the pan"
+     },
+     {
+      "frame_id": "F149500",
+      "pts_ms": 149500,
+      "claim": "white granules being sprinkled into the pan"
+     },
+     {
+      "frame_id": "F150000",
+      "pts_ms": 150000,
+      "claim": "white granules being sprinkled into the pan"
+     },
+     {
+      "frame_id": "F150500",
+      "pts_ms": 150500,
+      "claim": "white granules being sprinkled into the pan"
+     },
+     {
+      "frame_id": "F151000",
+      "pts_ms": 151000,
+      "claim": "white granules being sprinkled into the pan"
+     }
+    ],
+    "limitations": [
+     "merged with VD-148000-b032-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 152000,
+    "end_ms": 165000,
+    "kind": "observation",
+    "id": "VD-152000-b032-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b032+b033+b034+b035",
+    "scene_id": "scene-005",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-005/b032/pan-1",
+    "tool_track": "scene-005/b032/spoon-1",
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A person stirs the mixture in the pan | state: yellow liquid mixture",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F152000",
+      "pts_ms": 152000,
+      "claim": "person stirring the mixture in the pan with a spoon"
+     },
+     {
+      "frame_id": "F152500",
+      "pts_ms": 152500,
+      "claim": "A person is stirring a yellow liquid mixture in a large stainless steel pan on a gas stove using a metal ladle."
+     },
+     {
+      "frame_id": "F153000",
+      "pts_ms": 153000,
+      "claim": "The person continues to stir the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F153500",
+      "pts_ms": 153500,
+      "claim": "The person continues to stir the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F154000",
+      "pts_ms": 154000,
+      "claim": "The person continues to stir the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F154500",
+      "pts_ms": 154500,
+      "claim": "The person continues to stir the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F155000",
+      "pts_ms": 155000,
+      "claim": "The person continues to stir the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F155500",
+      "pts_ms": 155500,
+      "claim": "The person continues to stir the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F156000",
+      "pts_ms": 156000,
+      "claim": "The person continues to stir the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F156500",
+      "pts_ms": 156500,
+      "claim": "The person continues to stir the yellow liquid mixture in the pan."
+     },
+     {
+      "frame_id": "F157000",
+      "pts_ms": 157000,
+      "claim": "A person is stirring a thick yellow liquid in a large stainless steel pot on a gas stove using a metal spatula."
+     },
+     {
+      "frame_id": "F157500",
+      "pts_ms": 157500,
+      "claim": "The person continues to stir the thick yellow liquid in the pot."
+     },
+     {
+      "frame_id": "F158000",
+      "pts_ms": 158000,
+      "claim": "The person continues to stir the thick yellow liquid in the pot."
+     },
+     {
+      "frame_id": "F158500",
+      "pts_ms": 158500,
+      "claim": "The person continues to stir the thick yellow liquid in the pot."
+     },
+     {
+      "frame_id": "F159000",
+      "pts_ms": 159000,
+      "claim": "The person continues to stir the thick yellow liquid in the pot."
+     },
+     {
+      "frame_id": "F159500",
+      "pts_ms": 159500,
+      "claim": "The person continues to stir the thick yellow liquid in the pot."
+     },
+     {
+      "frame_id": "F160000",
+      "pts_ms": 160000,
+      "claim": "The person continues to stir the thick yellow liquid in the pot."
+     },
+     {
+      "frame_id": "F160500",
+      "pts_ms": 160500,
+      "claim": "The person continues to stir the thick yellow liquid in the pot."
+     },
+     {
+      "frame_id": "F161000",
+      "pts_ms": 161000,
+      "claim": "The person continues to stir the thick yellow liquid in the pot."
+     },
+     {
+      "frame_id": "F161500",
+      "pts_ms": 161500,
+      "claim": "A person is stirring a thick yellow-orange liquid in a large stainless steel pot on a portable gas stove."
+     },
+     {
+      "frame_id": "F162000",
+      "pts_ms": 162000,
+      "claim": "The stirring continues, the liquid appears thick and creamy."
+     },
+     {
+      "frame_id": "F162500",
+      "pts_ms": 162500,
+      "claim": "The stirring continues, the liquid remains thick and creamy."
+     },
+     {
+      "frame_id": "F163000",
+      "pts_ms": 163000,
+      "claim": "The stirring continues, the liquid remains thick and creamy."
+     },
+     {
+      "frame_id": "F163500",
+      "pts_ms": 163500,
+      "claim": "The stirring continues, the liquid remains thick and creamy."
+     },
+     {
+      "frame_id": "F164000",
+      "pts_ms": 164000,
+      "claim": "The stirring continues, the liquid remains thick and creamy."
+     },
+     {
+      "frame_id": "F164500",
+      "pts_ms": 164500,
+      "claim": "The stirring continues, the liquid remains thick and creamy."
+     }
+    ],
+    "limitations": [
+     "merged with VD-152500-b033-0 across a batch boundary",
+     "merged with VD-157000-b034-0 across a batch boundary",
+     "merged with VD-161500-b035-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 165000,
+    "end_ms": 173000,
+    "kind": "observation",
+    "id": "VD-165000-b035-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b035+b036+b037",
+    "scene_id": "scene-006",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-006/b035/pan-1",
+    "tool_track": "scene-006/b035/spoon-1",
+    "material_description": "thick yellow-orange liquid",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A person stirs a thick yellow-orange liquid in a large stainless steel pot on a countertop. | state: thick, creamy, yellow-orange",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F165000",
+      "pts_ms": 165000,
+      "claim": "A person is stirring a thick yellow-orange liquid in a large stainless steel pot on a countertop."
+     },
+     {
+      "frame_id": "F165500",
+      "pts_ms": 165500,
+      "claim": "The stirring continues, the liquid remains thick and creamy."
+     },
+     {
+      "frame_id": "F166000",
+      "pts_ms": 166000,
+      "claim": "person holding metal spatula stirs thick yellow-orange mixture in large stainless steel pan"
+     },
+     {
+      "frame_id": "F166500",
+      "pts_ms": 166500,
+      "claim": "continuous stirring of thick yellow-orange mixture in pan"
+     },
+     {
+      "frame_id": "F167000",
+      "pts_ms": 167000,
+      "claim": "person continues stirring thick yellow-orange mixture in pan"
+     },
+     {
+      "frame_id": "F167500",
+      "pts_ms": 167500,
+      "claim": "continuous stirring of thick yellow-orange mixture in pan"
+     },
+     {
+      "frame_id": "F168000",
+      "pts_ms": 168000,
+      "claim": "person continues stirring thick yellow-orange mixture in pan"
+     },
+     {
+      "frame_id": "F168500",
+      "pts_ms": 168500,
+      "claim": "continuous stirring of thick yellow-orange mixture in pan"
+     },
+     {
+      "frame_id": "F169000",
+      "pts_ms": 169000,
+      "claim": "person continues stirring thick yellow-orange mixture in pan"
+     },
+     {
+      "frame_id": "F169500",
+      "pts_ms": 169500,
+      "claim": "continuous stirring of thick yellow-orange mixture in pan"
+     },
+     {
+      "frame_id": "F170000",
+      "pts_ms": 170000,
+      "claim": "person continues stirring thick yellow-orange mixture in pan"
+     },
+     {
+      "frame_id": "F170500",
+      "pts_ms": 170500,
+      "claim": "A person is stirring a thick orange mixture in a large stainless steel pot using a metal spatula."
+     },
+     {
+      "frame_id": "F171000",
+      "pts_ms": 171000,
+      "claim": "The stirring continues, showing the thick orange mixture being moved around in the pot."
+     },
+     {
+      "frame_id": "F171500",
+      "pts_ms": 171500,
+      "claim": "The stirring continues, with the spatula moving through the thick orange mixture."
+     },
+     {
+      "frame_id": "F172000",
+      "pts_ms": 172000,
+      "claim": "The stirring continues, with the spatula lifting and folding the thick orange mixture."
+     },
+     {
+      "frame_id": "F172500",
+      "pts_ms": 172500,
+      "claim": "The stirring continues, with the spatula moving through the thick orange mixture."
+     }
+    ],
+    "limitations": [
+     "merged with VD-166000-b036-0 across a batch boundary",
+     "merged with VD-170500-b037-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 173000,
+    "end_ms": 175500,
+    "kind": "observation",
+    "id": "VD-173000-b037-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b037",
+    "scene_id": "scene-006",
+    "action_hint": "scrape",
+    "phase": null,
+    "source_track": "scene-006/b037/pan-1",
+    "target_track": "scene-006/b037/plate-1",
+    "tool_track": "scene-006/b037/spatula-1",
+    "material_description": "thick orange mixture",
+    "ingredient_candidates": [],
+    "count": 1,
+    "possible_count": null,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A person uses a metal spatula to scrape the thick orange mixture from the pot and transfer it onto a white ceramic plate. | state: thick, orange, creamy",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F173000",
+      "pts_ms": 173000,
+      "claim": "A person uses a metal spatula to scrape the thick orange mixture from the pot and transfer it onto a white ceramic plate."
+     },
+     {
+      "frame_id": "F173500",
+      "pts_ms": 173500,
+      "claim": "The scraping continues, with the spatula lifting the thick orange mixture and placing it onto the plate."
+     },
+     {
+      "frame_id": "F174000",
+      "pts_ms": 174000,
+      "claim": "The scraping continues, with the spatula moving the thick orange mixture onto the plate."
+     },
+     {
+      "frame_id": "F174500",
+      "pts_ms": 174500,
+      "claim": "The scraping continues, with the spatula lifting and placing the thick orange mixture onto the plate."
+     },
+     {
+      "frame_id": "F175000",
+      "pts_ms": 175000,
+      "claim": "The scraping continues, with the spatula moving the thick orange mixture onto the plate."
+     }
+    ],
+    "limitations": [
+     "count reported for non-transfer action scrape"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 175000,
+    "end_ms": 180000,
+    "kind": "observation",
+    "id": "VD-175000-b038-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b038",
+    "scene_id": "scene-006",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": "scene-006/b038/pan-1",
+    "target_track": "scene-006/b038/plate-1",
+    "tool_track": "scene-006/b038/spatula-1",
+    "material_description": "orange paste",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person uses a spatula to transfer orange mixture from pan-1 to plate-1 | state: thick, orange-colored paste",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F175000",
+      "pts_ms": 175000,
+      "claim": "person holds spatula with orange mixture above white scalloped plate"
+     },
+     {
+      "frame_id": "F175500",
+      "pts_ms": 175500,
+      "claim": "person tilts spatula to pour orange mixture onto plate"
+     },
+     {
+      "frame_id": "F176000",
+      "pts_ms": 176000,
+      "claim": "orange mixture flows from spatula onto plate"
+     },
+     {
+      "frame_id": "F176500",
+      "pts_ms": 176500,
+      "claim": "orange mixture continues to pour onto plate"
+     },
+     {
+      "frame_id": "F177000",
+      "pts_ms": 177000,
+      "claim": "orange mixture still flowing from spatula to plate"
+     },
+     {
+      "frame_id": "F177500",
+      "pts_ms": 177500,
+      "claim": "orange mixture continues to pour onto plate"
+     },
+     {
+      "frame_id": "F178000",
+      "pts_ms": 178000,
+      "claim": "orange mixture still flowing from spatula to plate"
+     },
+     {
+      "frame_id": "F178500",
+      "pts_ms": 178500,
+      "claim": "orange mixture continues to pour onto plate"
+     },
+     {
+      "frame_id": "F179000",
+      "pts_ms": 179000,
+      "claim": "orange mixture still flowing from spatula to plate"
+     },
+     {
+      "frame_id": "F179500",
+      "pts_ms": 179500,
+      "claim": "orange mixture continues to pour onto plate"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 179500,
+    "end_ms": 184500,
+    "kind": "observation",
+    "id": "VD-179500-b039-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b039",
+    "scene_id": "scene-006",
+    "action_hint": "pour",
+    "phase": null,
+    "source_track": "scene-006/b039/pan-1",
+    "target_track": "scene-006/b039/bowl-1",
+    "tool_track": null,
+    "material_description": "thick yellow-orange paste",
+    "ingredient_candidates": [],
+    "count": 1,
+    "possible_count": null,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "thick yellow-orange paste is poured from a metal pan into a white scalloped bowl | state: thick, chunky, yellow-orange",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F179500",
+      "pts_ms": 179500,
+      "claim": "hand holding white scalloped bowl under stream of thick yellow-orange paste from metal pan"
+     },
+     {
+      "frame_id": "F180000",
+      "pts_ms": 180000,
+      "claim": "continuous pour of thick yellow-orange paste into bowl"
+     },
+     {
+      "frame_id": "F180500",
+      "pts_ms": 180500,
+      "claim": "thick yellow-orange paste accumulating in bowl"
+     },
+     {
+      "frame_id": "F181000",
+      "pts_ms": 181000,
+      "claim": "hand steadying bowl as paste flows steadily"
+     },
+     {
+      "frame_id": "F181500",
+      "pts_ms": 181500,
+      "claim": "bowl nearly full of thick yellow-orange paste"
+     },
+     {
+      "frame_id": "F182000",
+      "pts_ms": 182000,
+      "claim": "paste still flowing into bowl, bowl almost overflowing"
+     },
+     {
+      "frame_id": "F182500",
+      "pts_ms": 182500,
+      "claim": "bowl nearly overflowing with thick yellow-orange paste"
+     },
+     {
+      "frame_id": "F183000",
+      "pts_ms": 183000,
+      "claim": "bowl nearly full, paste still flowing steadily"
+     },
+     {
+      "frame_id": "F183500",
+      "pts_ms": 183500,
+      "claim": "bowl nearly overflowing, paste still flowing"
+     },
+     {
+      "frame_id": "F184000",
+      "pts_ms": 184000,
+      "claim": "bowl nearly overflowing, paste still flowing steadily"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 184000,
+    "end_ms": 185000,
+    "kind": "observation",
+    "id": "VD-184000-b040-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b040",
+    "scene_id": "scene-006",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": "scene-006/b040/pan-1",
+    "target_track": "scene-006/b040/plate-1",
+    "tool_track": "scene-006/b040/spoon-1",
+    "material_description": "orange paste",
+    "ingredient_candidates": [],
+    "count": 1,
+    "possible_count": null,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "person transfers orange mixture from pan to plate using a white serving spoon",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F184000",
+      "pts_ms": 184000,
+      "claim": "person holds white serving spoon over pan, ready to transfer"
+     },
+     {
+      "frame_id": "F184500",
+      "pts_ms": 184500,
+      "claim": "person lifts spoonful of orange mixture and moves toward plate"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 185000,
+    "end_ms": 193500,
+    "kind": "observation",
+    "id": "VD-185000-b040-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b040+b041+b042",
+    "scene_id": "scene-007",
+    "action_hint": "hold_or_present",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-007/b040/plate-1",
+    "tool_track": null,
+    "material_description": "orange paste",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "person holds plate with orange mixture and speaks to camera",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F185000",
+      "pts_ms": 185000,
+      "claim": "person stands holding plate with orange mixture, facing camera"
+     },
+     {
+      "frame_id": "F185500",
+      "pts_ms": 185500,
+      "claim": "person continues holding plate and speaking"
+     },
+     {
+      "frame_id": "F186000",
+      "pts_ms": 186000,
+      "claim": "person still holding plate, gesturing with free hand"
+     },
+     {
+      "frame_id": "F186500",
+      "pts_ms": 186500,
+      "claim": "person maintains position, plate still visible"
+     },
+     {
+      "frame_id": "F187000",
+      "pts_ms": 187000,
+      "claim": "person continues presentation, plate unchanged"
+     },
+     {
+      "frame_id": "F187500",
+      "pts_ms": 187500,
+      "claim": "person still holding plate, no change in action"
+     },
+     {
+      "frame_id": "F188000",
+      "pts_ms": 188000,
+      "claim": "person continues presentation, plate remains steady"
+     },
+     {
+      "frame_id": "F188500",
+      "pts_ms": 188500,
+      "claim": "A person in a grey hoodie holds a white bowl with yellow-orange food and gestures with their other hand."
+     },
+     {
+      "frame_id": "F189000",
+      "pts_ms": 189000,
+      "claim": "The person continues to hold the bowl and gesture, maintaining the same posture."
+     },
+     {
+      "frame_id": "F189500",
+      "pts_ms": 189500,
+      "claim": "The person still holds the bowl and gestures, with no change in posture or action."
+     },
+     {
+      "frame_id": "F190000",
+      "pts_ms": 190000,
+      "claim": "The person continues to hold the bowl and gesture, with no change in posture or action."
+     },
+     {
+      "frame_id": "F190500",
+      "pts_ms": 190500,
+      "claim": "The person still holds the bowl and gestures, maintaining the same posture."
+     },
+     {
+      "frame_id": "F191000",
+      "pts_ms": 191000,
+      "claim": "The person continues to hold the bowl and gesture, with no change in posture or action."
+     },
+     {
+      "frame_id": "F191500",
+      "pts_ms": 191500,
+      "claim": "The person raises their other hand in a waving gesture while still holding the bowl."
+     },
+     {
+      "frame_id": "F192000",
+      "pts_ms": 192000,
+      "claim": "The person continues to wave with one hand while holding the bowl in the other."
+     },
+     {
+      "frame_id": "F192500",
+      "pts_ms": 192500,
+      "claim": "The person lowers their waving hand and returns to holding the bowl with both hands."
+     },
+     {
+      "frame_id": "F193000",
+      "pts_ms": 193000,
+      "claim": "person holding a plate with food"
+     }
+    ],
+    "limitations": [
+     "merged with VD-188500-b041-0 across a batch boundary",
+     "merged with VD-193000-b042-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 193500,
+    "end_ms": 198000,
+    "kind": "observation",
+    "id": "VD-193500-b042-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b042",
+    "scene_id": "scene-008",
+    "action_hint": "hold_or_present",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": null,
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "bowl of orange paste with visible chunks is shown | state: orange paste with visible chunks",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F193500",
+      "pts_ms": 193500,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     },
+     {
+      "frame_id": "F194000",
+      "pts_ms": 194000,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     },
+     {
+      "frame_id": "F194500",
+      "pts_ms": 194500,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     },
+     {
+      "frame_id": "F195000",
+      "pts_ms": 195000,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     },
+     {
+      "frame_id": "F195500",
+      "pts_ms": 195500,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     },
+     {
+      "frame_id": "F196000",
+      "pts_ms": 196000,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     },
+     {
+      "frame_id": "F196500",
+      "pts_ms": 196500,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     },
+     {
+      "frame_id": "F197000",
+      "pts_ms": 197000,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     },
+     {
+      "frame_id": "F197500",
+      "pts_ms": 197500,
+      "claim": "white oval bowl containing orange paste with visible chunks"
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-2-lite-v1:0",
+    "prompt_version": "discovery.v1"
+   }
+  ]
+ },
+ "diagnostics": [
+  {
+   "code": "discovery_coverage",
+   "severity": "info",
+   "message": "45 batches (0 failed), 400 frames sent to us.amazon.nova-2-lite-v1:0; 32 observations, 0 displayed texts",
+   "ids": [],
+   "stage": "discovery"
+  },
+  {
+   "code": "model_usage",
+   "severity": "info",
+   "message": "us.amazon.nova-2-lite-v1:0: 45 calls, 0 retries, in=173668 out=23640 latency_ms=325348 failures=0",
+   "ids": [],
+   "stage": "discovery"
+  }
+ ]
+}

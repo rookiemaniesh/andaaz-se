@@ -1,0 +1,1532 @@
+{
+ "recording_id": "papaya-01",
+ "duration_ms": 203569,
+ "batches": [
+  {
+   "batch_id": "b014",
+   "frames": [
+    {
+     "frame_id": "F064500",
+     "stream_index": 0,
+     "pts": 990720,
+     "time_base": "1/15360",
+     "pts_ms": 64500,
+     "requested_ms": 64500,
+     "scene_id": "scene-002",
+     "ref": "papaya-01/media/frames/F064500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [
+      "near_cut"
+     ],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F065000",
+     "stream_index": 0,
+     "pts": 998400,
+     "time_base": "1/15360",
+     "pts_ms": 65000,
+     "requested_ms": 65000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F065000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [
+      "near_cut"
+     ],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F065500",
+     "stream_index": 0,
+     "pts": 1006080,
+     "time_base": "1/15360",
+     "pts_ms": 65500,
+     "requested_ms": 65500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F065500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F066000",
+     "stream_index": 0,
+     "pts": 1013760,
+     "time_base": "1/15360",
+     "pts_ms": 66000,
+     "requested_ms": 66000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F066000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F066500",
+     "stream_index": 0,
+     "pts": 1021440,
+     "time_base": "1/15360",
+     "pts_ms": 66500,
+     "requested_ms": 66500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F066500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F067000",
+     "stream_index": 0,
+     "pts": 1029120,
+     "time_base": "1/15360",
+     "pts_ms": 67000,
+     "requested_ms": 67000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F067000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F067500",
+     "stream_index": 0,
+     "pts": 1036800,
+     "time_base": "1/15360",
+     "pts_ms": 67500,
+     "requested_ms": 67500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F067500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F068000",
+     "stream_index": 0,
+     "pts": 1044480,
+     "time_base": "1/15360",
+     "pts_ms": 68000,
+     "requested_ms": 68000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F068000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F068500",
+     "stream_index": 0,
+     "pts": 1052160,
+     "time_base": "1/15360",
+     "pts_ms": 68500,
+     "requested_ms": 68500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F068500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F069000",
+     "stream_index": 0,
+     "pts": 1059840,
+     "time_base": "1/15360",
+     "pts_ms": 69000,
+     "requested_ms": 69000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F069000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    }
+   ],
+   "model_id": "us.amazon.nova-2-lite-v1:0",
+   "output": {
+    "vessels": [
+     {
+      "label": "pan-1",
+      "description": "stainless steel pan on a stove, with a handle and a lid nearby"
+     },
+     {
+      "label": "pan-2",
+      "description": "stainless steel pan on a stove, with a handle and a lid nearby"
+     }
+    ],
+    "events": [
+     {
+      "start_frame": "F066000",
+      "end_frame": "F069000",
+      "action": "add",
+      "description": "A hand holds small pieces of food and adds them to the pan",
+      "material_description": "small pieces of food",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": "pan-2",
+      "tool": "hand",
+      "completed_loads": 1,
+      "possible_loads": null,
+      "state_description": null,
+      "visibility": "unknown",
+      "editorial_role": "unknown",
+      "support": [
+       {
+        "frame_id": "F066000",
+        "claim": "hand holding small pieces of food above the pan"
+       },
+       {
+        "frame_id": "F066500",
+        "claim": "hand holding small pieces of food above the pan"
+       },
+       {
+        "frame_id": "F067000",
+        "claim": "hand holding small pieces of food above the pan"
+       },
+       {
+        "frame_id": "F067500",
+        "claim": "hand holding small pieces of food above the pan"
+       },
+       {
+        "frame_id": "F068000",
+        "claim": "hand holding small pieces of food above the pan"
+       },
+       {
+        "frame_id": "F068500",
+        "claim": "hand holding small pieces of food above the pan"
+       },
+       {
+        "frame_id": "F069000",
+        "claim": "hand holding small pieces of food above the pan"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     }
+    ],
+    "displayed_text": []
+   }
+  },
+  {
+   "batch_id": "b015",
+   "frames": [
+    {
+     "frame_id": "F069000",
+     "stream_index": 0,
+     "pts": 1059840,
+     "time_base": "1/15360",
+     "pts_ms": 69000,
+     "requested_ms": 69000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F069000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F069500",
+     "stream_index": 0,
+     "pts": 1067520,
+     "time_base": "1/15360",
+     "pts_ms": 69500,
+     "requested_ms": 69500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F069500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F070000",
+     "stream_index": 0,
+     "pts": 1075200,
+     "time_base": "1/15360",
+     "pts_ms": 70000,
+     "requested_ms": 70000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F070000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F070500",
+     "stream_index": 0,
+     "pts": 1082880,
+     "time_base": "1/15360",
+     "pts_ms": 70500,
+     "requested_ms": 70500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F070500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F071000",
+     "stream_index": 0,
+     "pts": 1090560,
+     "time_base": "1/15360",
+     "pts_ms": 71000,
+     "requested_ms": 71000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F071000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F071500",
+     "stream_index": 0,
+     "pts": 1098240,
+     "time_base": "1/15360",
+     "pts_ms": 71500,
+     "requested_ms": 71500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F071500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F072000",
+     "stream_index": 0,
+     "pts": 1105920,
+     "time_base": "1/15360",
+     "pts_ms": 72000,
+     "requested_ms": 72000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F072000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F072500",
+     "stream_index": 0,
+     "pts": 1113600,
+     "time_base": "1/15360",
+     "pts_ms": 72500,
+     "requested_ms": 72500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F072500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F073000",
+     "stream_index": 0,
+     "pts": 1121280,
+     "time_base": "1/15360",
+     "pts_ms": 73000,
+     "requested_ms": 73000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F073000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F073500",
+     "stream_index": 0,
+     "pts": 1128960,
+     "time_base": "1/15360",
+     "pts_ms": 73500,
+     "requested_ms": 73500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F073500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    }
+   ],
+   "model_id": "us.amazon.nova-2-lite-v1:0",
+   "output": {
+    "vessels": [
+     {
+      "label": "pan-1",
+      "description": "large stainless steel pan on a stove"
+     }
+    ],
+    "events": [
+     {
+      "start_frame": "F069000",
+      "end_frame": "F069500",
+      "action": "add",
+      "description": "A hand adds small pieces of yellow material and black specks to the pan",
+      "material_description": "yellow granules",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": "pan-1",
+      "tool": "hand",
+      "completed_loads": 1,
+      "possible_loads": null,
+      "state_description": null,
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F069000",
+        "claim": "hand holding small pieces of yellow material and black specks above the pan"
+       },
+       {
+        "frame_id": "F069500",
+        "claim": "hand placing the yellow material and black specks into the pan"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     },
+     {
+      "start_frame": "F070000",
+      "end_frame": "F070500",
+      "action": "heat_change",
+      "description": "The stove burner is ignited, starting to heat the pan",
+      "material_description": null,
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": null,
+      "tool": "burner",
+      "completed_loads": null,
+      "possible_loads": null,
+      "state_description": null,
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F070000",
+        "claim": "hand igniting the stove burner under the pan"
+       },
+       {
+        "frame_id": "F070500",
+        "claim": "flame visible under the pan, burner ignited"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     },
+     {
+      "start_frame": "F071000",
+      "end_frame": "F073500",
+      "action": "stir",
+      "description": "A spoon stirs the contents of the pan",
+      "material_description": "yellow granules",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": "pan-1",
+      "tool": "spoon-1",
+      "completed_loads": null,
+      "possible_loads": null,
+      "state_description": null,
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F071000",
+        "claim": "spoon entering the pan and stirring the yellow material"
+       },
+       {
+        "frame_id": "F071500",
+        "claim": "spoon continues stirring the yellow material in the pan"
+       },
+       {
+        "frame_id": "F072000",
+        "claim": "spoon still stirring the yellow material in the pan"
+       },
+       {
+        "frame_id": "F072500",
+        "claim": "spoon continues to stir the yellow material in the pan"
+       },
+       {
+        "frame_id": "F073000",
+        "claim": "spoon still stirring the yellow material in the pan"
+       },
+       {
+        "frame_id": "F073500",
+        "claim": "spoon continues to stir the yellow material in the pan"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     }
+    ],
+    "displayed_text": []
+   }
+  },
+  {
+   "batch_id": "b016",
+   "frames": [
+    {
+     "frame_id": "F073500",
+     "stream_index": 0,
+     "pts": 1128960,
+     "time_base": "1/15360",
+     "pts_ms": 73500,
+     "requested_ms": 73500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F073500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F074000",
+     "stream_index": 0,
+     "pts": 1136640,
+     "time_base": "1/15360",
+     "pts_ms": 74000,
+     "requested_ms": 74000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F074000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F074500",
+     "stream_index": 0,
+     "pts": 1144320,
+     "time_base": "1/15360",
+     "pts_ms": 74500,
+     "requested_ms": 74500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F074500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F075000",
+     "stream_index": 0,
+     "pts": 1152000,
+     "time_base": "1/15360",
+     "pts_ms": 75000,
+     "requested_ms": 75000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F075000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F075500",
+     "stream_index": 0,
+     "pts": 1159680,
+     "time_base": "1/15360",
+     "pts_ms": 75500,
+     "requested_ms": 75500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F075500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F076000",
+     "stream_index": 0,
+     "pts": 1167360,
+     "time_base": "1/15360",
+     "pts_ms": 76000,
+     "requested_ms": 76000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F076000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F076500",
+     "stream_index": 0,
+     "pts": 1175040,
+     "time_base": "1/15360",
+     "pts_ms": 76500,
+     "requested_ms": 76500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F076500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F077000",
+     "stream_index": 0,
+     "pts": 1182720,
+     "time_base": "1/15360",
+     "pts_ms": 77000,
+     "requested_ms": 77000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F077000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F077500",
+     "stream_index": 0,
+     "pts": 1190400,
+     "time_base": "1/15360",
+     "pts_ms": 77500,
+     "requested_ms": 77500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F077500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F078000",
+     "stream_index": 0,
+     "pts": 1198080,
+     "time_base": "1/15360",
+     "pts_ms": 78000,
+     "requested_ms": 78000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F078000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    }
+   ],
+   "model_id": "us.amazon.nova-2-lite-v1:0",
+   "output": {
+    "vessels": [
+     {
+      "label": "pan-1",
+      "description": "large stainless steel pan on a stove burner"
+     },
+     {
+      "label": "cup-1",
+      "description": "metal cup with a handle, containing orange liquid"
+     },
+     {
+      "label": "spoon-1",
+      "description": "metal spoon in the pan"
+     }
+    ],
+    "events": [
+     {
+      "start_frame": "F073500",
+      "end_frame": "F075000",
+      "action": "stir",
+      "description": "A person stirs a small amount of yellow, solid material in the pan with a metal spoon.",
+      "material_description": "yellow solid",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": "pan-1",
+      "tool": "spoon-1",
+      "completed_loads": null,
+      "possible_loads": null,
+      "state_description": "small yellow solid pieces floating in oil",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F073500",
+        "claim": "A person stirs a small amount of yellow, solid material in the pan with a metal spoon."
+       },
+       {
+        "frame_id": "F074000",
+        "claim": "The stirring continues, showing the yellow solid being mixed into the oil."
+       },
+       {
+        "frame_id": "F074500",
+        "claim": "The stirring continues, with the yellow solid still visible in the oil."
+       },
+       {
+        "frame_id": "F075000",
+        "claim": "The stirring stops, and the yellow solid is still visible in the oil."
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     },
+     {
+      "start_frame": "F076000",
+      "end_frame": "F078000",
+      "action": "pour",
+      "description": "A person pours an orange liquid from a metal cup into the pan.",
+      "material_description": "orange liquid",
+      "material_candidates": [],
+      "source_vessel": "cup-1",
+      "target_vessel": "pan-1",
+      "tool": null,
+      "completed_loads": 1,
+      "possible_loads": null,
+      "state_description": "orange liquid being added to the pan with oil and yellow solid",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F076000",
+        "claim": "A person holds a metal cup containing orange liquid above the pan."
+       },
+       {
+        "frame_id": "F076500",
+        "claim": "The person begins to pour the orange liquid from the cup into the pan."
+       },
+       {
+        "frame_id": "F077000",
+        "claim": "The pouring continues, with the orange liquid flowing into the pan."
+       },
+       {
+        "frame_id": "F077500",
+        "claim": "The pouring continues, with the orange liquid still flowing into the pan."
+       },
+       {
+        "frame_id": "F078000",
+        "claim": "The pouring continues, with the orange liquid still flowing into the pan."
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     }
+    ],
+    "displayed_text": []
+   }
+  },
+  {
+   "batch_id": "b017",
+   "frames": [
+    {
+     "frame_id": "F078000",
+     "stream_index": 0,
+     "pts": 1198080,
+     "time_base": "1/15360",
+     "pts_ms": 78000,
+     "requested_ms": 78000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F078000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F078500",
+     "stream_index": 0,
+     "pts": 1205760,
+     "time_base": "1/15360",
+     "pts_ms": 78500,
+     "requested_ms": 78500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F078500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F079000",
+     "stream_index": 0,
+     "pts": 1213440,
+     "time_base": "1/15360",
+     "pts_ms": 79000,
+     "requested_ms": 79000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F079000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F079500",
+     "stream_index": 0,
+     "pts": 1221120,
+     "time_base": "1/15360",
+     "pts_ms": 79500,
+     "requested_ms": 79500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F079500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F080000",
+     "stream_index": 0,
+     "pts": 1228800,
+     "time_base": "1/15360",
+     "pts_ms": 80000,
+     "requested_ms": 80000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F080000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F080500",
+     "stream_index": 0,
+     "pts": 1236480,
+     "time_base": "1/15360",
+     "pts_ms": 80500,
+     "requested_ms": 80500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F080500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F081000",
+     "stream_index": 0,
+     "pts": 1244160,
+     "time_base": "1/15360",
+     "pts_ms": 81000,
+     "requested_ms": 81000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F081000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F081500",
+     "stream_index": 0,
+     "pts": 1251840,
+     "time_base": "1/15360",
+     "pts_ms": 81500,
+     "requested_ms": 81500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F081500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F082000",
+     "stream_index": 0,
+     "pts": 1259520,
+     "time_base": "1/15360",
+     "pts_ms": 82000,
+     "requested_ms": 82000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F082000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F082500",
+     "stream_index": 0,
+     "pts": 1267200,
+     "time_base": "1/15360",
+     "pts_ms": 82500,
+     "requested_ms": 82500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F082500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    }
+   ],
+   "model_id": "us.amazon.nova-2-lite-v1:0",
+   "output": {
+    "vessels": [
+     {
+      "label": "pan-1",
+      "description": "large stainless steel pan on a stove"
+     },
+     {
+      "label": "cup-1",
+      "description": "metal cup with handle"
+     }
+    ],
+    "events": [
+     {
+      "start_frame": "F078000",
+      "end_frame": "F081000",
+      "action": "pour",
+      "description": "person pours orange liquid from metal cup into pan",
+      "material_description": "orange liquid",
+      "material_candidates": [],
+      "source_vessel": "cup-1",
+      "target_vessel": "pan-1",
+      "tool": "cup-1",
+      "completed_loads": 1,
+      "possible_loads": null,
+      "state_description": "orange liquid in pan",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F078000",
+        "claim": "metal cup tilted over pan, orange liquid flowing"
+       },
+       {
+        "frame_id": "F078500",
+        "claim": "metal cup still tilted, orange liquid flowing into pan"
+       },
+       {
+        "frame_id": "F079000",
+        "claim": "metal cup still tilted, orange liquid flowing into pan"
+       },
+       {
+        "frame_id": "F079500",
+        "claim": "metal cup still tilted, orange liquid flowing into pan"
+       },
+       {
+        "frame_id": "F080000",
+        "claim": "metal cup still tilted, orange liquid flowing into pan"
+       },
+       {
+        "frame_id": "F080500",
+        "claim": "metal cup still tilted, orange liquid flowing into pan"
+       },
+       {
+        "frame_id": "F081000",
+        "claim": "metal cup lifted, orange liquid fully poured into pan"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     },
+     {
+      "start_frame": "F081500",
+      "end_frame": "F081500",
+      "action": "stir",
+      "description": "person stirs orange liquid in pan with metal spoon",
+      "material_description": "orange liquid",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": "pan-1",
+      "tool": "spoon",
+      "completed_loads": null,
+      "possible_loads": null,
+      "state_description": "orange liquid being stirred",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F081500",
+        "claim": "metal spoon stirring orange liquid in pan"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     },
+     {
+      "start_frame": "F082000",
+      "end_frame": "F082500",
+      "action": "add",
+      "description": "person adds small white granules to their hand",
+      "material_description": "white granules",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": null,
+      "tool": null,
+      "completed_loads": null,
+      "possible_loads": null,
+      "state_description": "white granules in hand",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F082000",
+        "claim": "person holding small white granules in hand"
+       },
+       {
+        "frame_id": "F082500",
+        "claim": "person still holding small white granules in hand"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     }
+    ],
+    "displayed_text": []
+   }
+  },
+  {
+   "batch_id": "b023",
+   "frames": [
+    {
+     "frame_id": "F107000",
+     "stream_index": 0,
+     "pts": 1643520,
+     "time_base": "1/15360",
+     "pts_ms": 107000,
+     "requested_ms": 107000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F107000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F107500",
+     "stream_index": 0,
+     "pts": 1651200,
+     "time_base": "1/15360",
+     "pts_ms": 107500,
+     "requested_ms": 107500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F107500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F108000",
+     "stream_index": 0,
+     "pts": 1658880,
+     "time_base": "1/15360",
+     "pts_ms": 108000,
+     "requested_ms": 108000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F108000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F108500",
+     "stream_index": 0,
+     "pts": 1666560,
+     "time_base": "1/15360",
+     "pts_ms": 108500,
+     "requested_ms": 108500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F108500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F109000",
+     "stream_index": 0,
+     "pts": 1674240,
+     "time_base": "1/15360",
+     "pts_ms": 109000,
+     "requested_ms": 109000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F109000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F109500",
+     "stream_index": 0,
+     "pts": 1681920,
+     "time_base": "1/15360",
+     "pts_ms": 109500,
+     "requested_ms": 109500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F109500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F110000",
+     "stream_index": 0,
+     "pts": 1689600,
+     "time_base": "1/15360",
+     "pts_ms": 110000,
+     "requested_ms": 110000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F110000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F110500",
+     "stream_index": 0,
+     "pts": 1697280,
+     "time_base": "1/15360",
+     "pts_ms": 110500,
+     "requested_ms": 110500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F110500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F111000",
+     "stream_index": 0,
+     "pts": 1704960,
+     "time_base": "1/15360",
+     "pts_ms": 111000,
+     "requested_ms": 111000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F111000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F111500",
+     "stream_index": 0,
+     "pts": 1712640,
+     "time_base": "1/15360",
+     "pts_ms": 111500,
+     "requested_ms": 111500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F111500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    }
+   ],
+   "model_id": "us.amazon.nova-2-lite-v1:0",
+   "output": {
+    "vessels": [
+     {
+      "label": "pan-1",
+      "description": "large stainless steel pan on a gas stove burner"
+     }
+    ],
+    "events": [
+     {
+      "start_frame": "108500",
+      "end_frame": "111500",
+      "action": "add",
+      "description": "A person pours a liquid from a metal container into the pan containing a yellow mixture",
+      "material_description": "clear liquid",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": "pan-1",
+      "tool": null,
+      "completed_loads": 1,
+      "possible_loads": null,
+      "state_description": "yellow mixture with visible bubbles",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "108500",
+        "claim": "hand holding a metal container tilted over the pan"
+       },
+       {
+        "frame_id": "109000",
+        "claim": "liquid pouring from container into pan"
+       },
+       {
+        "frame_id": "109500",
+        "claim": "liquid pouring from container into pan"
+       },
+       {
+        "frame_id": "110000",
+        "claim": "liquid pouring from container into pan"
+       },
+       {
+        "frame_id": "110500",
+        "claim": "liquid pouring from container into pan"
+       },
+       {
+        "frame_id": "111000",
+        "claim": "container empty, liquid fully poured into pan"
+       },
+       {
+        "frame_id": "111500",
+        "claim": "pan with yellow mixture and spoon inside"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     },
+     {
+      "start_frame": "107000",
+      "end_frame": "111500",
+      "action": "stir",
+      "description": "A spoon stirs the yellow mixture in the pan",
+      "material_description": "yellow mixture",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": "pan-1",
+      "tool": "spoon-1",
+      "completed_loads": null,
+      "possible_loads": null,
+      "state_description": "yellow mixture with visible bubbles",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "107000",
+        "claim": "spoon stirring yellow mixture in pan"
+       },
+       {
+        "frame_id": "107500",
+        "claim": "spoon stirring yellow mixture in pan"
+       },
+       {
+        "frame_id": "108000",
+        "claim": "spoon stirring yellow mixture in pan"
+       },
+       {
+        "frame_id": "111500",
+        "claim": "spoon inside pan with yellow mixture"
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     }
+    ],
+    "displayed_text": []
+   }
+  },
+  {
+   "batch_id": "b024",
+   "frames": [
+    {
+     "frame_id": "F111500",
+     "stream_index": 0,
+     "pts": 1712640,
+     "time_base": "1/15360",
+     "pts_ms": 111500,
+     "requested_ms": 111500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F111500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F112000",
+     "stream_index": 0,
+     "pts": 1720320,
+     "time_base": "1/15360",
+     "pts_ms": 112000,
+     "requested_ms": 112000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F112000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F112500",
+     "stream_index": 0,
+     "pts": 1728000,
+     "time_base": "1/15360",
+     "pts_ms": 112500,
+     "requested_ms": 112500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F112500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F113000",
+     "stream_index": 0,
+     "pts": 1735680,
+     "time_base": "1/15360",
+     "pts_ms": 113000,
+     "requested_ms": 113000,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F113000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F113500",
+     "stream_index": 0,
+     "pts": 1743360,
+     "time_base": "1/15360",
+     "pts_ms": 113500,
+     "requested_ms": 113500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F113500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F114500",
+     "stream_index": 0,
+     "pts": 1758720,
+     "time_base": "1/15360",
+     "pts_ms": 114500,
+     "requested_ms": 114500,
+     "scene_id": "scene-003",
+     "ref": "papaya-01/media/frames/F114500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [
+      "near_cut"
+     ],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F115000",
+     "stream_index": 0,
+     "pts": 1766400,
+     "time_base": "1/15360",
+     "pts_ms": 115000,
+     "requested_ms": 115000,
+     "scene_id": "scene-004",
+     "ref": "papaya-01/media/frames/F115000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [
+      "near_cut"
+     ],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F115500",
+     "stream_index": 0,
+     "pts": 1774080,
+     "time_base": "1/15360",
+     "pts_ms": 115500,
+     "requested_ms": 115500,
+     "scene_id": "scene-004",
+     "ref": "papaya-01/media/frames/F115500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F116000",
+     "stream_index": 0,
+     "pts": 1781760,
+     "time_base": "1/15360",
+     "pts_ms": 116000,
+     "requested_ms": 116000,
+     "scene_id": "scene-004",
+     "ref": "papaya-01/media/frames/F116000.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    },
+    {
+     "frame_id": "F116500",
+     "stream_index": 0,
+     "pts": 1789440,
+     "time_base": "1/15360",
+     "pts_ms": 116500,
+     "requested_ms": 116500,
+     "scene_id": "scene-004",
+     "ref": "papaya-01/media/frames/F116500.jpg",
+     "width": 1280,
+     "height": 720,
+     "crop": null,
+     "quality": [],
+     "duplicate_of": null
+    }
+   ],
+   "model_id": "us.amazon.nova-2-lite-v1:0",
+   "output": {
+    "vessels": [
+     {
+      "label": "pan-1",
+      "description": "large stainless steel pan on a gas stove burner, containing a yellow-orange mixture"
+     },
+     {
+      "label": "cup-1",
+      "description": "metal cup with a white handle, containing a yellow-orange mixture"
+     },
+     {
+      "label": "plate-1",
+      "description": "round plate with a yellow-orange circular pattern"
+     },
+     {
+      "label": "cup-2",
+      "description": "metal cup containing a white liquid, possibly milk or cream"
+     }
+    ],
+    "events": [
+     {
+      "start_frame": "F111500",
+      "end_frame": "F114500",
+      "action": "stir",
+      "description": "A yellow-orange mixture is stirred in a large stainless steel pan on a gas stove burner using a long metal spatula.",
+      "material_description": "yellow-orange",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": null,
+      "tool": "spatula-1",
+      "completed_loads": null,
+      "possible_loads": null,
+      "state_description": "viscous, slightly bubbling",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F111500",
+        "claim": "A large stainless steel pan on a gas stove burner contains a yellow-orange mixture being stirred with a long metal spatula."
+       },
+       {
+        "frame_id": "F112000",
+        "claim": "The yellow-orange mixture continues to be stirred in the pan, showing slight bubbling."
+       },
+       {
+        "frame_id": "F112500",
+        "claim": "The stirring action persists, with the mixture maintaining its yellow-orange color and slight bubbling."
+       },
+       {
+        "frame_id": "F113000",
+        "claim": "The stirring continues, with the mixture still yellow-orange and slightly bubbling."
+       },
+       {
+        "frame_id": "F113500",
+        "claim": "The stirring action remains consistent, with the mixture still yellow-orange and slightly bubbling."
+       },
+       {
+        "frame_id": "F114500",
+        "claim": "The stirring continues, with the mixture still yellow-orange and slightly bubbling."
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     },
+     {
+      "start_frame": "F115000",
+      "end_frame": "F116500",
+      "action": "hold_or_present",
+      "description": "A metal cup containing a yellow-orange mixture is held and presented, with a hand visible holding the cup.",
+      "material_description": "yellow-orange",
+      "material_candidates": [],
+      "source_vessel": null,
+      "target_vessel": null,
+      "tool": null,
+      "completed_loads": null,
+      "possible_loads": null,
+      "state_description": "viscous, slightly chunky",
+      "visibility": "clear",
+      "editorial_role": "current_action",
+      "support": [
+       {
+        "frame_id": "F115000",
+        "claim": "A metal cup with a white handle contains a yellow-orange mixture, placed on a black countertop next to a round plate with a yellow-orange circular pattern."
+       },
+       {
+        "frame_id": "F115500",
+        "claim": "The metal cup with the yellow-orange mixture is still on the countertop, with a hand visible near it."
+       },
+       {
+        "frame_id": "F116000",
+        "claim": "A hand is seen holding the metal cup containing the yellow-orange mixture, presenting it."
+       },
+       {
+        "frame_id": "F116500",
+        "claim": "The metal cup with the yellow-orange mixture is being held by a hand, with another metal cup containing a white liquid visible in the background."
+       }
+      ],
+      "needs_closer_review": false,
+      "review_reason": null
+     }
+    ],
+    "displayed_text": []
+   }
+  }
+ ]
+}
