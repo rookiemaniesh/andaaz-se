@@ -283,8 +283,9 @@ def hull(amounts: list[Amount], key: str, label: str) -> Amount:
     lo = None if any(x is None for x in los) else min(los)  # type: ignore[type-var]
     hi = None if any(x is None for x in his) else max(his)  # type: ignore[type-var]
     unit = next((a.unit for a in amounts if a.unit), None)
-    var = Var(key=key, kind="numeric" if dim else "unknown", label=label, dim=dim, lo=lo, hi=hi,
-              display_unit=unit)
+    var = Var(
+        key=key, kind="numeric" if dim else "unknown", label=label, dim=dim, lo=lo, hi=hi, display_unit=unit
+    )
     return Amount(dim=dim, terms=((var, Decimal(1)),), approx=any(a.approx for a in amounts), unit=unit)
 
 
@@ -333,25 +334,47 @@ def to_amount(q: Quantity, *, key: str | None = None) -> Amount:
         cap = q.verified_capacity
         if cap is not None and unit_dimension(cap.unit)[0] is not None:
             per = _numeric(cap.value, cap.unit)
-            return Amount(dim=per.dim, const=per.const * q.value, unit=per.unit,
-                          approx=approx or q.fill != "level")
+            return Amount(
+                dim=per.dim, const=per.const * q.value, unit=per.unit, approx=approx or q.fill != "level"
+            )
         return var_amount(_household_var(q, key), q.value, approx=approx)
     if isinstance(q, QInterval):
         lo, hi = _numeric(q.low, q.unit), _numeric(q.high, q.unit)
         if lo.const == hi.const:
             return lo
-        var = Var(key=f"iv:{key}", kind="numeric", label=f"{clean(q.low)}–{clean(q.high)} {q.unit}",
-                  dim=lo.dim, lo=lo.const, hi=hi.const, display_unit=lo.unit)
+        var = Var(
+            key=f"iv:{key}",
+            kind="numeric",
+            label=f"{clean(q.low)}–{clean(q.high)} {q.unit}",
+            dim=lo.dim,
+            lo=lo.const,
+            hi=hi.const,
+            display_unit=lo.unit,
+        )
         return var_amount(var)
     if isinstance(q, QLowerBound):
         b = _numeric(q.value, q.unit)
-        var = Var(key=f"lb:{key}", kind="numeric", label=f"at least {clean(q.value)} {q.unit}",
-                  dim=b.dim, lo=b.const, hi=None, display_unit=b.unit)
+        var = Var(
+            key=f"lb:{key}",
+            kind="numeric",
+            label=f"at least {clean(q.value)} {q.unit}",
+            dim=b.dim,
+            lo=b.const,
+            hi=None,
+            display_unit=b.unit,
+        )
         return var_amount(var)
     if isinstance(q, QUpperBound):
         b = _numeric(q.value, q.unit)
-        var = Var(key=f"ub:{key}", kind="numeric", label=f"at most {clean(q.value)} {q.unit}",
-                  dim=b.dim, lo=ZERO, hi=b.const, display_unit=b.unit)
+        var = Var(
+            key=f"ub:{key}",
+            kind="numeric",
+            label=f"at most {clean(q.value)} {q.unit}",
+            dim=b.dim,
+            lo=ZERO,
+            hi=b.const,
+            display_unit=b.unit,
+        )
         return var_amount(var)
     if isinstance(q, QQualitative):
         return var_amount(Var(key=f"unk:{key}", kind="unknown", label=q.phrase))
@@ -377,8 +400,11 @@ def _in_unit(base: Decimal, dim: str, unit: str | None) -> tuple[Decimal, str]:
 def _var_expr(var: Var, coef: Decimal) -> QExpr:
     c = abs(coef)
     if var.kind == "household":
-        return ExprQuantity(quantity=QHouseholdCount(value=clean(c), unit=var.unit or var.label,
-                                                     tool_ref=var.tool_ref, fill=var.fill))  # type: ignore[arg-type]
+        return ExprQuantity(
+            quantity=QHouseholdCount(
+                value=clean(c), unit=var.unit or var.label, tool_ref=var.tool_ref, fill=var.fill
+            )
+        )  # type: ignore[arg-type]
     if var.kind == "numeric" and var.dim:
         lo = var.lo * c if var.lo is not None else None
         hi = var.hi * c if var.hi is not None else None
@@ -595,8 +621,9 @@ def evaluate(expr: QExpr, states: StateLookup | LedgerResult | None = None) -> Q
         alts = [evaluate_amount(a, lookup, key=f"expr.a{i}") for i, a in enumerate(expr.alternatives)]
         if all(a.signature() == alts[0].signature() for a in alts[1:]):
             return to_quantity(alts[0])
-        return QRelative(expr=ExprUnresolved(note=expr.note,
-                                             alternatives=[quantity_to_expr(to_quantity(a)) for a in alts]))
+        return QRelative(
+            expr=ExprUnresolved(note=expr.note, alternatives=[quantity_to_expr(to_quantity(a)) for a in alts])
+        )
     return to_quantity(evaluate_amount(expr, lookup))
 
 
@@ -667,16 +694,23 @@ def display_expr(expr: QExpr) -> str:
     if isinstance(expr, ExprQuantity):
         return display_quantity(expr.quantity)
     if isinstance(expr, ExprRef):
-        what = {"original": "the original", "current": "the current",
-                "before_action": "what was left of", "after_action": "what was left of"}[expr.version]
+        what = {
+            "original": "the original",
+            "current": "the current",
+            "before_action": "what was left of",
+            "after_action": "what was left of",
+        }[expr.version]
         portion = "" if expr.portion == "free" else f" ({expr.portion} portion)"
         return f"{what} {expr.batch_ref}{portion}"
     if isinstance(expr, ExprRemainder):
         return f"the rest of {expr.batch_ref}"
     if isinstance(expr, ExprScale):
         inner = display_expr(expr.operand)
-        names = {Decimal("0.5"): "half of", Decimal("0.25"): "a quarter of",
-                 Decimal("0.75"): "three quarters of"}
+        names = {
+            Decimal("0.5"): "half of",
+            Decimal("0.25"): "a quarter of",
+            Decimal("0.75"): "three quarters of",
+        }
         return f"{names.get(expr.factor, _num(expr.factor) + ' ×')} {inner}"
     if isinstance(expr, ExprAdd):
         return " plus ".join(display_expr(o) for o in expr.operands)
@@ -697,5 +731,5 @@ def display_expr(expr: QExpr) -> str:
 
 
 def rest_of(original: Quantity) -> str:
-    """"the rest of the original 100 g" for planned remainder uses."""
+    """ "the rest of the original 100 g" for planned remainder uses."""
     return f"the rest of the original {display_quantity(original)}"

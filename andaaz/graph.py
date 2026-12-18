@@ -28,8 +28,13 @@ UNCERTAIN = frozenset({"unknown", "disputed"})
 NOT_EXECUTED = frozenset({"planned", "optional", "conditional", "negated"})
 
 
-def diag(code: str, message: str, ids: Iterable[str] = (), severity: Severity = Severity.error,
-         stage: Stage | None = Stage.replay) -> Diagnostic:
+def diag(
+    code: str,
+    message: str,
+    ids: Iterable[str] = (),
+    severity: Severity = Severity.error,
+    stage: Stage | None = Stage.replay,
+) -> Diagnostic:
     return Diagnostic(code=code, severity=severity, message=message, ids=sorted(set(ids)), stage=stage)
 
 
@@ -124,20 +129,31 @@ class GraphIndex:
             if prev is None:
                 idx.actions[a.id] = a
             elif prev == a:
-                idx.diagnostics.append(diag("DUPLICATE_ID", f"identical duplicate action {a.id} collapsed",
-                                            [a.id], Severity.warning))
+                idx.diagnostics.append(
+                    diag(
+                        "DUPLICATE_ID",
+                        f"identical duplicate action {a.id} collapsed",
+                        [a.id],
+                        Severity.warning,
+                    )
+                )
             else:
                 seen_conflict.add(a.id)
         for aid in sorted(seen_conflict):
             idx.diagnostics.append(
-                diag("DUPLICATE_ID", f"conflicting duplicate action {aid}; none applied", [aid]))
+                diag("DUPLICATE_ID", f"conflicting duplicate action {aid}; none applied", [aid])
+            )
             del idx.actions[aid]
         for a in idx.actions.values():
             for m in a.movements:
                 if m.id in idx.movements:
                     idx.diagnostics.append(
-                        diag("DUPLICATE_ID", f"movement {m.id} appears in more than one action",
-                             [m.id, a.id, idx.movements[m.id][0].id]))
+                        diag(
+                            "DUPLICATE_ID",
+                            f"movement {m.id} appears in more than one action",
+                            [m.id, a.id, idx.movements[m.id][0].id],
+                        )
+                    )
                     continue
                 idx.movements[m.id] = (a, m)
         for e in graph.entities:
@@ -147,7 +163,8 @@ class GraphIndex:
         for u in graph.uncertainties:
             if u.id in idx.uncertainties and idx.uncertainties[u.id] != u:
                 idx.diagnostics.append(
-                    diag("DUPLICATE_ID", f"conflicting duplicate uncertainty {u.id}", [u.id]))
+                    diag("DUPLICATE_ID", f"conflicting duplicate uncertainty {u.id}", [u.id])
+                )
             idx.uncertainties.setdefault(u.id, u)
         return idx
 
@@ -200,8 +217,14 @@ def topological_order(graph: ActionGraph) -> tuple[list[str], list[Diagnostic]]:
     for x, y in precedence_edges(graph):
         if x not in actions or y not in actions:
             missing = [i for i in (x, y) if i not in actions]
-            diags.append(diag("DANGLING_REF", f"ordering edge {x} -> {y} names unknown action(s)", missing,
-                              Severity.warning))
+            diags.append(
+                diag(
+                    "DANGLING_REF",
+                    f"ordering edge {x} -> {y} names unknown action(s)",
+                    missing,
+                    Severity.warning,
+                )
+            )
             continue
         if x == y or y in succ[x]:
             if x == y:
@@ -241,8 +264,8 @@ def topological_order(graph: ActionGraph) -> tuple[list[str], list[Diagnostic]]:
 
 @dataclass
 class Supersession:
-    retired: set[str] = field(default_factory=set)       # superseded by a valid correction
-    disputed: set[str] = field(default_factory=set)      # in a cycle or competing; apply none
+    retired: set[str] = field(default_factory=set)  # superseded by a valid correction
+    disputed: set[str] = field(default_factory=set)  # in a cycle or competing; apply none
     superseders: dict[str, set[str]] = field(default_factory=dict)
     disputed_groups: list[list[str]] = field(default_factory=list)  # nodes whose value is unknowable
     diagnostics: list[Diagnostic] = field(default_factory=list)
@@ -323,8 +346,9 @@ def resolve_supersession(graph: ActionGraph, known_ids: set[str] | None = None) 
     for new, old in sorted(set(supersession_edges(graph))):
         missing = [i for i in (new, old) if i not in known_ids]
         if missing:
-            res.diagnostics.append(diag("CORRECTION_MISSING_TARGET",
-                                        f"correction {new} -> {old} names unknown id(s)", missing))
+            res.diagnostics.append(
+                diag("CORRECTION_MISSING_TARGET", f"correction {new} -> {old} names unknown id(s)", missing)
+            )
             continue
         edges.append((new, old))
     nodes = {n for e in edges for n in e}
@@ -368,9 +392,13 @@ def resolve_supersession(graph: ActionGraph, known_ids: set[str] | None = None) 
         heads -= res.disputed
         res.retired.add(old)
         if len(heads) > 1:
-            res.diagnostics.append(diag("CORRECTION_CONFLICT",
-                                        f"competing corrections of {old}: {', '.join(sorted(heads))}",
-                                        [old, *heads]))
+            res.diagnostics.append(
+                diag(
+                    "CORRECTION_CONFLICT",
+                    f"competing corrections of {old}: {', '.join(sorted(heads))}",
+                    [old, *heads],
+                )
+            )
             res.disputed.update(heads)
             res.disputed_groups.append(sorted(chain))
     for c in cycles:
