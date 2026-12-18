@@ -83,6 +83,7 @@ PROMPT_NAME = "resolution"
 MOVEMENT_ROLES = Literal["starting_stock", "use", "reserve", "release", "refill", "remaining", "total_used"]
 CHECK_ROLES = {QuantityRole.remaining, QuantityRole.total_used}
 NO_DEBIT_STATUSES = {ExecutionStatus.negated}
+_CURRENCY = {"rs", "rs.", "rupee", "rupees", "rupaye", "rupaya", "inr", "₹", "रुपये", "रुपए", "paisa", "paise"}
 
 
 # ---------------------------------------------------------------------------
@@ -632,6 +633,11 @@ def _build_movement(m: RMovement, mid: str, aid: str, action_claims: list[str], 
                          [mid, a.claim_id, eff], Severity.info)
                     m_claims = list(dict.fromkeys(m_claims + [eff]))
                 src = claims[eff]
+                unit = (getattr(src.quantity, "unit", None) or "").strip().lower()
+                if src.quantity_role == QuantityRole.other or unit in _CURRENCY or "/" in unit:
+                    diag("resolution.not_an_amount", "a price, rate or other non-ingredient figure cannot be "
+                         "an ingredient amount", [mid, eff])
+                    return None
                 if src.context != ClaimContext.current_batch or src.quantity_role == QuantityRole.habit:
                     diag("resolution.non_current_amount",
                          "habitual or hypothetical amounts cannot move stock", [mid, eff])

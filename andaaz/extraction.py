@@ -19,6 +19,7 @@ never invented claims.
 from __future__ import annotations
 
 import json
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from decimal import Decimal
@@ -305,6 +306,25 @@ def locate_quote(quote: str, text: str) -> tuple[int, int] | None:
     return start, end
 
 
+# Words that change scope, identity or certainty. Used only to keep them inside a quoted span when a
+# model trims them off; they never decide what a claim means.
+SCOPE_WORDS = {"aur", "abhi", "pehle", "agar", "baaki", "baki", "waise", "vaise", "aaj", "lagbhag", "nahi",
+               "nahin", "mat", "bhi", "phir", "sirf", "aur bhi", "और", "अभी", "पहले", "अगर", "बाकी", "बाक़ी",
+               "वैसे", "आज", "लगभग", "नहीं", "मत", "भी", "फिर", "सिर्फ"}
+_WORD = re.compile(r"[\w\u0900-\u097F]+")
+
+
+def extend_to_scope_words(text: str, start: int, end: int) -> tuple[int, int]:
+    """Grow [start, end) to include an adjacent scope word on either side (one word each way)."""
+    before = list(_WORD.finditer(text[:start]))
+    if before and before[-1].group(0).lower() in SCOPE_WORDS and not text[before[-1].end():start].strip(" "):
+        start = before[-1].start()
+    after = _WORD.search(text, end)
+    if after and after.group(0).lower() in SCOPE_WORDS and not text[end:after.start()].strip(" "):
+        end = after.end()
+    return start, end
+
+
 def _numbers_in(q: XQuantity) -> list[Decimal]:
     vals = [v for v in (q.value, q.low, q.high) if v is not None]
     if q.kind == "relative" and q.factor is not None:
@@ -441,8 +461,12 @@ def _convert_chunk(recording: RecordingInput, chunk: Chunk, out: XClaimSet
                 diag("extraction.quote_not_in_evidence", "quote is not a substring of its evidence",
                      [xq.evidence_id])
                 continue
-            spans.append(SourceSpan(evidence_id=ev.id, char_start=loc[0], char_end=loc[1],
-                                    quote=ev.text[loc[0]:loc[1]]))
+            start, end = extend_to_scope_words(ev.text, *loc)
+            if (start, end) != loc:
+                diag("extraction.quote_extended", "quote extended to keep an adjacent scope word",
+                     [xq.evidence_id], Severity.info)
+            spans.append(SourceSpan(evidence_id=ev.id, char_start=start, char_end=end,
+                                    quote=ev.text[start:end]))
         if not spans:
             diag("extraction.unsupported_claim", "claim dropped: no verifiable quote", [xc.local_id])
             continue
