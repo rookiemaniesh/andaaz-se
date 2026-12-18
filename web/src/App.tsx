@@ -1,0 +1,38 @@
+import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
+import { Layout } from './components/Layout'
+import { Landing } from './pages/Landing'
+import { DemoRecipePage, RunRecipePage } from './pages/RecipePage'
+import { RunStatusPage, UploadPage } from './pages/UploadPage'
+
+function NotFound() {
+  return (
+    <div className="mx-auto max-w-xl px-4 py-20">
+      <h1 className="text-4xl">This page isn’t in the recipe</h1>
+      <p className="mt-2 text-ink-2">The link may be old or mistyped.</p>
+      <Link to="/" className="btn btn-primary mt-6">
+        Back to start
+      </Link>
+    </div>
+  )
+}
+
+const router = createBrowserRouter(
+  [
+    {
+      element: <Layout />,
+      children: [
+        { index: true, element: <Landing /> },
+        { path: 'demo', element: <DemoRecipePage /> },
+        { path: 'upload', element: <UploadPage /> },
+        { path: 'r/:recordingId/:runId', element: <RunRecipePage /> },
+        { path: 'r/:recordingId/:runId/status', element: <RunStatusPage /> },
+        { path: '*', element: <NotFound /> },
+      ],
+    },
+  ],
+  { basename: import.meta.env.BASE_URL.replace(/\/$/, '') || '/' },
+)
+
+export default function App() {
+  return <RouterProvider router={router} />
+}
