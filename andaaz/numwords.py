@@ -121,3 +121,28 @@ def metric_unit_supported(text: str) -> bool:
         return True
     # glued forms: "100g", "250ml", "1kg"
     return bool(re.search(r"[0-9]\s*(g|gm|gms|kg|ml|l|ltr|mg)\b", lowered))
+
+
+_UNIT_CANON = {
+    "g": "g", "gm": "g", "gms": "g", "gram": "g", "grams": "g", "gramme": "g", "grm": "g",
+    "kg": "kg", "kilo": "kg", "kilogram": "kg", "kilograms": "kg",
+    "mg": "mg", "ml": "ml", "millilitre": "ml", "milliliter": "ml", "millilitres": "ml", "milliliters": "ml",
+    "l": "l", "litre": "l", "liter": "l", "litres": "l", "liters": "l", "ltr": "l",
+}
+# Standardised kitchen measures: a stated "1 tsp" is a measure, not a count of the cook's own spoon.
+_STANDARD_MEASURES = {"tsp", "teaspoon", "teaspoons", "tbsp", "tablespoon", "tablespoons", "cup", "cups"}
+
+
+def canonical_metric_unit(unit: str | None) -> str | None:
+    """``"grams"`` -> ``"g"``; returns None for non-metric units."""
+    if not unit:
+        return None
+    return _UNIT_CANON.get(unit.strip().lower().rstrip("."))
+
+
+def is_measure_unit(unit: str | None) -> bool:
+    """Metric units and standardised kitchen measures (tsp, tbsp, cup)."""
+    if not unit:
+        return False
+    u = unit.strip().lower().rstrip(".")
+    return u in _UNIT_CANON or u in _STANDARD_MEASURES

@@ -331,6 +331,15 @@ def convert_quantity(q: XQuantity, sources: list[str], quoted: str
         return all(v is not None for v in vals)
 
     k = q.kind
+    metric = numwords.canonical_metric_unit(q.unit)
+    if metric is not None and metric != q.unit:
+        q = q.model_copy(update={"unit": metric})
+    if k in {"exact", "approximate"} and q.unit and not numwords.is_measure_unit(q.unit):
+        # "do chamach" is a count of the cook's own utensil, never an exact measure.
+        codes.append("extraction.household_unit_normalized")
+        qualifier = q.qualifier if k == "approximate" else None
+        k = "household_count"
+        q = q.model_copy(update={"qualifier": qualifier})
     if k == "exact" and need(q.value, q.unit):
         return QExact(value=q.value, unit=q.unit, sources=sources), codes, notes
     if k == "approximate" and need(q.value, q.unit):
@@ -392,8 +401,7 @@ def structural_questions(claim: _Claim) -> list[tuple[str, list[str], str]]:
         out.append((claim.cue.phrase, ["What does the food look like just before the next action? "
                                        "Which clear frame or short clip best shows it?"], "important"))
     if claim.kind == ClaimKind.action_mention and claim.modality in {Modality.announced, Modality.intended}:
-        out.append((phrase, ["Is the announced action carried out, and when does the transfer happen?"],
-                    "coverage"))
+        out.append((phrase, ["Is the announced action visibly carried out, and when?"], "coverage"))
     return out
 
 
@@ -452,7 +460,11 @@ def _convert_chunk(recording: RecordingInput, chunk: Chunk, out: XClaimSet
         if xc.quantity is not None:
             quantity, codes, notes = convert_quantity(xc.quantity, sources, quoted)
             for code in codes:
-                diag(code, "quantity downgraded to the quoted phrase", sources)
+                if code == "extraction.household_unit_normalized":
+                    diag(code, "count of a household utensil typed as household_count", sources,
+                         Severity.info)
+                else:
+                    diag(code, "quantity downgraded to the quoted phrase", sources)
             unc_notes += notes
         cue = None
         if xc.cue is not None:
