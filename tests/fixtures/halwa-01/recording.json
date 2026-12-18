@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "recording_id": "halwa-01",
+  "title": "Gajar ka halwa (hand-authored excerpt)",
+  "language_hint": "hi-en",
+  "duration_ms": 40000,
+  "evidence": [
+    {"kind": "speech", "id": "S1", "start_ms": 1000, "end_ms": 3200, "text": "Ab thoda ghee daalenge", "speaker": "cook"},
+    {"kind": "observation", "id": "V1", "start_ms": 3300, "end_ms": 7200, "origin": "manual_fixture",
+     "action_hint": "transfer", "source_track": "bowl-1", "target_track": "pan-1", "tool_track": "spoon-1",
+     "material_description": "pale yellow semi-solid", "ingredient_candidates": ["ghee", "oil"],
+     "count": 2, "count_unit": "spoonful", "visibility": "partial", "source_ref": "clip-1",
+     "support": [
+       {"frame_id": "F3400", "pts_ms": 3400, "claim": "loaded spoon leaves bowl-1"},
+       {"frame_id": "F4900", "pts_ms": 4900, "claim": "spoon empties over pan-1"},
+       {"frame_id": "F6100", "pts_ms": 6100, "claim": "second load leaves bowl-1 and empties over pan-1"}
+     ],
+     "limitations": ["no verified spoon capacity"]},
+    {"kind": "speech", "id": "S2", "start_ms": 7300, "end_ms": 9100, "text": "Ye do chamach ghee daal diye", "speaker": "cook"},
+    {"kind": "speech", "id": "S3", "start_ms": 9500, "end_ms": 12800, "text": "Gajar ko tab tak bhuno jab tak kacchapan na nikal jaaye", "speaker": "cook"},
+    {"kind": "speech", "id": "S4", "start_ms": 12900, "end_ms": 14600, "text": "Cheeni abhi mat daalna", "speaker": "cook"},
+    {"kind": "speech", "id": "S5", "start_ms": 15000, "end_ms": 18000, "text": "Maine total sau gram ghee liya tha", "speaker": "cook"},
+    {"kind": "speech", "id": "S6", "start_ms": 18100, "end_ms": 20000, "text": "Baaki aakhir mein", "speaker": "cook"},
+    {"kind": "observation", "id": "V2", "start_ms": 21000, "end_ms": 29000, "origin": "manual_fixture",
+     "action_hint": "stir", "target_track": "pan-1", "tool_track": "spatula-1",
+     "material_description": "grated orange vegetable, darkening and drier", "state_description": "carrots look glossy and slightly darker; no liquid visible",
+     "visibility": "clear", "source_ref": "clip-2",
+     "support": [{"frame_id": "F28500", "pts_ms": 28500, "claim": "clear view of carrots in pan-1"}]},
+    {"kind": "observation", "id": "V3", "start_ms": 29200, "end_ms": 31800, "origin": "manual_fixture",
+     "action_hint": "pour", "source_track": "jug-1", "target_track": "pan-1",
+     "material_description": "white liquid", "ingredient_candidates": ["milk"], "visibility": "clear", "source_ref": "clip-3",
+     "measurement": {"method": "none", "fill_level": "uncertain", "calibration_refs": []},
+     "support": [{"frame_id": "F29400", "pts_ms": 29400, "claim": "white stream enters pan-1"}],
+     "limitations": ["opaque jug, no volume marking"]},
+    {"kind": "gap", "id": "G1", "start_ms": 32000, "end_ms": 36000, "gap_kind": "cut", "affects": "video", "note": "edit cut; later footage may be a different stage"}
+  ]
+}
