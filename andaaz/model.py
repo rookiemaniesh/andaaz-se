@@ -55,6 +55,7 @@ class ModelRequest:
     role: Literal["reason", "review", "fast", "vision", "video_discovery"] = "reason"
     max_tokens: int = 4096
     temperature: float = 0.0
+    extra_body: dict[str, Any] | None = None  # model-specific InvokeModel fields (e.g. Pegasus)
 
     def fingerprint(self) -> str:
         """Stable cache/fixture key: prompt version, text and media digests."""

@@ -15,7 +15,12 @@ dependencies = [
 api = ["fastapi>=0.115", "mangum>=0.19"]
 
 [dependency-groups]
-dev = ["pytest>=8.3", "ruff>=0.8", "mypy>=1.13"]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "botocore[crt]>=1.45.3",
+]
 
 [project.scripts]
 andaaz = "andaaz.cli:main"

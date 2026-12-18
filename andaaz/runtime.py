@@ -30,12 +30,13 @@ from andaaz.schemas import Artifact, Envelope, Stage
 P = TypeVar("P", bound=BaseModel)
 
 # Model roles -> Bedrock model IDs (us-east-1 cross-region inference profiles).
-# Chosen from what the hackathon account can invoke; override with ANDAAZ_MODEL_<ROLE>.
+# Chosen from what the hackathon account can invoke; override with ANDAAZ_MODEL_<ROLE>
+# (e.g. ANDAAZ_MODEL_REASON=us.anthropic.claude-sonnet-4-6 once its subscription is active).
 DEFAULT_MODELS: dict[str, str] = {
-    "reason": "us.anthropic.claude-sonnet-4-6",        # Pass 1 / Pass 2 / verification
+    "reason": "us.anthropic.claude-opus-4-6-v1",       # Pass 1 / Pass 2 / verification
     "review": "us.anthropic.claude-opus-4-6-v1",       # rare targeted review of conflicts
     "fast": "us.anthropic.claude-haiku-4-5-20251001-v1:0",  # cheap chunks, wording pass
-    "vision": "us.anthropic.claude-sonnet-4-6",        # ordered-frame inspection
+    "vision": "us.anthropic.claude-opus-4-6-v1",       # ordered-frame inspection
     "vision_baseline": "us.amazon.nova-2-lite-v1:0",   # comparison / cheap broad pass
     "video_discovery": "us.amazon.nova-2-lite-v1:0",   # native video discovery
     "video_segments": "us.twelvelabs.pegasus-1-5-v1:0",  # timestamped segmentation candidate
