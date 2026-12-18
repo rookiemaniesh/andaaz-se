@@ -245,6 +245,12 @@ class _Template:
         return out
 
 
+def _strip_lead(text: str, *words: str) -> str:
+    """Drop a leading connective the template already supplies ("if", "until", "when")."""
+    pattern = r"^\s*(?:" + "|".join(words) + r")\s+"
+    return re.sub(pattern, "", text, flags=re.I).strip()
+
+
 def _cap(s: str) -> str:
     return s[:1].upper() + s[1:] if s else s
 
@@ -285,7 +291,7 @@ def prohibition_sentence(c: Claim) -> str:
         what = c.scope.negation_scope or " ".join(x for x in (pred, ing) if x)
         text = f"Do not {what}" + (" at this stage" if now else "")
     if c.scope.condition:
-        text += f" if {c.scope.condition}"
+        text += f" if {_strip_lead(c.scope.condition, 'if', 'only if')}"
     if c.scope.applies_to:
         text += f" (applies to {c.scope.applies_to} only)"
     return text + "."
@@ -697,7 +703,7 @@ def render_recipe(
         if a.destination_id and a.destination_id in entities and moved:
             sentence += f" into the {entities[a.destination_id].label}"
         if cue is not None:
-            cond = re.sub(r"^\s*until\s+", "", cue.interpretation or cue.phrase, flags=re.I)
+            cond = _strip_lead(cue.interpretation or cue.phrase, "until")
             sentence += f" until {cond}"
             field_evidence["stop_condition"] = [s.evidence_id for c in cue_claims for s in c.sources]
         timing = _timing_phrase(mentions)
@@ -709,7 +715,11 @@ def render_recipe(
         status_text = _status_sentence(a)
         if a.execution_status == ExecutionStatus.conditional:
             conds = [c.scope.condition for c in mentions if c.scope.condition]
-            status_text = f"Only if {conds[0]}." if conds else "Conditional; the condition is not stated."
+            status_text = (
+                f"Only if {_strip_lead(conds[0], 'if', 'only if')}."
+                if conds
+                else "Conditional; the condition is not stated."
+            )
         if status_text:
             t.add(status_text, tail=True)
         checks: list[str] = []

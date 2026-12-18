@@ -19,7 +19,7 @@ _UNITS: dict[str, Decimal] = {
     "paanch": D(5), "panch": D(5), "chhe": D(6), "chhah": D(6), "che": D(6), "chah": D(6),
     "saat": D(7), "aath": D(8), "nau": D(9), "das": D(10), "gyarah": D(11), "barah": D(12),
     "baarah": D(12), "pandrah": D(15), "bees": D(20), "pachees": D(25), "pachchees": D(25),
-    "tees": D(30), "chalees": D(40), "chaalis": D(40), "pachaas": D(50), "pachas": D(50),
+    "tees": D(30), "chalees": D(40), "chaalis": D(40), "chalis": D(40), "pachaas": D(50), "pachas": D(50),
     "saath": D(60), "sattar": D(70), "assi": D(80), "nabbe": D(90),
     "aadha": D("0.5"), "adha": D("0.5"), "aadhi": D("0.5"), "aadhe": D("0.5"), "adhi": D("0.5"),
     "dedh": D("1.5"), "derh": D("1.5"), "dhai": D("2.5"), "dhaai": D("2.5"), "adhai": D("2.5"),
