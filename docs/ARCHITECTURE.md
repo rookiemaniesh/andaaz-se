@@ -91,6 +91,24 @@ replay_ledger(graph: ActionGraph) -> LedgerResult
 validate_graph(recording, claims, graph) -> list[Diagnostic]
 ```
 
+## HTTP API (consumed by `web/`, implemented in `andaaz/cloud/api.py`)
+
+All responses are JSON. Media URLs are short-lived presigned S3 URLs. IDs are URL-safe.
+
+| Method and path | Auth | Response |
+|---|---|---|
+| `GET /api/demo` | public | `{recording_id, run_id, title}` of the published demo recording |
+| `GET /api/recordings` | user | `[{recording_id, title, created_at, latest_run_id, status}]` |
+| `POST /api/recordings` `{title, filename, content_type}` | user | `{recording_id, upload: {url, method: "PUT", headers}}` |
+| `POST /api/recordings/{rid}/runs` | user | `{run_id}` (starts the Step Functions execution) |
+| `GET /api/recordings/{rid}/runs/{run}/status` | owner or demo | `RunStatus` |
+| `GET /api/recordings/{rid}/runs/{run}/recipe` | owner or demo | `RecipeOutput` |
+| `GET /api/recordings/{rid}/media` | owner or demo | `{video_url, poster_url, duration_ms}` (H.264 working copy) |
+| `GET /api/recordings/{rid}/frames/{frame_id}` | owner or demo | `{url}` for a stored frame image |
+
+`web/` also supports a static mode (`VITE_API_BASE` unset) that loads `web/public/demo/recipe.json`
+and `web/public/demo/video.mp4`, so the UI runs without a backend.
+
 ## AWS deployment (us-east-1)
 
 - **S3** private bucket (SSE, block public access) with the artifact layout in `andaaz/runtime.py`.
