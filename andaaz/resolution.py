@@ -618,41 +618,43 @@ def _build_movement(m: RMovement, mid: str, aid: str, action_claims: list[str], 
     support_claims = list(dict.fromkeys(action_claims + m_claims))
     if a.basis in {"claim", "remainder", "fraction_of_batch"} and a.claim_id is not None:
         if a.claim_id not in claims:
-            diag("resolution.unknown_claim", "movement amount cites an unknown claim", [mid, a.claim_id])
-        elif a.claim_id not in support_claims:
-            diag("resolution.amount_claim_not_linked", "amount claim is not linked to this occurrence",
+            diag("resolution.unknown_claim", "movement amount cites an unknown claim; movement dropped",
                  [mid, a.claim_id])
+            return None
+        if a.claim_id not in support_claims:
+            diag("resolution.amount_claim_not_linked",
+                 "amount claim is not linked to this occurrence; movement dropped", [mid, a.claim_id])
+            return None
+        eff = effective.get(a.claim_id)
+        if eff is None:
+            amount = QUnknown(reason="competing or cyclic corrections",
+                              sources=[s.evidence_id for s in claims[a.claim_id].sources])
         else:
-            eff = effective.get(a.claim_id)
-            if eff is None:
-                amount = QUnknown(reason="competing or cyclic corrections",
-                                  sources=[s.evidence_id for s in claims[a.claim_id].sources])
-            else:
-                if eff != a.claim_id:
-                    diag("resolution.amount_from_correction", "amount taken from the correcting claim",
-                         [mid, a.claim_id, eff], Severity.info)
-                    m_claims = list(dict.fromkeys(m_claims + [eff]))
-                src = claims[eff]
-                unit = (getattr(src.quantity, "unit", None) or "").strip().lower()
-                if src.quantity_role == QuantityRole.other or unit in _CURRENCY or "/" in unit:
-                    diag("resolution.not_an_amount", "a price, rate or other non-ingredient figure cannot be "
-                         "an ingredient amount", [mid, eff])
-                    return None
-                if src.context != ClaimContext.current_batch or src.quantity_role == QuantityRole.habit:
-                    diag("resolution.non_current_amount",
-                         "habitual or hypothetical amounts cannot move stock", [mid, eff])
-                    return None
-                amount = src.quantity
-                if amount is None:
-                    amount = QUnknown(reason="claim states no amount",
-                                      sources=[s.evidence_id for s in src.sources])
-                if a.basis == "remainder" and not isinstance(amount, QRelative):
-                    amount = QRelative(expr=ExprUnresolved(note=f"{REMAINDER_NOTE} {src.original_text}"),
-                                       sources=[s.evidence_id for s in src.sources])
-                if isinstance(amount, QRelative):
-                    ref_batch = ent_ref(a.batch_local_id, f"{mid} reference") if a.batch_local_id else batch
-                    amount = QRelative(expr=bind_relative(amount.expr, ref_batch or batch, aid,
-                                                          a.reference_version), sources=amount.sources)
+            if eff != a.claim_id:
+                diag("resolution.amount_from_correction", "amount taken from the correcting claim",
+                     [mid, a.claim_id, eff], Severity.info)
+                m_claims = list(dict.fromkeys(m_claims + [eff]))
+            src = claims[eff]
+            unit = (getattr(src.quantity, "unit", None) or "").strip().lower()
+            if src.quantity_role == QuantityRole.other or unit in _CURRENCY or "/" in unit:
+                diag("resolution.not_an_amount", "a price, rate or other non-ingredient figure cannot be "
+                     "an ingredient amount", [mid, eff])
+                return None
+            if src.context != ClaimContext.current_batch or src.quantity_role == QuantityRole.habit:
+                diag("resolution.non_current_amount",
+                     "habitual or hypothetical amounts cannot move stock", [mid, eff])
+                return None
+            amount = src.quantity
+            if amount is None:
+                amount = QUnknown(reason="claim states no amount",
+                                  sources=[s.evidence_id for s in src.sources])
+            if a.basis == "remainder" and not isinstance(amount, QRelative):
+                amount = QRelative(expr=ExprUnresolved(note=f"{REMAINDER_NOTE} {src.original_text}"),
+                                   sources=[s.evidence_id for s in src.sources])
+            if isinstance(amount, QRelative):
+                ref_batch = ent_ref(a.batch_local_id, f"{mid} reference") if a.batch_local_id else batch
+                amount = QRelative(expr=bind_relative(amount.expr, ref_batch or batch, aid,
+                                                      a.reference_version), sources=amount.sources)
     elif a.basis == "remainder":
         ref_batch = ent_ref(a.batch_local_id, f"{mid} reference") if a.batch_local_id else batch
         amount = QRelative(expr=ExprRemainder(batch_ref=ref_batch or batch, before_action=aid),
@@ -660,9 +662,10 @@ def _build_movement(m: RMovement, mid: str, aid: str, action_claims: list[str], 
     elif a.basis == "observation_count" and a.observation_id is not None:
         ob = observations.get(a.observation_id)
         if ob is None or a.observation_id not in action_obs:
-            diag("resolution.amount_observation_not_linked", "count observation not linked to occurrence",
-                 [mid, a.observation_id])
-        elif ob.count is None or not ob.count_unit:
+            diag("resolution.amount_observation_not_linked",
+                 "count observation not linked to occurrence; movement dropped", [mid, a.observation_id])
+            return None
+        if ob.count is None or not ob.count_unit:
             diag("resolution.observation_without_count", "observation has no count", [mid, ob.id])
         else:
             amount = QHouseholdCount(value=ob.count, unit=ob.count_unit, tool_ref=ob.tool_track,
