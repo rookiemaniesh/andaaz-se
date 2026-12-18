@@ -9,6 +9,7 @@ dependencies = [
   "boto3>=1.35",
   "numpy>=2.0",
   "opencv-python-headless>=4.10",
+  "av>=19.1.0",
 ]
 
 [project.optional-dependencies]
