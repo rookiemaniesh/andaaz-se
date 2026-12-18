@@ -929,6 +929,7 @@ class Movement(Strict):
     destination_ref: Id | None = None
     amount: Quantity
     role: QuantityRole
+    portion: Literal["free", "reserved"] = "free"  # which part of the batch the movement draws on
     claim_ids: list[Id] = []
     evidence_ids: list[Id] = []
     output_version: int | None = None
