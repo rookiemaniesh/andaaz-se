@@ -634,11 +634,22 @@ def evaluate(expr: QExpr, states: StateLookup | LedgerResult | None = None) -> Q
 _PLURAL_SKIP = {"g", "kg", "mg", "ml", "l", "tsp", "tbsp", "gm", "gms"}
 
 
+def _singular(unit: str) -> str:
+    u = unit.lower()
+    if u.endswith("es") and u[:-2].endswith(("ss", "sh", "ch", "x")):
+        return u[:-2]
+    if u.endswith("s") and not u.endswith("ss"):
+        return u[:-1]
+    return u
+
+
 def _plural(unit: str, value: Decimal) -> str:
-    if value == 1 or unit.lower() in _PLURAL_SKIP or unit.endswith("s"):
+    if value == 1 or unit.lower() in _PLURAL_SKIP:
         return unit
-    if unit.endswith("ch") or unit.endswith("sh"):
+    if unit.endswith(("ss", "sh", "ch", "x")):
         return unit + "es"
+    if unit.endswith("s"):
+        return unit
     return unit + "s"
 
 
@@ -656,7 +667,7 @@ def _household_text(q: QHouseholdCount) -> str:
     if q.verified_capacity is not None:
         cap = q.verified_capacity
         return f"{base} ({_num(cap.value)} {cap.unit} each, verified)"
-    tool = unit.lower().rstrip("s")
+    tool = _singular(unit)
     if tool in ("spoonful", "spoon", "chamach", "tsp", "tbsp", "teaspoon", "tablespoon"):
         tool = "spoon"
     return f"{base} ({tool} size unknown)"
