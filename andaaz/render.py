@@ -426,7 +426,8 @@ def _topo_order(actions: list[Action]) -> list[Action]:
 
     def key(aid: str) -> tuple:
         a = by_id[aid]
-        return (a.display_order if a.display_order is not None else 10**9, aid)
+        # opening-stock declarations are preparation: they come first among ready actions
+        return (0 if _is_stock_only(a) else 1, a.display_order if a.display_order is not None else 10**9, aid)
 
     ready = sorted([k for k, v in indeg.items() if v == 0], key=key)
     out: list[Action] = []
@@ -681,16 +682,23 @@ def render_recipe(
             )
             field_evidence[f"quantity:{m.batch_ref}"] = list(m.amount.sources)
         if not objects:
-            for eid in a.input_entity_ids or ([a.destination_id] if a.destination_id else []):
+            for eid in a.input_entity_ids:
                 ent = entities.get(eid)
                 if ent is not None:
                     prep = f"{ent.preparation_state} " if ent.preparation_state else ""
                     objects.append(f"the {prep}{ent.label}")
+        if not objects and not mentions:
+            objects += _visual_objects(a, evidence)
+        moved = bool(a.movements) or (not mentions and bool(objects))
+        if not objects and a.destination_id in entities:
+            objects.append(f"the {entities[a.destination_id].label}")
+            moved = False
         sentence = f"{verb} {' and '.join(objects)}" if objects else verb
-        if a.destination_id and a.destination_id in entities and a.movements:
+        if a.destination_id and a.destination_id in entities and moved:
             sentence += f" into the {entities[a.destination_id].label}"
         if cue is not None:
-            sentence += f" until {cue.interpretation or cue.phrase}"
+            cond = re.sub(r"^\s*until\s+", "", cue.interpretation or cue.phrase, flags=re.I)
+            sentence += f" until {cond}"
             field_evidence["stop_condition"] = [s.evidence_id for c in cue_claims for s in c.sources]
         timing = _timing_phrase(mentions)
         if timing:
@@ -921,6 +929,22 @@ def render_recipe(
                     id=f"ledger:conflict:{i}", field="ledger", description=d.message, evidence_ids=list(d.ids)
                 )
             )
+    placed = {c for a in actions for c in a.claim_ids}
+    for c in claims.claims:
+        if c.id in placed or c.id in superseded or c.context != ClaimContext.current_batch:
+            continue
+        if c.kind in QUALIFIER_KINDS or c.kind == ClaimKind.prohibition or c.modality == Modality.prohibited:
+            continue
+        issues.append(
+            OpenIssue(
+                id=f"{c.id}:unplaced",
+                subject_id=c.id,
+                field="occurrence",
+                description=f"Not placed in any step: “{c.original_text}”"
+                + (f" ({c.translation_en})" if c.translation_en else ""),
+                evidence_ids=[s.evidence_id for s in c.sources],
+            )
+        )
     if claims.failed_spans:
         issues.append(
             OpenIssue(
@@ -968,6 +992,20 @@ def render_recipe(
     prompt_version = load_prompt(WORDING_PROMPT).id if wording_pass else None
     env = ctx.envelope(Stage.render, prompt_version=prompt_version)
     return Artifact[RecipeOutput](envelope=env, payload=out, diagnostics=diags)
+
+
+def _visual_objects(a: Action, evidence: dict) -> list[str]:
+    """Describe a visual-only occurrence from its observations, keeping identity hedged."""
+    out: list[str] = []
+    for eid in a.evidence_ids:
+        ob = evidence.get(eid)
+        if not isinstance(ob, ObservationEvidence) or not ob.material_description:
+            continue
+        text = ob.material_description
+        if ob.ingredient_candidates:
+            text += f" (possibly {' or '.join(ob.ingredient_candidates)})"
+        out.append(text)
+    return out
 
 
 def _merge_wording(a: list[OriginalWording], b: list[OriginalWording], ev_time) -> list[OriginalWording]:
