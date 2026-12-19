@@ -283,6 +283,34 @@ def _objects(c: Claim) -> list[str]:
     ]
 
 
+def _said_by(drafts: dict[str, _Draft], pool: dict[str, Claim], sources: list[str]) -> str:
+    cited = [
+        c for s in sources for c in (drafts[s].claims if s in drafts else [pool[s]] if s in pool else [])
+    ]
+    masked = " ".join(drafts[s].masked for s in sources if s in drafts)
+    return masked + " " + " ".join(c.translation_en or "" for c in cited)
+
+
+def strip_new_condition(
+    es: EditedStep, drafts: dict[str, _Draft], pool: dict[str, Claim]
+) -> tuple[EditedStep, str | None]:
+    """An "… and cook until melted" the sources never say is cut off rather than failing the whole step."""
+    said = _said_by(drafts, pool, es.sources)
+    for m in _CONDITION.finditer(es.text):
+        w = m.group(0).lower()
+        if w in {"only", "once"} or re.search(rf"\b{w}\b", said, re.I):
+            continue
+        head = es.text[: m.start()]
+        head = re.sub(r"(,?\s+and\s+\w+)?\s*$", "", head)  # "… and cook" goes with its clause
+        if len(head.split()) < 2:
+            return es, None
+        text = head.rstrip(" ,") + "."
+        return EditedStep(
+            text=text, sources=es.sources
+        ), f"'{es.text}' → '{text}' (condition not in the sources)"
+    return es, None
+
+
 def resolve_pronoun(
     es: EditedStep, drafts: dict[str, _Draft], pool: dict[str, Claim], allowed: set[str]
 ) -> tuple[EditedStep, str | None]:
@@ -361,6 +389,14 @@ def verify_step(
     conds = {c for d in cited for c in d.conditions}
     if conds - {m.lower() for m in _CONDITION.findall(bare)}:
         return False, "condition lost"
+    said = (
+        " ".join((c.translation_en or "") for d in cited for c in d.claims)
+        + " "
+        + " ".join((c.translation_en or "") for c in cited_claims)
+    )
+    new_conds = {m.lower() for m in _CONDITION.findall(bare)} - conds - {"only", "once"}
+    if any(not re.search(rf"\b{w}\b", said, re.I) for w in new_conds):
+        return False, "new condition"
     if _PRONOUN.search(bare) and not any(_PRONOUN.search(d.masked) for d in cited):
         return False, "unresolved pronoun"
     if not cited:  # a step added from claims must say what the claim says
@@ -381,7 +417,7 @@ def melt_steps(items: list[_Item], recipe: RecipeOutput, claims: ClaimSet, allow
         name = line.name.lower()
         if name not in MELTING or not re.search(rf"\b{re.escape(name)}\b", said):
             continue
-        if re.search(rf"\bmelt\w*\b[^.]*\b{re.escape(name)}\b|\b{re.escape(name)}\b[^.]*\bmelt", said):
+        if re.search(rf"\bmelts?\b[^.]*\b{re.escape(name)}\b|\b{re.escape(name)}\b[^.]*\bmelts?\b", said):
             continue
         terms = {name, *(t.lower() for t in line.raw_terms)}
         support = [
@@ -460,7 +496,7 @@ def place_melts(final: list[_Item], melts: list[_Item]) -> list[str]:
             notes.append(f"'{m.text}' moved before the first use of the {name}")
         k = final.index(m)
         nxt = final[k + 1] if k + 1 < len(final) else None
-        if nxt is first and not re.search(r"\bmelt", first.text, re.I):
+        if nxt is first and not re.search(r"\bmelts?\b", first.text, re.I):
             body = first.text[:1].lower() + first.text[1:]
             final[k + 1] = _Item(f"Melt the {name}, then {body}", first.drafts, first.claims + m.claims, True)
             final.pop(k)
@@ -693,6 +729,9 @@ def run_editor(
     if result is not None:
         placed: set[str] = set()
         for es in result.steps:
+            es, cut = strip_new_condition(es, by_did, pool)
+            if cut:
+                diags.append(_diag("editor.condition_removed", Severity.info, cut, es.sources))
             es, how = resolve_pronoun(es, by_did, pool, allowed)
             if how:
                 diags.append(_diag("editor.pronoun_resolved", Severity.info, how, es.sources))

@@ -529,3 +529,29 @@ def test_optional_reads_first_and_vague_steps_are_named_or_dropped(tmp_path):
         "Add the milk to the mixture.",
         "Cook the mixture.",
     ]
+
+
+def test_the_editor_cannot_invent_a_stop_condition(tmp_path):
+    c = _claim("c1", "S1", "add", [("ingredient", "nariyal", "coconut"), ("destination", "gud", "jaggery")])
+    reply = {"steps": [{"text": "Add the coconut to the jaggery and cook until melted.", "sources": ["D1"]}]}
+    recipe, codes, _ = _editor_case(
+        tmp_path, ["Add the coconut to the jaggery."], [[c]], reply, ingredients=("coconut", "jaggery")
+    )
+    assert recipe.steps[0].beginner_wording == "Add the coconut to the jaggery."
+    assert "editor.condition_removed" in codes
+
+
+def test_melted_as_an_adjective_still_gets_the_melt_step(tmp_path):
+    mix = _claim("c1", "S2", "add", [("ingredient", "nariyal", "coconut"), ("destination", "gud", "jaggery")])
+    melted = _claim("c9", "S1", "melt", [("ingredient", "gud", "jaggery")], text="गुड़ पिघला")
+    recipe, _, _ = _editor_case(
+        tmp_path,
+        ["Add the coconut to the melted jaggery."],
+        [[mix]],
+        None,
+        extra_claims=[melted],
+        ingredients=("coconut", "jaggery"),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Melt the jaggery, then add the coconut to the melted jaggery."
+    ]
