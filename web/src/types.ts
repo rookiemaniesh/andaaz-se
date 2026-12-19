@@ -326,6 +326,8 @@ export interface RecipeStep {
   prerequisites?: Id[]
   stop_condition?: SensoryCue | null
   status?: StepStatus
+  execution_status?: ExecutionStatus | null
+  execution_basis?: ('observed' | 'reported' | 'planned' | 'denied' | 'unknown')[]
   intended_outcome?: string | null
   reported_outcome?: string | null
   observed_outcome?: string | null

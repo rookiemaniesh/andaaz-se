@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 
-from andaaz.schemas import Claim, ClaimKind, Referent
+from andaaz.schemas import Argument, Claim, ClaimKind, Referent
 
 # pointing words and the particles that ride along with them ("ussi ko", "इसी में", "ye sab")
 REFERRING_WORDS = {
@@ -161,6 +161,26 @@ COREFERENCE_WINDOW_MS = 90_000
 NAMING_ROLES = {"ingredient", "mixture", "portion"}
 
 
+TRANSFER_WORDS = {"add", "put", "pour", "mix", "daal", "dal", "daalna", "transfer"}
+QUANTIFIERS = {"sab", "sabko", "sabhi", "सब", "सबको", "सभी", "सारा", "everything", "all"}
+
+
+def _add_unspoken_object(c: Claim) -> None:
+    """ "ये डाल रही हूँ" read with no object: the pointing word is the object. Give it an explicit
+    referring argument so it is resolved (earlier claim, then the video) instead of rendered blank."""
+    if c.kind not in {ClaimKind.action_mention, ClaimKind.instruction} or not c.predicate:
+        return
+    if c.predicate.strip().lower() not in TRANSFER_WORDS:
+        return
+    if any(x.role in {"ingredient", "portion"} for x in c.arguments):
+        return
+    words = [w.lower() for w in _TOKEN.findall(c.original_text)]
+    pointer = next((w for w in words if w in REFERRING_WORDS and w not in QUANTIFIERS), None)
+    if pointer is None:
+        return
+    c.arguments.append(Argument(role="ingredient", text=pointer, referring=True))
+
+
 def resolve_referents(
     claims: list[Claim], start_ms: dict[str, int], dish_words: set[str] | None = None
 ) -> list[tuple[str, str]]:
@@ -178,6 +198,8 @@ def resolve_referents(
         if x.role in NAMING_ROLES and not argument_refers(x) and x.normalized
     }
     out: list[tuple[str, str]] = []
+    for c in ordered:
+        _add_unspoken_object(c)
     for i, c in enumerate(ordered):
         for a in c.arguments:
             if a.role not in NAMING_ROLES or not argument_refers(a):

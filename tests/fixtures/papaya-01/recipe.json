@@ -32,14 +32,14 @@
     "kind": "unknown",
     "reason": "total not stated"
    },
-   "display": "total not stated",
+   "display": "हल्का सा (amount not specified)",
    "provenance": "unresolved",
    "evidence_ids": [
     "S105019",
     "VD-125500-b027-0"
    ],
    "notes": [
-    "use: 1 load (load size unknown) (seen)"
+    "use: हल्का सा (amount not specified) (seen)"
    ]
   },
   {
@@ -53,14 +53,14 @@
     "kind": "unknown",
     "reason": "total not stated"
    },
-   "display": "total not stated",
+   "display": "about 0.5 cups",
    "provenance": "unresolved",
    "evidence_ids": [
     "S114690",
     "VD-117000-b025-0"
    ],
    "notes": [
-    "use: 1 load (load size unknown) (seen)"
+    "use: about 0.5 cups (seen)"
    ]
   },
   {
@@ -80,9 +80,7 @@
     "S126739",
     "S137520"
    ],
-   "notes": [
-    "use: amount unknown (not stated) (reported)"
-   ]
+   "notes": []
   },
   {
    "batch_id": "papaya-01:batasha-1",
@@ -117,7 +115,6 @@
    "provenance": "unresolved",
    "evidence_ids": [],
    "notes": [
-    "use: amount unknown (not stated) (planned)",
     "use: amount unknown (not stated) (planned)"
    ]
   }
@@ -134,7 +131,7 @@
      "translation_en": "I have brought papaya"
     }
    ],
-   "beginner_wording": "Take the papaya. The cook reported doing this.",
+   "beginner_wording": "Take the papaya.",
    "action_ids": [
     "papaya-01:act:S012000:take"
    ],
@@ -142,6 +139,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "reported_completed",
+   "execution_basis": [
+    "reported"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -172,7 +173,7 @@
      "translation_en": "I am removing the whole middle part where the seed is visible"
     }
    ],
-   "beginner_wording": "Remove the middle part and the seed. The cook reported doing this.",
+   "beginner_wording": "Remove the seeds and the soft middle.",
    "action_ids": [
     "papaya-01:act:S024229:remove"
    ],
@@ -180,6 +181,11 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "reported_completed",
+   "execution_basis": [
+    "reported",
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -210,7 +216,7 @@
      "translation_en": "I have taken a jar and I will put everything in it"
     }
    ],
-   "beginner_wording": "Put everything. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Put everything.",
    "action_ids": [
     "papaya-01:act:S040360:put"
    ],
@@ -218,6 +224,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -252,7 +262,7 @@
      "translation_en": "Do not add water, not a single drop, I will grind it like this"
     }
    ],
-   "beginner_wording": "Grind the mixture. Keep water out at this stage. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Grind the papaya. Keep water out at this stage.",
    "action_ids": [
     "papaya-01:act:S051310:grind"
    ],
@@ -260,6 +270,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -283,45 +297,12 @@
    "branch_group_id": null,
    "original_wording": [
     {
-     "evidence_id": "S062900",
-     "text": "अब चलिए चूल्हे की तरफ चलते हैं।",
-     "translation_en": "Now let's move towards the stove."
-    }
-   ],
-   "beginner_wording": "Move the mixture. The cook described this as a plan; the recording excerpt does not show it being done.",
-   "action_ids": [
-    "papaya-01:act:S062900:move"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S062900"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": []
-  },
-  {
-   "id": "papaya-01:step:6",
-   "order": 6,
-   "branch_group_id": null,
-   "original_wording": [
-    {
      "evidence_id": "S066110",
      "text": "तो ये देखिये इलायची पाउडर को मैं निकाल लिया और उसे कूट लिया हूँ ये इलायची बते हैं ये हम घी",
      "translation_en": "So look, I took out the cardamom powder and crushed it, these are cardamom pieces, we have ghee I crushed it"
     }
    ],
-   "beginner_wording": "Crush the cardamom powder. The cook reported doing this.",
+   "beginner_wording": "Crush the cardamom powder.",
    "action_ids": [
     "papaya-01:act:S066110:crush"
    ],
@@ -329,6 +310,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "reported_completed",
+   "execution_basis": [
+    "reported"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -344,8 +329,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:7",
-   "order": 7,
+   "id": "papaya-01:step:6",
+   "order": 6,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -357,9 +342,19 @@
      "evidence_id": "S075309",
      "text": "डाल देती हूँ",
      "translation_en": "I will add it"
+    },
+    {
+     "evidence_id": "S081250",
+     "text": "और इसमें मैं ये इलायची का फ्लेवर आने के लिए इलाइची का पाउडर डाल दे रही हूँ, कूट के डाली हूँ।",
+     "translation_en": "And in this, I am adding cardamom powder to get the cardamom flavor, I have added it crushed."
+    },
+    {
+     "evidence_id": "S087610",
+     "text": "और जो भी हमारे जार में लगा हुआ है उसे चम्मच के सहायता से सब मैं इसमें एड कर दूँगी।",
+     "translation_en": "And whatever is in our jar, I will add it all to this with the help of a spoon."
     }
    ],
-   "beginner_wording": "Add the cardamom powder. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add the cardamom powder.",
    "action_ids": [
     "papaya-01:act:S073699:add"
    ],
@@ -387,6 +382,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -394,8 +393,8 @@
     "execution": [
      "S073699",
      "S075309",
-     "VD-076000-b016-1",
-     "VD-082000-b017-2"
+     "S081250",
+     "S087610"
     ],
     "quantity:papaya-01:cardamom-powder-1": []
    },
@@ -408,75 +407,11 @@
     "ingredient not specified",
     "Ingredient not specified"
    ],
-   "unavailable_reasons": [
-    "Candidate clip A/Q:papaya-01:c:S073699:2:occurrence/VD-076000-b016-1 is needs_review; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S073699:2:occurrence/VD-082000-b017-2 is needs_review; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S075309:1:occurrence/VD-076000-b016-1 is unresolved; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S075309:1:occurrence/VD-082000-b017-2 is unresolved; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S075309:2:occurrence/VD-076000-b016-1 is unresolved; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S075309:2:occurrence/VD-082000-b017-2 is unresolved; not shown.",
-    "No verified clip for this step."
-   ]
-  },
-  {
-   "id": "papaya-01:step:8",
-   "order": 8,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S081250",
-     "text": "और इसमें मैं ये इलायची का फ्लेवर आने के लिए इलाइची का पाउडर डाल दे रही हूँ, कूट के डाली हूँ।",
-     "translation_en": "And in this, I am adding cardamom powder to get the cardamom flavor, I have added it crushed."
-    }
-   ],
-   "beginner_wording": "Add the cardamom powder. The cook described this as a plan; the recording excerpt does not show it being done.",
-   "action_ids": [
-    "papaya-01:act:S081250:add"
-   ],
-   "ingredients": [
-    {
-     "name": "cardamom powder",
-     "batch_id": "papaya-01:cardamom-powder-1",
-     "quantity": {
-      "sources": [],
-      "kind": "unknown",
-      "reason": "not stated"
-     },
-     "display": "amount unknown (not stated)",
-     "provenance": "unresolved",
-     "resolution": {
-      "absolute_measurement": "unresolved",
-      "household_measurement": "not_applicable",
-      "visual_reference": "unavailable",
-      "target_condition": "not_stated",
-      "instructional_status": "unresolved"
-     },
-     "evidence_ids": []
-    }
-   ],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S081250"
-    ],
-    "quantity:papaya-01:cardamom-powder-1": []
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [
-    "Amount of cardamom powder not stated."
-   ],
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:9",
-   "order": 9,
+   "id": "papaya-01:step:7",
+   "order": 7,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -490,7 +425,7 @@
      "translation_en": "Do not add water."
     }
    ],
-   "beginner_wording": "Add contents of the jar. Keep water out at this stage. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add contents of the jar. Keep water out at this stage.",
    "action_ids": [
     "papaya-01:act:S087610:add"
    ],
@@ -498,6 +433,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -516,8 +455,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:10",
-   "order": 10,
+   "id": "papaya-01:step:8",
+   "order": 8,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -526,7 +465,7 @@
      "translation_en": "So we will add a little sugar."
     }
    ],
-   "beginner_wording": "Add 1 load of sugar (load size unknown). No weight is given. Shown in the recording.",
+   "beginner_wording": "Add the sugar (“हल्का सा”; amount not specified).",
    "action_ids": [
     "papaya-01:act:S105019:add"
    ],
@@ -536,33 +475,34 @@
      "batch_id": "papaya-01:sugar-1",
      "quantity": {
       "sources": [
-       "VD-125500-b027-0"
+       "S105019"
       ],
-      "kind": "household_count",
-      "value": "1",
-      "unit": "load",
-      "tool_ref": "scene-004/b027/hand",
-      "fill": null,
-      "qualifier": null,
-      "verified_capacity": null
+      "kind": "qualitative",
+      "phrase": "हल्का सा"
      },
-     "display": "1 load (load size unknown)",
-     "provenance": "observed",
+     "display": "हल्का सा (amount not specified)",
+     "provenance": "spoken",
      "resolution": {
       "absolute_measurement": "unresolved",
-      "household_measurement": "resolved",
+      "household_measurement": "not_applicable",
       "visual_reference": "available",
       "target_condition": "not_stated",
-      "instructional_status": "actionable"
+      "instructional_status": "usable_with_reference"
      },
      "evidence_ids": [
-      "VD-125500-b027-0"
+      "VD-125500-b027-0",
+      "S105019"
      ]
     }
    ],
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "observed",
+   "execution_basis": [
+    "observed",
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -572,7 +512,7 @@
      "VD-125500-b027-0"
     ],
     "quantity:papaya-01:sugar-1": [
-     "VD-125500-b027-0"
+     "S105019"
     ]
    },
    "replay": [
@@ -591,22 +531,32 @@
    "milestones": [],
    "beginner_checks": [],
    "unresolved": [
-    "Load capacity unknown; no conversion to grams or millilitres."
+    "Amount of sugar given only as हल्का सा (amount not specified)."
    ],
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:11",
-   "order": 11,
+   "id": "papaya-01:step:9",
+   "order": 9,
    "branch_group_id": null,
    "original_wording": [
     {
      "evidence_id": "S114690",
      "text": "अब मैं क्या कर रही हूँ कि इसमें थोड़ा सा हल्का सा दूध में डालूंगी 1/2 कप के जैसा।",
      "translation_en": "Now I am adding a little bit of milk to it, about half a cup."
+    },
+    {
+     "evidence_id": "S126739",
+     "text": "डायरेक्ट मैं भी दे दे रही हूँ और इसे भी अच्छे से घोल दे रही हूँ।",
+     "translation_en": "I am adding it directly and dissolving it well."
+    },
+    {
+     "evidence_id": "S137520",
+     "text": "कस्टर्ड पाउडर वाला दूध इसमें एड कर दिया है।",
+     "translation_en": "I have added the custard powder milk to it."
     }
    ],
-   "beginner_wording": "Add 1 load of milk (load size unknown). No weight is given. Shown in the recording.",
+   "beginner_wording": "Add about 0.5 cups of milk.",
    "action_ids": [
     "papaya-01:act:S114690:add"
    ],
@@ -616,43 +566,49 @@
      "batch_id": "papaya-01:milk-1",
      "quantity": {
       "sources": [
-       "VD-117000-b025-0"
+       "S114690"
       ],
-      "kind": "household_count",
-      "value": "1",
-      "unit": "load",
-      "tool_ref": "cook-load",
-      "fill": null,
-      "qualifier": null,
-      "verified_capacity": null
+      "kind": "approximate",
+      "value": "0.5",
+      "unit": "cup",
+      "qualifier": "about"
      },
-     "display": "1 load (load size unknown)",
-     "provenance": "observed",
+     "display": "about 0.5 cups",
+     "provenance": "spoken",
      "resolution": {
       "absolute_measurement": "unresolved",
-      "household_measurement": "resolved",
+      "household_measurement": "not_applicable",
       "visual_reference": "available",
       "target_condition": "not_stated",
       "instructional_status": "actionable"
      },
      "evidence_ids": [
-      "VD-117000-b025-0"
+      "VD-117000-b025-0",
+      "S114690"
      ]
     }
    ],
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "observed",
+   "execution_basis": [
+    "observed",
+    "planned",
+    "reported"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
    "field_evidence": {
     "execution": [
      "S114690",
-     "VD-117000-b025-0"
+     "VD-117000-b025-0",
+     "S126739",
+     "S137520"
     ],
     "quantity:papaya-01:milk-1": [
-     "VD-117000-b025-0"
+     "S114690"
     ]
    },
    "replay": [
@@ -670,76 +626,12 @@
    ],
    "milestones": [],
    "beginner_checks": [],
-   "unresolved": [
-    "Load capacity unknown; no conversion to grams or millilitres."
-   ],
+   "unresolved": [],
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:12",
-   "order": 12,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S126739",
-     "text": "डायरेक्ट मैं भी दे दे रही हूँ और इसे भी अच्छे से घोल दे रही हूँ।",
-     "translation_en": "I am adding it directly and dissolving it well."
-    },
-    {
-     "evidence_id": "S137520",
-     "text": "कस्टर्ड पाउडर वाला दूध इसमें एड कर दिया है।",
-     "translation_en": "I have added the custard powder milk to it."
-    }
-   ],
-   "beginner_wording": "Add the custard powder. The cook reported doing this.",
-   "action_ids": [
-    "papaya-01:act:S126739:add"
-   ],
-   "ingredients": [
-    {
-     "name": "custard powder",
-     "batch_id": "papaya-01:custard-powder-1",
-     "quantity": {
-      "sources": [],
-      "kind": "unknown",
-      "reason": "not stated"
-     },
-     "display": "amount unknown (not stated)",
-     "provenance": "unresolved",
-     "resolution": {
-      "absolute_measurement": "unresolved",
-      "household_measurement": "not_applicable",
-      "visual_reference": "unavailable",
-      "target_condition": "not_stated",
-      "instructional_status": "unresolved"
-     },
-     "evidence_ids": []
-    }
-   ],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S126739",
-     "S137520"
-    ],
-    "quantity:papaya-01:custard-powder-1": []
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [
-    "Amount of custard powder not stated."
-   ],
-   "unavailable_reasons": []
-  },
-  {
-   "id": "papaya-01:step:13",
-   "order": 13,
+   "id": "papaya-01:step:10",
+   "order": 10,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -748,7 +640,7 @@
      "translation_en": "I am adding these batasha pieces that are crumbling by hand into it."
     }
    ],
-   "beginner_wording": "Add the batasha. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add the batasha.",
    "action_ids": [
     "papaya-01:act:S145770:add"
    ],
@@ -776,6 +668,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -797,8 +693,8 @@
    ]
   },
   {
-   "id": "papaya-01:step:14",
-   "order": 14,
+   "id": "papaya-01:step:11",
+   "order": 11,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -807,7 +703,7 @@
      "translation_en": "We still need to dry it further."
     }
    ],
-   "beginner_wording": "Cook down the mixture. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Cook down the mixture.",
    "action_ids": [
     "papaya-01:act:S158699:dry"
    ],
@@ -815,6 +711,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -830,8 +730,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:15",
-   "order": 15,
+   "id": "papaya-01:step:12",
+   "order": 12,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -840,7 +740,7 @@
      "translation_en": "Make it in a thick-bottomed kadhai."
     }
    ],
-   "beginner_wording": "Cook the mixture. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Cook the mixture.",
    "action_ids": [
     "papaya-01:act:S162020:cook"
    ],
@@ -848,6 +748,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -863,11 +767,11 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:16",
-   "order": 16,
+   "id": "papaya-01:step:13",
+   "order": 13,
    "branch_group_id": null,
    "original_wording": [],
-   "beginner_wording": "Add the mixture. Seen in the recording; the cook did not describe it.",
+   "beginner_wording": "Add the mixture.",
    "action_ids": [
     "papaya-01:act:VD-175000-b038-0:add"
    ],
@@ -875,6 +779,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "observed",
+   "execution_basis": [
+    "observed"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -903,8 +811,8 @@
    ]
   },
   {
-   "id": "papaya-01:step:17",
-   "order": 17,
+   "id": "papaya-01:step:14",
+   "order": 14,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -919,6 +827,8 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "prohibited",
+   "execution_status": null,
+   "execution_basis": [],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -934,8 +844,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:18",
-   "order": 18,
+   "id": "papaya-01:step:15",
+   "order": 15,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -950,6 +860,8 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "prohibited",
+   "execution_status": null,
+   "execution_basis": [],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -965,8 +877,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:19",
-   "order": 19,
+   "id": "papaya-01:step:16",
+   "order": 16,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -981,6 +893,8 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "prohibited",
+   "execution_status": null,
+   "execution_basis": [],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -1074,24 +988,12 @@
    "action_id": "papaya-01:act:S073699:add",
    "summary": "add cardamom powder",
    "execution_status": "planned",
-   "event_bounds_ms": [
-    76000,
-    87500
-   ],
+   "event_bounds_ms": null,
    "evidence_ids": [
     "S073699",
     "S075309",
-    "VD-076000-b016-1",
-    "VD-082000-b017-2"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:S081250:add",
-   "summary": "add cardamom powder",
-   "execution_status": "planned",
-   "event_bounds_ms": null,
-   "evidence_ids": [
-    "S081250"
+    "S081250",
+    "S087610"
    ]
   },
   {
@@ -1126,15 +1028,7 @@
    ],
    "evidence_ids": [
     "S114690",
-    "VD-117000-b025-0"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:S126739:add",
-   "summary": "add custard powder",
-   "execution_status": "reported_completed",
-   "event_bounds_ms": null,
-   "evidence_ids": [
+    "VD-117000-b025-0",
     "S126739",
     "S137520"
    ]
@@ -1276,35 +1170,6 @@
     "alternative_id": null
    },
    {
-    "batch_id": "papaya-01:custard-powder-1",
-    "version": 0,
-    "after_action": null,
-    "free": {
-     "sources": [],
-     "kind": "relative",
-     "expr": {
-      "op": "unresolved",
-      "note": "opening stock of papaya-01:custard-powder-1 (not established)",
-      "alternatives": []
-     }
-    },
-    "reserved": {
-     "sources": [],
-     "kind": "exact",
-     "value": "0",
-     "unit": "g"
-    },
-    "used_total": {
-     "sources": [],
-     "kind": "exact",
-     "value": "0",
-     "unit": "g"
-    },
-    "derivation": "opening: opening stock not stated",
-    "input_refs": [],
-    "alternative_id": null
-   },
-   {
     "batch_id": "papaya-01:batasha-1",
     "version": 0,
     "after_action": null,
@@ -1348,17 +1213,9 @@
        "alternatives": []
       },
       "right": {
-       "op": "quantity",
-       "quantity": {
-        "sources": [],
-        "kind": "household_count",
-        "value": "1",
-        "unit": "load",
-        "tool_ref": "scene-004/b027/hand",
-        "fill": null,
-        "qualifier": null,
-        "verified_capacity": null
-       }
+       "op": "unresolved",
+       "note": "हल्का सा",
+       "alternatives": []
       }
      }
     },
@@ -1372,17 +1229,9 @@
      "sources": [],
      "kind": "relative",
      "expr": {
-      "op": "quantity",
-      "quantity": {
-       "sources": [],
-       "kind": "household_count",
-       "value": "1",
-       "unit": "load",
-       "tool_ref": "scene-004/b027/hand",
-       "fill": null,
-       "qualifier": null,
-       "verified_capacity": null
-      }
+      "op": "unresolved",
+      "note": "हल्का सा",
+      "alternatives": []
      }
     },
     "derivation": "after papaya-01:act:S105019:add: use papaya-01:act:S105019:add:m1",
@@ -1410,9 +1259,9 @@
        "quantity": {
         "sources": [],
         "kind": "household_count",
-        "value": "1",
-        "unit": "load",
-        "tool_ref": "cook-load",
+        "value": "0.5",
+        "unit": "cup",
+        "tool_ref": null,
         "fill": null,
         "qualifier": null,
         "verified_capacity": null
@@ -1434,9 +1283,9 @@
       "quantity": {
        "sources": [],
        "kind": "household_count",
-       "value": "1",
-       "unit": "load",
-       "tool_ref": "cook-load",
+       "value": "0.5",
+       "unit": "cup",
+       "tool_ref": null,
        "fill": null,
        "qualifier": null,
        "verified_capacity": null
@@ -1448,71 +1297,20 @@
      "papaya-01:act:S114690:add:m1"
     ],
     "alternative_id": null
-   },
-   {
-    "batch_id": "papaya-01:custard-powder-1",
-    "version": 1,
-    "after_action": "papaya-01:act:S126739:add",
-    "free": {
-     "sources": [],
-     "kind": "relative",
-     "expr": {
-      "op": "sub",
-      "left": {
-       "op": "unresolved",
-       "note": "opening stock of papaya-01:custard-powder-1 (not established)",
-       "alternatives": []
-      },
-      "right": {
-       "op": "unresolved",
-       "note": "not stated",
-       "alternatives": []
-      }
-     }
-    },
-    "reserved": {
-     "sources": [],
-     "kind": "exact",
-     "value": "0",
-     "unit": "g"
-    },
-    "used_total": {
-     "sources": [],
-     "kind": "relative",
-     "expr": {
-      "op": "unresolved",
-      "note": "not stated",
-      "alternatives": []
-     }
-    },
-    "derivation": "after papaya-01:act:S126739:add: use papaya-01:act:S126739:add:m1",
-    "input_refs": [
-     "papaya-01:act:S126739:add:m1"
-    ],
-    "alternative_id": null
    }
   ],
   "applied_movement_ids": [
    "papaya-01:act:S105019:add:m1",
-   "papaya-01:act:S114690:add:m1",
-   "papaya-01:act:S126739:add:m1"
+   "papaya-01:act:S114690:add:m1"
   ],
   "movement_amounts": {
    "papaya-01:act:S105019:add:m1": {
     "sources": [],
     "kind": "relative",
     "expr": {
-     "op": "quantity",
-     "quantity": {
-      "sources": [],
-      "kind": "household_count",
-      "value": "1",
-      "unit": "load",
-      "tool_ref": "scene-004/b027/hand",
-      "fill": null,
-      "qualifier": null,
-      "verified_capacity": null
-     }
+     "op": "unresolved",
+     "note": "हल्का सा",
+     "alternatives": []
     }
    },
    "papaya-01:act:S114690:add:m1": {
@@ -1523,22 +1321,13 @@
      "quantity": {
       "sources": [],
       "kind": "household_count",
-      "value": "1",
-      "unit": "load",
-      "tool_ref": "cook-load",
+      "value": "0.5",
+      "unit": "cup",
+      "tool_ref": null,
       "fill": null,
       "qualifier": null,
       "verified_capacity": null
      }
-    }
-   },
-   "papaya-01:act:S126739:add:m1": {
-    "sources": [],
-    "kind": "relative",
-    "expr": {
-     "op": "unresolved",
-     "note": "not stated",
-     "alternatives": []
     }
    }
   },
@@ -1548,7 +1337,6 @@
    "papaya-01:act:S062900:go": "not executed (planned)",
    "papaya-01:act:S062900:move": "not executed (planned)",
    "papaya-01:act:S073699:add": "not executed (planned)",
-   "papaya-01:act:S081250:add": "not executed (planned)",
    "papaya-01:act:S087610:add": "not executed (planned)",
    "papaya-01:act:S145770:add": "not executed (planned)",
    "papaya-01:act:S158699:dry": "not executed (planned)",
@@ -1557,8 +1345,6 @@
   "unresolved_fields": [
    "papaya-01:batasha-1.free",
    "papaya-01:cardamom-powder-1.free",
-   "papaya-01:custard-powder-1.free",
-   "papaya-01:custard-powder-1.used_total",
    "papaya-01:milk-1.free",
    "papaya-01:milk-1.used_total",
    "papaya-01:sugar-1.free",
@@ -1569,10 +1355,10 @@
  },
  "open_issues": [
   {
-   "id": "render:contradiction:10:sugar",
-   "subject_id": "papaya-01:step:10",
+   "id": "render:contradiction:8:sugar",
+   "subject_id": "papaya-01:step:8",
    "field": "execution_status",
-   "description": "Is sugar added here? In step 10 the video seems to show it going in, but the cook also says not to add sugar (step 19). Watch the clip; if unsure, leave the sugar out.",
+   "description": "Is sugar added here? In step 8 the video seems to show it going in, but the cook also says not to add sugar (step 16). Watch the clip; if unsure, leave the sugar out.",
    "alternatives": [],
    "evidence_ids": []
   },
@@ -1585,15 +1371,15 @@
    "evidence_ids": [
     "S073699",
     "S075309",
-    "VD-076000-b016-1",
-    "VD-082000-b017-2"
+    "S081250",
+    "S087610"
    ]
   },
   {
    "id": "papaya-01:c:S162020:1:asr",
-   "subject_id": "papaya-01:step:15",
+   "subject_id": "papaya-01:step:12",
    "field": "transcript",
-   "description": "Possibly misheard: “पेले” → probably “पेंदे” (thick-bottomed) [S162020] (step 15)",
+   "description": "Possibly misheard: “पेले” → probably “पेंदे” (thick-bottomed) [S162020] (step 12)",
    "alternatives": [],
    "evidence_ids": [
     "S162020"
@@ -1603,7 +1389,7 @@
    "id": "replay:unconfirmed",
    "subject_id": null,
    "field": "association",
-   "description": "Some video clips for steps 2, 3, 7, 9, 10, 11, 12, 13, 16 could not be matched to the narration with confidence, so they are not shown.",
+   "description": "Some video clips for steps 2, 3, 6, 7, 8, 9, 10, 13 could not be matched to the narration with confidence, so they are not shown.",
    "alternatives": [],
    "evidence_ids": []
   },
@@ -2117,11 +1903,11 @@
    "stage": "resolution",
    "model_id": "us.amazon.nova-2-lite-v1:0",
    "prompt_version": "resolution.v3",
-   "calls": 5,
+   "calls": 4,
    "retries": 0,
-   "input_tokens": 23306,
-   "output_tokens": 2377,
-   "latency_ms": 13899,
+   "input_tokens": 18793,
+   "output_tokens": 1613,
+   "latency_ms": 10396,
    "failures": []
   }
  ],

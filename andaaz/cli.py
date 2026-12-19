@@ -90,7 +90,14 @@ def _run_video(args: argparse.Namespace) -> int:
         kinds[e.kind] = kinds.get(e.kind, 0) + 1
     print("evidence:", json.dumps(kinds, sort_keys=True))
     print(f"recording: {Path(args.out) / ctx.run_key('recording.json')}")
-    result = run_text_pipeline(ctx, media.recording, None, wording_pass=args.wording)
+    result = run_text_pipeline(
+        ctx,
+        media.recording,
+        None,
+        wording_pass=args.wording,
+        manifest=media.manifest.payload,
+        frame_index=media.index.payload,
+    )
     p = result.recipe.payload
     print(f"recipe: {Path(args.out) / result.keys['recipe']}")
     print(f"claims={len(result.claims.payload.claims)} actions={len(result.graph.payload.actions)} "

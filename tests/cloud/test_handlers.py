@@ -69,6 +69,9 @@ def test_full_pipeline_with_fake_stages(aws, stages):
     assert out["discovery"]["observations"] == 1
     und = handlers.understand(dict(EVENT))
     assert und["evidence"] == 2  # speech + discovery observation, merged by the real merge_recording
+    # pointing inspection needs the video: the handler passes the run's manifest and frame index
+    assert _fake_stages.WIRED["manifest"].duration_ms == 60_000
+    assert _fake_stages.WIRED["frame_index"] is not None
     fin = handlers.finalize(dict(EVENT))
     assert fin["partial"] is False
 

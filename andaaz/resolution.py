@@ -910,6 +910,9 @@ def build_graph(
             if m.batch_ref not in entity_by_id:
                 diag("resolution.unknown_entity", "movement batch missing", [m.id])
 
+    actions, edges, uncertainties = merge_restatements(
+        actions, edges, uncertainties, entity_by_id, claims, {e.id: e for e in recording.evidence}, diag
+    )
     graph = ActionGraph(
         recording_id=rid,
         entities=entities,
@@ -1557,6 +1560,148 @@ def _no_reuse_after_removal(actions: list[Action], by_id: dict[str, Entity], cla
         )
 
 
+RESTATE_GAP_MS = 90_000
+_AGAIN = re.compile(r"dobara|दोबारा|\bagain\b|\bmore\b|phir se|फिर से|aur thoda|और थोड़ा", re.I)
+_DONE = {ExecutionStatus.reported_completed, ExecutionStatus.observed}
+
+
+def merge_restatements(actions, edges, uncertainties, entity_by_id, claims, evidence, diag):
+    """A plan and its execution are one occurrence ("ab main daalungi … daal diya"), and so is the same
+    addition said twice: merge them into the done one. Separate additions stay separate when the cook
+    says "again/more" or both state different exact amounts."""
+
+    def start(a) -> int:
+        if a.event_bounds_ms:
+            return a.event_bounds_ms[0]
+        ts = [
+            evidence[s.evidence_id].start_ms
+            for c in a.claim_ids
+            if c in claims
+            for s in claims[c].sources
+            if s.evidence_id in evidence
+        ]
+        ts += [evidence[e].start_ms for e in a.evidence_ids if e in evidence]
+        return min(ts) if ts else 0
+
+    def food(a) -> frozenset:
+        ids = set(a.input_entity_ids) | {m.batch_ref for m in a.movements}
+        return frozenset(
+            i
+            for i in ids
+            if i in entity_by_id and entity_by_id[i].kind.value in {"ingredient_batch", "mixture", "portion"}
+        )
+
+    def exact(a) -> set:
+        return {
+            (m.batch_ref, m.amount.model_dump_json())
+            for m in a.movements
+            if m.amount.kind not in {"unknown", "qualitative"}
+        }
+
+    def says_again(a) -> bool:
+        """ "dobara / more / phir se" anywhere, or "aur <ingredient>" ("aur ghee daala"); a sentence that
+        merely starts with "aur" is not a second addition."""
+        for cid in a.claim_ids:
+            c = claims.get(cid)
+            if c is None:
+                continue
+            if _AGAIN.search(c.original_text):
+                return True
+            for x in c.arguments:
+                if x.role in {"ingredient", "portion"} and x.text.strip():
+                    rx = rf"(?<![\w\u0900-\u097F])(aur|और)\s+(\S+\s+)?{re.escape(x.text.strip())}"
+                    if re.search(rx, c.original_text, re.I):
+                        return True
+        return False
+
+    def special(a) -> bool:  # stock declarations, remainders and relative amounts are their own steps
+        return any(m.role != QuantityRole.use or m.amount.kind == "relative" for m in a.movements)
+
+    order = sorted(actions, key=lambda a: (start(a), a.id))
+    gone: dict[str, str] = {}
+    for i, a in enumerate(order):
+        if a.id in gone or a.is_summary or a.execution_status == ExecutionStatus.negated:
+            continue
+        for b in order[i + 1 :]:
+            if b.id in gone or b.is_summary or b.execution_status == ExecutionStatus.negated:
+                continue
+            if base_verb(a.predicate) != base_verb(b.predicate) or start(b) - start(a) > RESTATE_GAP_MS:
+                continue
+            if special(a) or special(b):
+                continue
+            fa, fb = food(a), food(b)
+            if not fa or not fb or not (fa <= fb or fb <= fa):
+                continue
+            sa, sb = a.execution_status, b.execution_status
+            if sa in _DONE and sb in _DONE:
+                if says_again(b) or (exact(a) and exact(b) and exact(a) != exact(b)):
+                    continue
+                keep, drop = a, b
+            elif sb in _DONE or (sa not in _DONE and sb not in _DONE):
+                keep, drop = (b, a) if sb in _DONE else (a, b)
+            else:
+                keep, drop = a, b
+            if keep.execution_status not in _DONE and drop.execution_status not in _DONE and keep is b:
+                keep, drop = a, b
+            keep.claim_ids = list(dict.fromkeys(keep.claim_ids + drop.claim_ids))
+            keep.evidence_ids = list(dict.fromkeys(keep.evidence_ids + drop.evidence_ids))
+            keep.association_ids = list(dict.fromkeys(keep.association_ids + drop.association_ids))
+            keep.input_entity_ids = list(dict.fromkeys(keep.input_entity_ids + drop.input_entity_ids))
+            if not exact(keep) and exact(drop):
+                keep.movements = drop.movements  # the spoken amount travels with the merge
+            elif not keep.movements:
+                keep.movements = drop.movements
+            if keep.destination_id is None:
+                keep.destination_id = drop.destination_id
+            basis = list(dict.fromkeys(keep.execution_basis + drop.execution_basis))
+            keep.execution_basis = basis
+            gone[drop.id] = keep.id
+            diag(
+                "resolution.restatement_merged",
+                f"'{drop.predicate}' ({drop.execution_status.value}) is the same occurrence as "
+                f"'{keep.predicate}' ({keep.execution_status.value})",
+                [drop.id, keep.id],
+                Severity.info,
+            )
+            if drop is a:
+                break
+    if not gone:
+        return actions, edges, uncertainties
+
+    def remap(text: str) -> str:
+        for old, new in gone.items():
+            while new in gone:
+                new = gone[new]
+            text = text.replace(f'"{old}"', f'"{new}"')
+        return text
+
+    ctx = {"trusted_artifact": True}
+    kept = []
+    for a in actions:
+        if a.id in gone:
+            continue
+        d = json.loads(remap(a.model_dump_json()))
+        for f in ("before_ids", "child_ids"):
+            d[f] = [x for x in dict.fromkeys(d[f]) if x != d["id"]]
+        if d.get("group_id") == d["id"]:
+            d["group_id"] = None
+        kept.append(Action.model_validate(d, context=ctx))
+    new_edges, seen = [], set()
+    for e in edges:
+        e2 = type(e).model_validate(json.loads(remap(e.model_dump_json())), context=ctx)
+        key = (e2.src, e2.dst, e2.type)
+        if e2.src == e2.dst or key in seen:
+            continue
+        seen.add(key)
+        new_edges.append(e2)
+    new_unc = [
+        type(u).model_validate(json.loads(remap(u.model_dump_json())), context=ctx) for u in uncertainties
+    ]
+    for u in new_unc:
+        u.dependent_ids = list(dict.fromkeys(u.dependent_ids))
+    return kept, new_edges, new_unc
+
+
 def base_verb(predicate: str) -> str:
     from andaaz.render import base_phrase
 
@@ -1707,10 +1852,22 @@ def harden_graph(
                 return None
             return q
 
+        spoken_ids = {s.evidence_id for c in mentions for s in c.sources}
+
+        def camera_count(m, spoken_ids=spoken_ids) -> bool:
+            """A count only the camera made ("1 load"), while the cook states the amount."""
+            src = list(m.amount.sources)
+            return (
+                m.amount.kind == "household_count"
+                and bool(src)
+                and not (set(src) & spoken_ids)
+                and all(x.startswith(("V", "O", "R", "P")) for x in src)
+            )
+
         for m in a.movements:
-            if m.amount.kind != "unknown" or m.role in STOCK_ROLES:
+            if (m.amount.kind != "unknown" and not camera_count(m)) or m.role in STOCK_ROLES:
                 continue
-            if "correction" in (m.amount.reason or ""):
+            if "correction" in (getattr(m.amount, "reason", None) or ""):
                 continue  # a conflict stays visible; never paper over it with an earlier claim
             batch = by_id.get(m.batch_ref)
             names = _entity_names(batch) if batch else set()

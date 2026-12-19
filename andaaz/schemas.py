@@ -1185,6 +1185,9 @@ class RecipeStep(Strict):
     prerequisites: list[Id] = []
     stop_condition: SensoryCue | None = None
     status: Literal["required", "optional", "conditional", "prohibited"] = "required"
+    # whether the cook did it, planned it, or the camera saw it: shown as a badge, not as step text
+    execution_status: ExecutionStatus | None = None
+    execution_basis: list[Literal["observed", "reported", "planned", "denied", "unknown"]] = []
     intended_outcome: str | None = None
     reported_outcome: str | None = None
     observed_outcome: str | None = None
