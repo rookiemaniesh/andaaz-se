@@ -48,14 +48,18 @@ def _papaya(tmp_path, title=None):
 
 def test_uploaded_recording_without_title_gets_one_from_the_narration(tmp_path):
     _, _, res = _papaya(tmp_path, title=None)
-    assert res.recipe.payload.title == "Papaya halwa"
+    assert res.recipe.payload.title == "Papaya ka halwa (papaya halwa)"
 
 
 def test_title_fallbacks():
     empty = RecordingInput(recording_id="r", evidence=[])
     assert recipe_title(empty, []) == "Untitled recipe"
     assert recipe_title(empty.model_copy(update={"title": "  "}), ["ghee"]) == "Ghee recipe"
-    assert recipe_title(empty.model_copy(update={"title": "Gajar halwa"}), ["ghee"]) == "Gajar halwa"
+    gajar = empty.model_copy(update={"title": "Gajar halwa"})
+    assert recipe_title(gajar, ["ghee"]) == "Gajar halwa (carrot halwa)"
+    assert recipe_title(empty.model_copy(update={"title": "नारियल के लड्डू recipe"}), []) == (
+        "Nariyal ke laddoo (coconut laddoo)"
+    )
 
 
 def test_camera_only_materials_are_step_details_and_open_issues_not_ingredients(tmp_path):
@@ -108,4 +112,5 @@ def test_camera_only_materials_are_step_details_and_open_issues_not_ingredients(
     assert "Add the yellow paste (unnamed in narration)" in text
     assert "egg" not in text and "cardamom pods" not in text and "Add the unnamed material" in text
     unidentified = [i for i in recipe.open_issues if i.id.startswith("render:unidentified:")]
-    assert len(unidentified) == 3 and "at 1:12" in unidentified[0].description
+    # two materials seen in the same moment give one question, not two
+    assert len(unidentified) == 2 and "at 1:12" in unidentified[0].description
