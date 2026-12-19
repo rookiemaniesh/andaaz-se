@@ -16,7 +16,8 @@ CDK_QUALIFIER = "hnb659fds"
 
 class GithubOidcStack(Stack):
     def __init__(self, scope: Construct, id: str, *, repo: str, branch: str = "main",
-                 existing_provider_arn: str | None = None, **kwargs) -> None:
+                 existing_provider_arn: str | None = None, immutable_repo: str | None = None,
+                 **kwargs) -> None:
         super().__init__(scope, id, **kwargs)
         if existing_provider_arn:
             provider_arn = existing_provider_arn
@@ -26,6 +27,8 @@ class GithubOidcStack(Stack):
             provider_arn = provider.oidc_provider_arn
 
         subject = f"repo:{repo}:ref:refs/heads/{branch}"
+        # Repos using GitHub's immutable subject send "repo:<owner>@<id>/<name>@<id>:ref:...".
+        subjects = [subject] + ([f"repo:{immutable_repo}:ref:refs/heads/{branch}"] if immutable_repo else [])
         self.role = iam.Role(
             self, "DeployRole",
             role_name="andaaz-se-github-deploy",
@@ -34,7 +37,7 @@ class GithubOidcStack(Stack):
             assumed_by=iam.WebIdentityPrincipal(provider_arn, conditions={
                 "StringEquals": {
                     "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-                    "token.actions.githubusercontent.com:sub": subject,
+                    "token.actions.githubusercontent.com:sub": subjects if len(subjects) > 1 else subject,
                 },
             }),
         )

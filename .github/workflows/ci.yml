@@ -29,7 +29,6 @@ jobs:
 
   web:
     runs-on: ubuntu-24.04
-    if: hashFiles('web/package.json') != ''
     defaults:
       run:
         working-directory: web

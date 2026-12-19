@@ -237,8 +237,10 @@ def test_github_oidc_role_restricted(stacks):
         "Url": "https://token.actions.githubusercontent.com", "ClientIdList": ["sts.amazonaws.com"]})
     role = next(iter(oidc.find_resources("AWS::IAM::Role").values()))
     cond = role["Properties"]["AssumeRolePolicyDocument"]["Statement"][0]["Condition"]
-    assert cond["StringEquals"]["token.actions.githubusercontent.com:sub"] == \
-        "repo:rookiemaniesh/andaaz-se:ref:refs/heads/main"
+    assert cond["StringEquals"]["token.actions.githubusercontent.com:sub"] == [
+        "repo:rookiemaniesh/andaaz-se:ref:refs/heads/main",
+        "repo:rookiemaniesh@156989437/andaaz-se@1500628592:ref:refs/heads/main",
+    ]
     statements = _statements(oidc)
     assume = next(s for s in statements if "sts:AssumeRole" in _actions(s))
     assert all("cdk-hnb659fds-" in r for r in _resources(assume))

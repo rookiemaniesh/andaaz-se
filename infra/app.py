@@ -22,6 +22,8 @@ def build(app: cdk.App) -> tuple[AndaazSeStack, GithubOidcStack]:
                          description="Andaaz Se: narrated cooking video -> evidence-linked recipe")
     oidc = GithubOidcStack(app, "AndaazSeGithubOidc", env=env, repo=settings.github_repo,
                            branch=settings.github_branch,
+                           immutable_repo=app.node.try_get_context("githubImmutableRepo")
+                           or "rookiemaniesh@156989437/andaaz-se@1500628592",
                            existing_provider_arn=app.node.try_get_context("githubOidcProviderArn"),
                            description="GitHub Actions OIDC deploy role for Andaaz Se")
     suppress_oidc_stack(oidc)
