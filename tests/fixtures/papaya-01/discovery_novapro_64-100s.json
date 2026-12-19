@@ -1,0 +1,789 @@
+{
+ "envelope": {
+  "schema_version": "1.0",
+  "recording_id": "papaya-01",
+  "run_id": "novapro-slice",
+  "stage": "discovery",
+  "artifact_id": "papaya-01:novapro-slice:discovery",
+  "input_artifact_ids": [
+   "papaya-01:novapro-slice:frame_index"
+  ],
+  "content_hashes": {
+   "original": "cfba8f7470fadc014b77350ace0204a3a5ef510cf8415089edec0e5183b3c36d"
+  },
+  "model_id": "us.amazon.nova-pro-v1:0",
+  "prompt_version": "discovery.v1",
+  "created_at": "2026-12-18T16:39:08+00:00"
+ },
+ "payload": {
+  "schema_version": "1.0",
+  "recording_id": "papaya-01",
+  "title": null,
+  "language_hint": null,
+  "duration_ms": 203569,
+  "media_ref": "papaya-01/media/original.mp4",
+  "evidence": [
+   {
+    "start_ms": 66000,
+    "end_ms": 70000,
+    "kind": "observation",
+    "id": "VD-066000-b000-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b000+b001",
+    "scene_id": "scene-003",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b000/pan-2",
+    "tool_track": "scene-003/b000/hand",
+    "material_description": "Small pieces of food.",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": 1,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A person adds small pieces of food to a pan.",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F066000",
+      "pts_ms": 66000,
+      "claim": "A person's hand is seen holding small pieces of food near the pan."
+     },
+     {
+      "frame_id": "F066500",
+      "pts_ms": 66500,
+      "claim": "The person's hand is seen adding the small pieces of food to the pan."
+     },
+     {
+      "frame_id": "F067000",
+      "pts_ms": 67000,
+      "claim": "The person's hand is seen adding more small pieces of food to the pan."
+     },
+     {
+      "frame_id": "F067500",
+      "pts_ms": 67500,
+      "claim": "The person's hand is seen adding more small pieces of food to the pan."
+     },
+     {
+      "frame_id": "F068000",
+      "pts_ms": 68000,
+      "claim": "The person's hand is seen adding more small pieces of food to the pan."
+     },
+     {
+      "frame_id": "F068500",
+      "pts_ms": 68500,
+      "claim": "The person's hand is seen adding the material to the pan."
+     },
+     {
+      "frame_id": "F069000",
+      "pts_ms": 69000,
+      "claim": "The material is visible in the person's hand before being added."
+     }
+    ],
+    "limitations": [
+     "merged with VD-068500-b001-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 70000,
+    "end_ms": 71000,
+    "kind": "observation",
+    "id": "VD-070000-b001-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b001",
+    "scene_id": "scene-003",
+    "action_hint": "heat_change",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b001/pan-1",
+    "tool_track": null,
+    "material_description": null,
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "The gas stove under the pan is turned on, and a flame appears.",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F070000",
+      "pts_ms": 70000,
+      "claim": "The flame is visible under the pan."
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 71000,
+    "end_ms": 74000,
+    "kind": "observation",
+    "id": "VD-071000-b001-2",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b001+b002",
+    "scene_id": "scene-003",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b001/pan-1",
+    "tool_track": "scene-003/b001/spoon",
+    "material_description": "Yellow substance, possibly an egg or similar ingredient.",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": 2,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A person adds a yellow substance to the pan and stirs it.",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F071000",
+      "pts_ms": 71000,
+      "claim": "The person is seen adding the yellow substance to the pan."
+     },
+     {
+      "frame_id": "F071500",
+      "pts_ms": 71500,
+      "claim": "The substance is being stirred in the pan."
+     },
+     {
+      "frame_id": "F073000",
+      "pts_ms": 73000,
+      "claim": "The person is seen adding the yellow substance to the pan."
+     },
+     {
+      "frame_id": "F073500",
+      "pts_ms": 73500,
+      "claim": "The yellow substance is fully added to the pan."
+     }
+    ],
+    "limitations": [
+     "merged with VD-073000-b002-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 73500,
+    "end_ms": 75500,
+    "kind": "observation",
+    "id": "VD-073500-b002-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b002",
+    "scene_id": "scene-003",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": "scene-003/b002/pan-1",
+    "target_track": null,
+    "tool_track": "scene-003/b002/spoon",
+    "material_description": "yellow substance",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "The person stirs the contents of the pan.",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F073500",
+      "pts_ms": 73500,
+      "claim": "The person is seen stirring the contents of the pan."
+     },
+     {
+      "frame_id": "F075000",
+      "pts_ms": 75000,
+      "claim": "The person continues to stir the contents of the pan."
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 76000,
+    "end_ms": 81000,
+    "kind": "observation",
+    "id": "VD-076000-b002-2",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b002+b003",
+    "scene_id": "scene-003",
+    "action_hint": "pour",
+    "phase": null,
+    "source_track": "scene-003/b002/bowl-1",
+    "target_track": "scene-003/b002/pan-1",
+    "tool_track": "scene-003/b002/pitcher",
+    "material_description": "yellow liquid",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": 2,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A person pours a yellow liquid into the pan.",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F076000",
+      "pts_ms": 76000,
+      "claim": "The person is seen pouring the yellow liquid into the pan."
+     },
+     {
+      "frame_id": "F077500",
+      "pts_ms": 77500,
+      "claim": "The jar is tilted over the pan, indicating the start of pouring."
+     },
+     {
+      "frame_id": "F080500",
+      "pts_ms": 80500,
+      "claim": "The jar is emptied, indicating the completion of pouring."
+     }
+    ],
+    "limitations": [
+     "merged with VD-077500-b003-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 81500,
+    "end_ms": 82500,
+    "kind": "observation",
+    "id": "VD-081500-b003-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b003",
+    "scene_id": "scene-003",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b003/pan-1",
+    "tool_track": "scene-003/b003/spoon",
+    "material_description": "yellow mixture",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A person stirs the contents of the pan.",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F081500",
+      "pts_ms": 81500,
+      "claim": "A spoon is seen stirring the contents of the pan."
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 82000,
+    "end_ms": 82500,
+    "kind": "observation",
+    "id": "VD-082000-b003-2",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b003",
+    "scene_id": "scene-003",
+    "action_hint": "lift_or_show",
+    "phase": null,
+    "source_track": null,
+    "target_track": null,
+    "tool_track": null,
+    "material_description": "spice",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A person shows a small amount of spice in their hand.",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F082000",
+      "pts_ms": 82000,
+      "claim": "The person's hand is visible with a small amount of spice."
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 82000,
+    "end_ms": 83500,
+    "kind": "observation",
+    "id": "VD-082000-b004-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b004",
+    "scene_id": "scene-003",
+    "action_hint": "add",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b004/pan-1",
+    "tool_track": "scene-003/b004/hand",
+    "material_description": "Small pieces of seasoning.",
+    "ingredient_candidates": [],
+    "count": 1,
+    "possible_count": null,
+    "count_unit": "load",
+    "measurement": null,
+    "state_description": "A person adds a small amount of seasoning to the pan.",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F082000",
+      "pts_ms": 82000,
+      "claim": "The person is holding a small amount of seasoning."
+     },
+     {
+      "frame_id": "F082500",
+      "pts_ms": 82500,
+      "claim": "The seasoning is being added to the pan."
+     },
+     {
+      "frame_id": "F083000",
+      "pts_ms": 83000,
+      "claim": "The seasoning has been added to the pan."
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 83500,
+    "end_ms": 92500,
+    "kind": "observation",
+    "id": "VD-083500-b004-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b004+b005",
+    "scene_id": "scene-003",
+    "action_hint": "stir",
+    "phase": null,
+    "source_track": null,
+    "target_track": "scene-003/b004/pan-1",
+    "tool_track": "scene-003/b004/spoon",
+    "material_description": "Yellow liquid.",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A person stirs the contents of the pan.",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F083500",
+      "pts_ms": 83500,
+      "claim": "The person is stirring the pan."
+     },
+     {
+      "frame_id": "F084000",
+      "pts_ms": 84000,
+      "claim": "The person continues to stir the pan."
+     },
+     {
+      "frame_id": "F084500",
+      "pts_ms": 84500,
+      "claim": "The person is still stirring the pan."
+     },
+     {
+      "frame_id": "F085000",
+      "pts_ms": 85000,
+      "claim": "The person is stirring the pan."
+     },
+     {
+      "frame_id": "F085500",
+      "pts_ms": 85500,
+      "claim": "The person is stirring the pan."
+     },
+     {
+      "frame_id": "F086000",
+      "pts_ms": 86000,
+      "claim": "The person is stirring the pan."
+     },
+     {
+      "frame_id": "F086500",
+      "pts_ms": 86500,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F087000",
+      "pts_ms": 87000,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F087500",
+      "pts_ms": 87500,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F088000",
+      "pts_ms": 88000,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F088500",
+      "pts_ms": 88500,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F089500",
+      "pts_ms": 89500,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F090000",
+      "pts_ms": 90000,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F091000",
+      "pts_ms": 91000,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F091500",
+      "pts_ms": 91500,
+      "claim": "Spoon is in the pan."
+     },
+     {
+      "frame_id": "F092000",
+      "pts_ms": 92000,
+      "claim": "Spoon is in the pan."
+     }
+    ],
+    "limitations": [
+     "merged with VD-086500-b005-0 across a batch boundary"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 92000,
+    "end_ms": 92500,
+    "kind": "observation",
+    "id": "VD-092000-b005-1",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b005",
+    "scene_id": "scene-003",
+    "action_hint": "remove_or_serve",
+    "phase": null,
+    "source_track": "scene-003/b005/pan-1",
+    "target_track": null,
+    "tool_track": null,
+    "material_description": "yellow liquid",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": null,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A portion of the yellow liquid is removed from the pan and placed on a plate.",
+    "editorial_role": "unknown",
+    "visibility": "unknown",
+    "support": [
+     {
+      "frame_id": "F092000",
+      "pts_ms": 92000,
+      "claim": "A portion of the yellow liquid is on a plate next to the pan."
+     }
+    ],
+    "limitations": [],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 92500,
+    "end_ms": 100000,
+    "kind": "observation",
+    "id": "VD-092500-b006-0",
+    "origin": "visual_discovery",
+    "request_ids": [],
+    "source_ref": "discovery/b006+b007",
+    "scene_id": "scene-003",
+    "action_hint": "pour",
+    "phase": null,
+    "source_track": "scene-003/b006/bowl-1",
+    "target_track": "scene-003/b006/pan-1",
+    "tool_track": "scene-003/b006/spoon-1",
+    "material_description": "yellow liquid",
+    "ingredient_candidates": [],
+    "count": null,
+    "possible_count": 1,
+    "count_unit": null,
+    "measurement": null,
+    "state_description": "A person is pouring a yellow liquid from a bowl into the pan. | state: The liquid is being poured in a steady stream.",
+    "editorial_role": "current_action",
+    "visibility": "clear",
+    "support": [
+     {
+      "frame_id": "F092500",
+      "pts_ms": 92500,
+      "claim": "The person holds a bowl with a spoon, preparing to pour."
+     },
+     {
+      "frame_id": "F093000",
+      "pts_ms": 93000,
+      "claim": "The person starts pouring the yellow liquid into the pan."
+     },
+     {
+      "frame_id": "F093500",
+      "pts_ms": 93500,
+      "claim": "The person continues pouring the yellow liquid."
+     },
+     {
+      "frame_id": "F094000",
+      "pts_ms": 94000,
+      "claim": "The person is still pouring the yellow liquid."
+     },
+     {
+      "frame_id": "F094500",
+      "pts_ms": 94500,
+      "claim": "The person continues to pour the yellow liquid."
+     },
+     {
+      "frame_id": "F095000",
+      "pts_ms": 95000,
+      "claim": "The person is still pouring the yellow liquid."
+     },
+     {
+      "frame_id": "F095500",
+      "pts_ms": 95500,
+      "claim": "The person continues to pour the yellow liquid."
+     },
+     {
+      "frame_id": "F096000",
+      "pts_ms": 96000,
+      "claim": "The person is still pouring the yellow liquid."
+     },
+     {
+      "frame_id": "F096500",
+      "pts_ms": 96500,
+      "claim": "The person is holding a spoon and pouring the liquid."
+     },
+     {
+      "frame_id": "F097000",
+      "pts_ms": 97000,
+      "claim": "The person continues to pour the liquid."
+     },
+     {
+      "frame_id": "F097500",
+      "pts_ms": 97500,
+      "claim": "The person is still pouring the liquid."
+     },
+     {
+      "frame_id": "F098000",
+      "pts_ms": 98000,
+      "claim": "The person is still pouring the liquid."
+     },
+     {
+      "frame_id": "F098500",
+      "pts_ms": 98500,
+      "claim": "The person is still pouring the liquid."
+     },
+     {
+      "frame_id": "F099000",
+      "pts_ms": 99000,
+      "claim": "The person is still pouring the liquid."
+     },
+     {
+      "frame_id": "F099500",
+      "pts_ms": 99500,
+      "claim": "The person finishes pouring the liquid."
+     }
+    ],
+    "limitations": [
+     "merged with VD-096500-b007-0 across a batch boundary",
+     "review: event split across batches; count needs inspection"
+    ],
+    "speech_assisted": false,
+    "model_id": "us.amazon.nova-pro-v1:0",
+    "prompt_version": "discovery.v1"
+   },
+   {
+    "start_ms": 70000,
+    "end_ms": 73500,
+    "kind": "displayed_text",
+    "id": "DT-070000-b001-0",
+    "text": "chef",
+    "language": null,
+    "script": null,
+    "frame_ids": [
+     "F070000",
+     "F070500",
+     "F071000",
+     "F071500",
+     "F072000",
+     "F072500",
+     "F073000"
+    ],
+    "region": null,
+    "panel": null,
+    "heading": null,
+    "text_kind": "other",
+    "normalized_ingredient": null,
+    "quantity": null,
+    "derived_from_speech": false,
+    "model_id": "us.amazon.nova-pro-v1:0"
+   },
+   {
+    "start_ms": 73000,
+    "end_ms": 78000,
+    "kind": "displayed_text",
+    "id": "DT-073000-b002-0",
+    "text": "Green Chef",
+    "language": null,
+    "script": null,
+    "frame_ids": [
+     "F073000",
+     "F073500",
+     "F074000",
+     "F074500",
+     "F075000",
+     "F075500",
+     "F076000",
+     "F076500",
+     "F077000",
+     "F077500"
+    ],
+    "region": null,
+    "panel": null,
+    "heading": null,
+    "text_kind": "other",
+    "normalized_ingredient": null,
+    "quantity": null,
+    "derived_from_speech": false,
+    "model_id": "us.amazon.nova-pro-v1:0"
+   },
+   {
+    "start_ms": 80500,
+    "end_ms": 92500,
+    "kind": "displayed_text",
+    "id": "DT-080500-b003-0",
+    "text": "Green Chef",
+    "language": null,
+    "script": null,
+    "frame_ids": [
+     "F080500",
+     "F081000",
+     "F081500",
+     "F082000",
+     "F082500",
+     "F083000",
+     "F083500",
+     "F084000",
+     "F084500",
+     "F085000",
+     "F085500",
+     "F086000",
+     "F086500",
+     "F087000",
+     "F087500",
+     "F088000",
+     "F088500",
+     "F089500",
+     "F090000",
+     "F091000",
+     "F091500",
+     "F092000"
+    ],
+    "region": null,
+    "panel": null,
+    "heading": null,
+    "text_kind": "other",
+    "normalized_ingredient": null,
+    "quantity": null,
+    "derived_from_speech": false,
+    "model_id": "us.amazon.nova-pro-v1:0"
+   },
+   {
+    "start_ms": 92000,
+    "end_ms": 100000,
+    "kind": "displayed_text",
+    "id": "DT-092000-b006-0",
+    "text": "chef",
+    "language": null,
+    "script": null,
+    "frame_ids": [
+     "F092000",
+     "F092500",
+     "F093000",
+     "F093500",
+     "F094000",
+     "F094500",
+     "F095000",
+     "F095500",
+     "F096000",
+     "F096500",
+     "F097000",
+     "F097500",
+     "F098000",
+     "F098500",
+     "F099000",
+     "F099500"
+    ],
+    "region": null,
+    "panel": null,
+    "heading": null,
+    "text_kind": "other",
+    "normalized_ingredient": null,
+    "quantity": null,
+    "derived_from_speech": false,
+    "model_id": "us.amazon.nova-pro-v1:0"
+   }
+  ]
+ },
+ "diagnostics": [
+  {
+   "code": "discovery_coverage",
+   "severity": "info",
+   "message": "8 batches (0 failed), 70 frames sent to us.amazon.nova-pro-v1:0; 11 observations, 4 displayed texts",
+   "ids": [],
+   "stage": "discovery"
+  },
+  {
+   "code": "model_usage",
+   "severity": "info",
+   "message": "us.amazon.nova-pro-v1:0: 9 calls, 0 retries, in=79117 out=6049 latency_ms=91691 failures=0",
+   "ids": [],
+   "stage": "discovery"
+  }
+ ]
+}

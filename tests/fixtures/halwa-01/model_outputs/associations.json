@@ -1,0 +1,8 @@
+[
+ {"association_id": "halwa-01:as:1", "claim_ids": ["halwa-01:c:S1:1", "halwa-01:c:S2:1"], "observation_ids": ["V1"],
+  "relation": "demonstrates_transfer", "visual_interval_ms": [3300, 7200], "status": "supported",
+  "support": [{"source_id": "V1", "fact": "two spoon loads leave bowl-1 and empty over pan-1"}],
+  "unresolved": ["spoon capacity"]},
+ {"association_id": "halwa-01:as:2", "claim_ids": ["halwa-01:c:S3:1"], "observation_ids": ["V2"],
+  "relation": "demonstrates", "visual_interval_ms": [21000, 29000], "status": "supported"}
+]

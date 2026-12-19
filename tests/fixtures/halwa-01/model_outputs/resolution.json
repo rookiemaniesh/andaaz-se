@@ -1,0 +1,42 @@
+{
+ "entities": [
+  {"local_id": "e1", "kind": "ingredient_batch", "label": "ghee", "raw_terms": ["ghee"],
+   "claim_ids": ["halwa-01:c:S1:1", "halwa-01:c:S2:1", "halwa-01:c:S5:1", "halwa-01:c:S6:1"], "evidence_ids": ["V1"]},
+  {"local_id": "e2", "kind": "ingredient_batch", "label": "carrots", "raw_terms": ["gajar"],
+   "claim_ids": ["halwa-01:c:S3:1"], "evidence_ids": ["V2"], "preparation_state": "grated"},
+  {"local_id": "e3", "kind": "container", "label": "pan", "evidence_ids": ["V1", "V2", "V3"]},
+  {"local_id": "e4", "kind": "ingredient_batch", "label": "milk", "raw_terms": [], "evidence_ids": ["V3"]}
+ ],
+ "occurrences": [
+  {"local_id": "o1", "predicate": "add", "claim_ids": ["halwa-01:c:S1:1", "halwa-01:c:S2:1"], "observation_ids": ["V1"],
+   "execution_status": "observed", "input_local_ids": ["e1"], "destination_local_id": "e3",
+   "movements": [{"batch_local_id": "e1", "role": "use", "destination_local_id": "e3",
+                  "amount": {"basis": "claim", "claim_id": "halwa-01:c:S2:1"}}],
+   "before_local_ids": ["o2"],
+   "rationale": "announcement, two visible spoon loads and the report describe one addition"},
+  {"local_id": "o2", "predicate": "sauté", "claim_ids": ["halwa-01:c:S3:1", "halwa-01:c:S3:2", "halwa-01:c:S4:1"],
+   "observation_ids": ["V2"], "execution_status": "observed", "input_local_ids": ["e2"], "destination_local_id": "e3",
+   "intended_outcome": "rawness of the carrots reduces", "before_local_ids": ["o5"]},
+  {"local_id": "o3", "predicate": "take", "claim_ids": ["halwa-01:c:S5:1"], "execution_status": "reported_completed",
+   "movements": [{"batch_local_id": "e1", "role": "starting_stock",
+                  "amount": {"basis": "claim", "claim_id": "halwa-01:c:S5:1"}}],
+   "before_local_ids": ["o1"]},
+  {"local_id": "o4", "predicate": "add", "claim_ids": ["halwa-01:c:S6:1"], "execution_status": "planned",
+   "input_local_ids": ["e1"], "destination_local_id": "e3",
+   "movements": [{"batch_local_id": "e1", "role": "use", "destination_local_id": "e3",
+                  "amount": {"basis": "claim", "claim_id": "halwa-01:c:S6:1", "batch_local_id": "e1"}}]},
+  {"local_id": "o5", "predicate": "pour", "observation_ids": ["V3"], "execution_status": "observed",
+   "input_local_ids": ["e4"], "destination_local_id": "e3",
+   "movements": [{"batch_local_id": "e4", "role": "use", "destination_local_id": "e3",
+                  "amount": {"basis": "unknown", "reason": "opaque jug, no volume marking"}}],
+   "before_local_ids": ["o4"]}
+ ],
+ "corrections": [],
+ "uncertainties": [
+  {"description": "Identity of the white liquid poured at 29.2 s is inferred from appearance only.",
+   "affected_occurrence_local_ids": ["o5"],
+   "alternatives": [{"label": "milk", "description": "the pour is milk", "occurrence_local_ids": ["o5"]},
+                    {"label": "other white liquid", "description": "another liquid; no speech confirms it"}],
+   "resolvable_by": ["speech naming the liquid", "a clearer view of the jug"]}
+ ]
+}

@@ -1,0 +1,2138 @@
+{
+ "recording_id": "demo-papaya-halwa",
+ "title": "Papaya halwa (demo data)",
+ "language": "hi-en",
+ "ingredients": [
+  {
+   "batch_id": "b-papaya",
+   "name": "Ripe papaya",
+   "raw_terms": [
+    "papita",
+    "pakka hua papita"
+   ],
+   "total": {
+    "kind": "exact",
+    "value": 0.5,
+    "unit": "kg",
+    "sources": [
+     "S2"
+    ]
+   },
+   "display": "½ kg",
+   "provenance": "spoken",
+   "evidence_ids": [
+    "S2",
+    "V2"
+   ],
+   "notes": [
+    "Weight as Dadi said it; it isn't weighed on camera."
+   ]
+  },
+  {
+   "batch_id": "b-ghee",
+   "name": "Ghee",
+   "raw_terms": [
+    "ghee"
+   ],
+   "total": {
+    "kind": "exact",
+    "value": 100,
+    "unit": "g",
+    "sources": [
+     "S9"
+    ]
+   },
+   "display": "100 g",
+   "provenance": "spoken",
+   "evidence_ids": [
+    "S8",
+    "S9",
+    "V7"
+   ],
+   "notes": [
+    "2 spoonfuls at the start (spoon size unknown)",
+    "The rest is planned for the end; not shown in the video"
+   ]
+  },
+  {
+   "batch_id": "b-cardamom",
+   "name": "Green cardamom",
+   "raw_terms": [
+    "elaichi",
+    "इलायची"
+   ],
+   "total": {
+    "kind": "exact",
+    "value": 2,
+    "unit": "pods",
+    "sources": [
+     "S7",
+     "V6"
+    ]
+   },
+   "display": "2 pods",
+   "provenance": "spoken",
+   "evidence_ids": [
+    "S7",
+    "V6"
+   ],
+   "notes": [
+    "Crushed before adding"
+   ]
+  },
+  {
+   "batch_id": "b-cloves",
+   "name": "Cloves",
+   "raw_terms": [
+    "laung",
+    "लौंग"
+   ],
+   "total": {
+    "kind": "exact",
+    "value": 3,
+    "unit": "cloves",
+    "sources": [
+     "V6"
+    ]
+   },
+   "display": "3 cloves",
+   "provenance": "observed",
+   "evidence_ids": [
+    "V6",
+    "S7"
+   ],
+   "notes": [
+    "Dadi said “do-teen” (two or three); three are visible in her palm."
+   ]
+  },
+  {
+   "batch_id": "b-milk",
+   "name": "Milk",
+   "raw_terms": [
+    "doodh"
+   ],
+   "total": {
+    "kind": "household_count",
+    "value": 1,
+    "unit": "katori",
+    "sources": [
+     "S14",
+     "V13"
+    ],
+    "fill": "unknown"
+   },
+   "display": "1 katori (katori size unknown)",
+   "provenance": "spoken",
+   "evidence_ids": [
+    "S14",
+    "V13"
+   ],
+   "notes": [
+    "Plus a little more if the halwa gets too thick (Dadi's tip)"
+   ]
+  },
+  {
+   "batch_id": "b-custard",
+   "name": "Custard powder",
+   "raw_terms": [
+    "custard powder",
+    "कस्टर्ड पाउडर"
+   ],
+   "total": {
+    "kind": "qualitative",
+    "phrase": "thoda sa",
+    "sources": [
+     "S15"
+    ]
+   },
+   "display": "thoda sa (a little)",
+   "provenance": "spoken",
+   "evidence_ids": [
+    "S15",
+    "V14"
+   ],
+   "notes": [
+    "Pale yellow powder seen; amount not measured"
+   ]
+  },
+  {
+   "batch_id": "b-sugar",
+   "name": "Sugar",
+   "raw_terms": [
+    "cheeni"
+   ],
+   "total": {
+    "kind": "household_count",
+    "value": 0.5,
+    "unit": "katori",
+    "sources": [
+     "S18"
+    ],
+    "fill": "unknown"
+   },
+   "display": "½ katori, as Dadi said",
+   "provenance": "conflict",
+   "evidence_ids": [
+    "S18",
+    "V16"
+   ],
+   "notes": [
+    "The video shows sugar sprinkled by hand with no katori in sight",
+    "Dadi: sweetness to your taste"
+   ]
+  },
+  {
+   "batch_id": "b-bottle",
+   "name": "Something from a small bottle",
+   "raw_terms": [],
+   "total": {
+    "kind": "unknown",
+    "reason": "Not named in speech; label not readable",
+    "sources": [
+     "V12"
+    ]
+   },
+   "display": "Unknown",
+   "provenance": "unresolved",
+   "evidence_ids": [
+    "V12"
+   ],
+   "notes": [
+    "Tipped over the kadhai at 1:44"
+   ]
+  },
+  {
+   "batch_id": "b-nuts",
+   "name": "Cashews and almonds (optional)",
+   "raw_terms": [
+    "kaaju-badaam"
+   ],
+   "total": {
+    "kind": "unknown",
+    "reason": "Dadi didn't give an amount",
+    "sources": [
+     "S21"
+    ]
+   },
+   "display": "No amount given",
+   "provenance": "spoken",
+   "evidence_ids": [
+    "S21"
+   ],
+   "notes": [
+    "Suggested by Dadi as a topping; not shown"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "st-prep",
+   "order": 1,
+   "original_wording": [
+    {
+     "evidence_id": "S2",
+     "text": "Ye pakka hua papita hai. Maine aadha kilo liya hai.",
+     "translation_en": "This is ripe papaya. I've taken half a kilo."
+    },
+    {
+     "evidence_id": "S3",
+     "text": "Iska chhilka utaar lo, beej nikaal do, aur chhote chhote tukde kaat lo.",
+     "translation_en": "Peel it, take out the seeds and cut it into small pieces."
+    },
+    {
+     "evidence_id": "S4",
+     "text": "बीज बिल्कुल साफ़ करना, वरना कड़वा लगेगा।",
+     "translation_en": "Clean out the seeds completely, otherwise it will taste bitter."
+    }
+   ],
+   "beginner_wording": "Peel the ripe papaya, scrape out every seed and cut it into small pieces.",
+   "action_ids": [
+    "a-peel"
+   ],
+   "ingredients": [
+    {
+     "name": "Ripe papaya",
+     "batch_id": "b-papaya",
+     "quantity": {
+      "kind": "exact",
+      "value": 0.5,
+      "unit": "kg",
+      "sources": [
+       "S2"
+      ]
+     },
+     "display": "½ kg",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "resolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "actionable"
+     },
+     "evidence_ids": [
+      "S2"
+     ]
+    }
+   ],
+   "intended_outcome": "No seeds left, so the halwa doesn't turn bitter (Dadi's reason)",
+   "field_evidence": {
+    "quantity": [
+     "S2"
+    ],
+    "method": [
+     "S3",
+     "V3"
+    ],
+    "seeds": [
+     "S4"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Peeling and cutting",
+     "start_ms": 23200,
+     "end_ms": 46900,
+     "evidence_ids": [
+      "V3",
+      "S3"
+     ],
+     "focus_ms": 25000
+    }
+   ],
+   "beginner_checks": [],
+   "unresolved": [],
+   "unavailable_reasons": []
+  },
+  {
+   "id": "st-blend",
+   "order": 2,
+   "original_wording": [
+    {
+     "evidence_id": "S5",
+     "text": "Ab saare tukde mixer mein daal do. Paani bilkul nahi daalna.",
+     "translation_en": "Now put all the pieces in the mixer. Don't add any water."
+    },
+    {
+     "evidence_id": "S6",
+     "text": "Dekho, ekdum smooth paste ban gaya.",
+     "translation_en": "Look, it has become a completely smooth paste."
+    }
+   ],
+   "beginner_wording": "Blend all the pieces into a smooth paste. Don't add any water.",
+   "action_ids": [
+    "a-blend"
+   ],
+   "stop_condition": {
+    "channel": "sight",
+    "phrase": "ekdum smooth paste",
+    "interpretation": "completely smooth, no pieces left",
+    "status": "cook_reported",
+    "reporter": "cook",
+    "state_anchor": "F060500",
+    "beginner_check": "Open the lid and stir once: you shouldn't see any papaya pieces or strings."
+   },
+   "observed_outcome": "Smooth orange paste in the jar",
+   "field_evidence": {
+    "stop_condition": [
+     "S6",
+     "V5"
+    ],
+    "no_water": [
+     "S5"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Pieces into the mixer",
+     "start_ms": 46900,
+     "end_ms": 58000,
+     "evidence_ids": [
+      "V4",
+      "S5"
+     ],
+     "focus_ms": 48000
+    },
+    {
+     "kind": "state_after",
+     "label": "The finished paste",
+     "start_ms": 60000,
+     "end_ms": 64900,
+     "evidence_ids": [
+      "V5",
+      "S6"
+     ],
+     "focus_ms": 60500
+    }
+   ],
+   "milestones": [
+    {
+     "frame_id": "F060500",
+     "pts_ms": 60500,
+     "label": "The paste Dadi called “ekdum smooth”",
+     "gap_warning": "The blending happens off camera: the video cuts from the closed jar to the finished paste.",
+     "evidence_ids": [
+      "V5",
+      "G1"
+     ]
+    }
+   ],
+   "unresolved": [],
+   "unavailable_reasons": [
+    "Blending time isn't shown (cut at 0:58)."
+   ]
+  },
+  {
+   "id": "st-ghee",
+   "order": 3,
+   "original_wording": [
+    {
+     "evidence_id": "S8",
+     "text": "Kadhai mein ye do chamach ghee daal diye.",
+     "translation_en": "I've put these two spoonfuls of ghee in the kadhai."
+    },
+    {
+     "evidence_id": "S9",
+     "text": "Maine total sau gram ghee nikaala tha, baaki aakhir mein.",
+     "translation_en": "I'd taken out 100 grams of ghee in total; the rest goes in at the end."
+    }
+   ],
+   "beginner_wording": "Set aside 100 g of ghee. Put two of your spoonfuls into the kadhai and keep the rest for the end.",
+   "action_ids": [
+    "a-ghee-1"
+   ],
+   "ingredients": [
+    {
+     "name": "Ghee",
+     "batch_id": "b-ghee",
+     "quantity": {
+      "kind": "exact",
+      "value": 100,
+      "unit": "g",
+      "sources": [
+       "S9"
+      ]
+     },
+     "display": "100 g set aside",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "resolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "actionable"
+     },
+     "evidence_ids": [
+      "S9"
+     ]
+    },
+    {
+     "name": "Ghee",
+     "batch_id": "b-ghee",
+     "quantity": {
+      "kind": "household_count",
+      "value": 2,
+      "unit": "spoonful",
+      "sources": [
+       "S8",
+       "V7"
+      ],
+      "tool_ref": "Dadi's spoon",
+      "fill": "unknown"
+     },
+     "display": "2 spoonfuls (spoon size unknown)",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "resolved",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "usable_with_reference"
+     },
+     "evidence_ids": [
+      "S8",
+      "V7"
+     ]
+    }
+   ],
+   "field_evidence": {
+    "quantity": [
+     "S8",
+     "V7"
+    ],
+    "total": [
+     "S9"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Two spoonfuls of ghee",
+     "start_ms": 70800,
+     "end_ms": 75400,
+     "evidence_ids": [
+      "V7",
+      "S8"
+     ],
+     "focus_ms": 72000
+    },
+    {
+     "kind": "speech",
+     "label": "Dadi on the 100 g",
+     "start_ms": 75600,
+     "end_ms": 82600,
+     "evidence_ids": [
+      "S9"
+     ],
+     "focus_ms": 77500
+    }
+   ],
+   "milestones": [
+    {
+     "frame_id": "F073000",
+     "pts_ms": 73000,
+     "label": "Second spoonful of ghee going in",
+     "evidence_ids": [
+      "V7"
+     ]
+    }
+   ],
+   "unresolved": [
+    "The spoon's size is unknown, so the two spoonfuls can't be turned into grams."
+   ],
+   "unavailable_reasons": []
+  },
+  {
+   "id": "st-paste",
+   "order": 4,
+   "original_wording": [
+    {
+     "evidence_id": "S9",
+     "text": "Ab paste daal do.",
+     "translation_en": "Now add the paste."
+    }
+   ],
+   "beginner_wording": "Add all of the papaya paste to the ghee.",
+   "action_ids": [
+    "a-paste"
+   ],
+   "prerequisites": [
+    "st-blend",
+    "st-ghee"
+   ],
+   "ingredients": [
+    {
+     "name": "Papaya paste",
+     "batch_id": "b-papaya",
+     "quantity": {
+      "kind": "relative",
+      "sources": [
+       "V8"
+      ],
+      "expr": {
+       "op": "ref",
+       "batch_ref": "b-papaya",
+       "version": "original",
+       "portion": "total"
+      }
+     },
+     "display": "all of the paste",
+     "provenance": "observed",
+     "resolution": {
+      "absolute_measurement": "not_applicable",
+      "household_measurement": "not_applicable",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "actionable"
+     },
+     "evidence_ids": [
+      "V8"
+     ]
+    }
+   ],
+   "field_evidence": {
+    "quantity": [
+     "V8"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Paste into the kadhai",
+     "start_ms": 75500,
+     "end_ms": 81000,
+     "evidence_ids": [
+      "V8"
+     ],
+     "focus_ms": 76500
+    }
+   ]
+  },
+  {
+   "id": "st-spices",
+   "order": 5,
+   "original_wording": [
+    {
+     "evidence_id": "S7",
+     "text": "दो इलायची और दो-तीन लौंग लेंगे।",
+     "translation_en": "We'll take two cardamoms and two or three cloves."
+    },
+    {
+     "evidence_id": "S10",
+     "text": "Elaichi laung kootke daal do, khushboo achhi aati hai.",
+     "translation_en": "Crush the cardamom and cloves and add them; it smells lovely."
+    }
+   ],
+   "beginner_wording": "Crush the cardamom and cloves and add them to the paste.",
+   "action_ids": [
+    "a-spices"
+   ],
+   "ingredients": [
+    {
+     "name": "Green cardamom",
+     "batch_id": "b-cardamom",
+     "quantity": {
+      "kind": "exact",
+      "value": 2,
+      "unit": "pods",
+      "sources": [
+       "S7",
+       "V6"
+      ]
+     },
+     "display": "2 pods",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "resolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "actionable"
+     },
+     "evidence_ids": [
+      "S7",
+      "V6"
+     ]
+    },
+    {
+     "name": "Cloves",
+     "batch_id": "b-cloves",
+     "quantity": {
+      "kind": "exact",
+      "value": 3,
+      "unit": "cloves",
+      "sources": [
+       "V6"
+      ]
+     },
+     "display": "3 cloves (she said two or three)",
+     "provenance": "observed",
+     "resolution": {
+      "absolute_measurement": "resolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "actionable"
+     },
+     "evidence_ids": [
+      "V6",
+      "S7"
+     ]
+    }
+   ],
+   "field_evidence": {
+    "quantity": [
+     "S7",
+     "V6"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "pointing",
+     "label": "Spices in Dadi's palm",
+     "start_ms": 66000,
+     "end_ms": 69500,
+     "evidence_ids": [
+      "V6",
+      "S7"
+     ],
+     "focus_ms": 67000
+    },
+    {
+     "kind": "demonstration",
+     "label": "Spices go in",
+     "start_ms": 82000,
+     "end_ms": 86000,
+     "evidence_ids": [
+      "V9",
+      "S10"
+     ],
+     "focus_ms": 83000
+    }
+   ]
+  },
+  {
+   "id": "st-scrape",
+   "order": 6,
+   "original_wording": [
+    {
+     "evidence_id": "S11",
+     "text": "Dhakkan pe jo paste laga hai, wo bhi nikaal lo. Waste mat karo.",
+     "translation_en": "Scrape out the paste stuck to the lid too. Don't waste it."
+    }
+   ],
+   "beginner_wording": "Optional: scrape the paste stuck to the mixer lid into the kadhai.",
+   "action_ids": [
+    "a-scrape"
+   ],
+   "status": "optional",
+   "intended_outcome": "Nothing goes to waste",
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Scraping the lid",
+     "start_ms": 92600,
+     "end_ms": 99000,
+     "evidence_ids": [
+      "V10",
+      "S11"
+     ],
+     "focus_ms": 94000
+    }
+   ]
+  },
+  {
+   "id": "st-saute",
+   "order": 7,
+   "original_wording": [
+    {
+     "evidence_id": "S12",
+     "text": "Ise tab tak bhuno jab tak kacchi mehak na chali jaaye.",
+     "translation_en": "Fry it until the raw smell goes away."
+    }
+   ],
+   "beginner_wording": "Cook, stirring, until the raw papaya smell is gone.",
+   "action_ids": [
+    "a-saute",
+    "a-bottle"
+   ],
+   "ingredients": [
+    {
+     "name": "Something from a small bottle",
+     "batch_id": "b-bottle",
+     "quantity": {
+      "kind": "unknown",
+      "reason": "Not named in speech; label not readable",
+      "sources": [
+       "V12"
+      ]
+     },
+     "display": "unknown",
+     "provenance": "unresolved",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "unresolved",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "unresolved"
+     },
+     "evidence_ids": [
+      "V12"
+     ]
+    }
+   ],
+   "stop_condition": {
+    "channel": "smell",
+    "phrase": "kacchi mehak na chali jaaye",
+    "interpretation": "the raw smell fades",
+    "status": "desired",
+    "reporter": "cook",
+    "beginner_check": "Lean over the pan: it should smell sweet and cooked, not green like raw papaya. Dadi didn't give a time."
+   },
+   "field_evidence": {
+    "stop_condition": [
+     "S12"
+    ],
+    "unknown_addition": [
+     "V12"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Paste cooking",
+     "start_ms": 99000,
+     "end_ms": 114600,
+     "evidence_ids": [
+      "V11"
+     ],
+     "focus_ms": 112000
+    },
+    {
+     "kind": "demonstration",
+     "label": "The small bottle",
+     "start_ms": 104000,
+     "end_ms": 110600,
+     "evidence_ids": [
+      "V12"
+     ],
+     "focus_ms": 105000
+    }
+   ],
+   "milestones": [
+    {
+     "frame_id": "F112000",
+     "pts_ms": 112000,
+     "label": "Papaya paste just before Dadi added the milk mix",
+     "gap_warning": "The camera leaves the kadhai at 1:54 and comes back at 2:15, so the paste may have cooked longer than you see here.",
+     "evidence_ids": [
+      "V11",
+      "G2"
+     ]
+    }
+   ],
+   "unresolved": [
+    "Dadi doesn't say how long to cook it.",
+    "She tips a small bottle over the pan at 1:44; it isn't named and the label can't be read."
+   ]
+  },
+  {
+   "id": "st-no-sugar",
+   "order": 8,
+   "original_wording": [
+    {
+     "evidence_id": "S13",
+     "text": "Cheeni abhi mat daalna, pehle doodh jaayega.",
+     "translation_en": "Don't add the sugar yet; the milk goes in first."
+    }
+   ],
+   "beginner_wording": "Don't add the sugar yet. The milk goes in first.",
+   "action_ids": [
+    "a-sugar-early"
+   ],
+   "status": "prohibited",
+   "replay": [
+    {
+     "kind": "speech",
+     "label": "Dadi: “Cheeni abhi mat daalna”",
+     "start_ms": 111400,
+     "end_ms": 114500,
+     "evidence_ids": [
+      "S13"
+     ],
+     "focus_ms": 111500
+    }
+   ]
+  },
+  {
+   "id": "st-milk",
+   "order": 9,
+   "original_wording": [
+    {
+     "evidence_id": "S14",
+     "text": "Mixer mein ek katori doodh daal do, jo paste bacha hai wo bhi aa jaayega.",
+     "translation_en": "Put a katori of milk in the mixer; the leftover paste will come out with it."
+    },
+    {
+     "evidence_id": "S15",
+     "text": "इसमें थोड़ा सा कस्टर्ड पाउडर डाल दो।",
+     "translation_en": "Add a little custard powder to this."
+    },
+    {
+     "evidence_id": "S16",
+     "text": "Achhe se ghol lo, gaanth nahi padni chahiye.",
+     "translation_en": "Mix it well; there shouldn't be any lumps."
+    }
+   ],
+   "beginner_wording": "Pour 1 katori of milk into the mixer jar to rinse out the leftover paste. Add a little custard powder and stir until there are no lumps.",
+   "action_ids": [
+    "a-milk-mix"
+   ],
+   "ingredients": [
+    {
+     "name": "Milk",
+     "batch_id": "b-milk",
+     "quantity": {
+      "kind": "household_count",
+      "value": 1,
+      "unit": "katori",
+      "sources": [
+       "S14",
+       "V13"
+      ],
+      "fill": "unknown"
+     },
+     "display": "1 katori (size unknown)",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "resolved",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "usable_with_reference"
+     },
+     "evidence_ids": [
+      "S14",
+      "V13"
+     ]
+    },
+    {
+     "name": "Custard powder",
+     "batch_id": "b-custard",
+     "quantity": {
+      "kind": "qualitative",
+      "phrase": "thoda sa",
+      "sources": [
+       "S15"
+      ]
+     },
+     "display": "thoda sa (a little)",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "unresolved",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "partial"
+     },
+     "evidence_ids": [
+      "S15",
+      "V14"
+     ]
+    }
+   ],
+   "stop_condition": {
+    "channel": "sight",
+    "phrase": "gaanth nahi padni chahiye",
+    "interpretation": "no lumps",
+    "status": "desired",
+    "reporter": "cook",
+    "beginner_check": "Tilt the jar and look at the bottom: no dry powder or lumps should be left."
+   },
+   "field_evidence": {
+    "quantity": [
+     "S14",
+     "S15",
+     "V13",
+     "V14"
+    ],
+    "stop_condition": [
+     "S16"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Milk into the jar",
+     "start_ms": 116000,
+     "end_ms": 119500,
+     "evidence_ids": [
+      "V13",
+      "S14"
+     ],
+     "focus_ms": 116500
+    },
+    {
+     "kind": "demonstration",
+     "label": "Custard powder stirred in",
+     "start_ms": 121500,
+     "end_ms": 135500,
+     "evidence_ids": [
+      "V14",
+      "S15",
+      "S16"
+     ],
+     "focus_ms": 124000
+    }
+   ],
+   "unresolved": [
+    "The katori's size is unknown.",
+    "How much custard powder: Dadi only says “thoda sa”."
+   ]
+  },
+  {
+   "id": "st-pour",
+   "order": 10,
+   "original_wording": [
+    {
+     "evidence_id": "S17",
+     "text": "Ab ye doodh wala mix kadhai mein daal do aur chalaate raho.",
+     "translation_en": "Now pour this milk mix into the kadhai and keep stirring."
+    }
+   ],
+   "beginner_wording": "Pour the milk mix into the kadhai and keep stirring.",
+   "action_ids": [
+    "a-pour"
+   ],
+   "prerequisites": [
+    "st-saute",
+    "st-milk"
+   ],
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Milk mix into the kadhai",
+     "start_ms": 135600,
+     "end_ms": 144000,
+     "evidence_ids": [
+      "V15",
+      "S17"
+     ],
+     "focus_ms": 136500
+    }
+   ]
+  },
+  {
+   "id": "st-sugar",
+   "order": 11,
+   "original_wording": [
+    {
+     "evidence_id": "S18",
+     "text": "Ab cheeni daalo, aadha katori. Meetha apne hisaab se.",
+     "translation_en": "Now add the sugar, half a katori. Sweetness to your taste."
+    }
+   ],
+   "beginner_wording": "Now add the sugar. Dadi says half a katori; sweeten to your taste.",
+   "action_ids": [
+    "a-sugar"
+   ],
+   "prerequisites": [
+    "st-pour"
+   ],
+   "ingredients": [
+    {
+     "name": "Sugar",
+     "batch_id": "b-sugar",
+     "quantity": {
+      "kind": "household_count",
+      "value": 0.5,
+      "unit": "katori",
+      "sources": [
+       "S18"
+      ],
+      "fill": "unknown"
+     },
+     "display": "½ katori, as Dadi said",
+     "provenance": "conflict",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "unresolved",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "partial"
+     },
+     "evidence_ids": [
+      "S18",
+      "V16"
+     ]
+    }
+   ],
+   "field_evidence": {
+    "quantity": [
+     "S18",
+     "V16"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Sugar going in",
+     "start_ms": 146000,
+     "end_ms": 150200,
+     "evidence_ids": [
+      "V16",
+      "S18"
+     ],
+     "focus_ms": 147000
+    }
+   ],
+   "milestones": [
+    {
+     "frame_id": "F148000",
+     "pts_ms": 148000,
+     "label": "Sugar going in by hand",
+     "evidence_ids": [
+      "V16"
+     ]
+    }
+   ],
+   "beginner_checks": [
+    "Taste once the sugar has dissolved and add more if you like: Dadi says the sweetness is up to you."
+   ],
+   "unresolved": [
+    "Dadi says half a katori, but the video shows her sprinkling sugar by hand with no katori in sight."
+   ]
+  },
+  {
+   "id": "st-thin",
+   "order": 12,
+   "original_wording": [
+    {
+     "evidence_id": "S19",
+     "text": "Zyada gaadha lage to thoda doodh aur daal lena.",
+     "translation_en": "If it feels too thick, add a little more milk."
+    }
+   ],
+   "beginner_wording": "If it gets too thick, add a little more milk.",
+   "action_ids": [
+    "a-thin"
+   ],
+   "status": "conditional",
+   "ingredients": [
+    {
+     "name": "Milk",
+     "batch_id": "b-milk",
+     "quantity": {
+      "kind": "qualitative",
+      "phrase": "thoda",
+      "sources": [
+       "S19"
+      ]
+     },
+     "display": "thoda (a little)",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "unresolved",
+      "visual_reference": "unavailable",
+      "target_condition": "stated",
+      "instructional_status": "partial"
+     },
+     "evidence_ids": [
+      "S19"
+     ]
+    }
+   ],
+   "replay": [
+    {
+     "kind": "speech",
+     "label": "Dadi's tip",
+     "start_ms": 150400,
+     "end_ms": 156000,
+     "evidence_ids": [
+      "S19"
+     ],
+     "focus_ms": 152500
+    }
+   ],
+   "unavailable_reasons": [
+    "Not demonstrated: Dadi didn't need to do this in the video."
+   ]
+  },
+  {
+   "id": "st-thicken",
+   "order": 13,
+   "original_wording": [
+    {
+     "evidence_id": "S19",
+     "text": "Lagaataar chalaate rehna, warna neeche lag jaayega.",
+     "translation_en": "Keep stirring all the time or it will stick to the bottom."
+    },
+    {
+     "evidence_id": "S20",
+     "text": "Jab halwa kadhai chhodne lage, tab samjho ready hai.",
+     "translation_en": "When the halwa starts leaving the sides of the kadhai, it's ready."
+    },
+    {
+     "evidence_id": "S21",
+     "text": "Dekho, kaise kadhai chhod raha hai.",
+     "translation_en": "See how it's leaving the kadhai."
+    }
+   ],
+   "beginner_wording": "Keep stirring without stopping until the halwa starts leaving the sides of the kadhai.",
+   "action_ids": [
+    "a-thicken"
+   ],
+   "stop_condition": {
+    "channel": "sight",
+    "phrase": "kadhai chhodne lage",
+    "interpretation": "the halwa pulls away from the sides and gathers in the middle",
+    "status": "desired",
+    "reporter": "cook",
+    "state_anchor": "F167000",
+    "beginner_check": "Push it to one side with the spatula: it should move as one soft mass instead of running back."
+   },
+   "observed_outcome": "Thick halwa gathered in the middle of the kadhai",
+   "field_evidence": {
+    "stop_condition": [
+     "S20",
+     "V18"
+    ]
+   },
+   "replay": [
+    {
+     "kind": "demonstration",
+     "label": "Stirring as it thickens",
+     "start_ms": 150000,
+     "end_ms": 164400,
+     "evidence_ids": [
+      "V17",
+      "S19"
+     ],
+     "focus_ms": 157000
+    },
+    {
+     "kind": "state_after",
+     "label": "What “ready” looked like",
+     "start_ms": 164800,
+     "end_ms": 174100,
+     "evidence_ids": [
+      "V18",
+      "S21"
+     ],
+     "focus_ms": 167000
+    }
+   ],
+   "milestones": [
+    {
+     "frame_id": "F167000",
+     "pts_ms": 167000,
+     "label": "Halwa leaving the sides of the kadhai",
+     "gap_warning": "The video cuts at 2:44 from the stove to this top-down view, so part of the thickening is skipped.",
+     "evidence_ids": [
+      "V18",
+      "G3"
+     ]
+    }
+   ],
+   "unresolved": [
+    "Total cooking time isn't stated, and edits make the video's running time unreliable as a timer."
+   ]
+  },
+  {
+   "id": "st-ghee-end",
+   "order": 14,
+   "original_wording": [
+    {
+     "evidence_id": "S9",
+     "text": "baaki aakhir mein",
+     "translation_en": "the rest at the end"
+    }
+   ],
+   "beginner_wording": "At the end, add the rest of the 100 g of ghee, as Dadi planned.",
+   "action_ids": [
+    "a-ghee-end"
+   ],
+   "prerequisites": [
+    "st-ghee",
+    "st-thicken"
+   ],
+   "ingredients": [
+    {
+     "name": "Ghee",
+     "batch_id": "b-ghee",
+     "quantity": {
+      "kind": "relative",
+      "sources": [
+       "S9"
+      ],
+      "expr": {
+       "op": "remainder",
+       "batch_ref": "b-ghee",
+       "before_action": "a-ghee-end"
+      }
+     },
+     "display": "the rest of the 100 g",
+     "provenance": "derived",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "unresolved",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "usable_with_reference"
+     },
+     "evidence_ids": [
+      "S9",
+      "S8"
+     ]
+    }
+   ],
+   "intended_outcome": "All 100 g of ghee used across the recipe",
+   "field_evidence": {
+    "quantity": [
+     "S9",
+     "S8"
+    ]
+   },
+   "unresolved": [
+    "Dadi said the rest goes in at the end, but the video doesn't show whether she added it."
+   ],
+   "unavailable_reasons": [
+    "No clip: this addition isn't shown in the video."
+   ]
+  },
+  {
+   "id": "st-garnish",
+   "order": 15,
+   "original_wording": [
+    {
+     "evidence_id": "S21",
+     "text": "Chaaho to upar se kaaju-badaam daal sakte ho.",
+     "translation_en": "If you like, you can add cashews and almonds on top."
+    }
+   ],
+   "beginner_wording": "Optional: top with cashews and almonds.",
+   "action_ids": [
+    "a-garnish"
+   ],
+   "status": "optional",
+   "ingredients": [
+    {
+     "name": "Cashews and almonds",
+     "batch_id": "b-nuts",
+     "quantity": {
+      "kind": "unknown",
+      "reason": "Dadi didn't give an amount",
+      "sources": [
+       "S21"
+      ]
+     },
+     "display": "no amount given",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "unresolved",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "unresolved"
+     },
+     "evidence_ids": [
+      "S21"
+     ]
+    }
+   ],
+   "unavailable_reasons": [
+    "Not shown in the video."
+   ]
+  }
+ ],
+ "history": [
+  {
+   "action_id": "a-peel",
+   "summary": "Papaya peeled, deseeded and cut",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    23200,
+    46900
+   ],
+   "evidence_ids": [
+    "V3",
+    "S3"
+   ]
+  },
+  {
+   "action_id": "a-blend",
+   "summary": "Pieces blended to a smooth paste (blending itself off camera)",
+   "execution_status": "reported_completed",
+   "event_bounds_ms": [
+    46900,
+    64900
+   ],
+   "evidence_ids": [
+    "V4",
+    "V5",
+    "S6",
+    "G1"
+   ]
+  },
+  {
+   "action_id": "a-ghee-1",
+   "summary": "Two spoonfuls of ghee into the kadhai",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    70800,
+    75400
+   ],
+   "evidence_ids": [
+    "V7",
+    "S8"
+   ]
+  },
+  {
+   "action_id": "a-paste",
+   "summary": "Paste poured into the kadhai",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    75500,
+    81000
+   ],
+   "evidence_ids": [
+    "V8",
+    "S9"
+   ]
+  },
+  {
+   "action_id": "a-spices",
+   "summary": "Cardamom and cloves added",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    82000,
+    86000
+   ],
+   "evidence_ids": [
+    "V9",
+    "S10"
+   ]
+  },
+  {
+   "action_id": "a-scrape",
+   "summary": "Paste scraped off the mixer lid",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    92600,
+    99000
+   ],
+   "evidence_ids": [
+    "V10",
+    "S11"
+   ]
+  },
+  {
+   "action_id": "a-bottle",
+   "summary": "Something added from a small bottle (not named)",
+   "execution_status": "disputed",
+   "event_bounds_ms": [
+    104000,
+    110600
+   ],
+   "evidence_ids": [
+    "V12"
+   ]
+  },
+  {
+   "action_id": "a-saute",
+   "summary": "Paste cooked until the raw smell went (Dadi's cue)",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    99000,
+    114600
+   ],
+   "evidence_ids": [
+    "V11",
+    "S12"
+   ]
+  },
+  {
+   "action_id": "a-sugar-early",
+   "summary": "Sugar held back while the paste cooked",
+   "execution_status": "negated",
+   "event_bounds_ms": [
+    111400,
+    114500
+   ],
+   "evidence_ids": [
+    "S13"
+   ]
+  },
+  {
+   "action_id": "a-milk-mix",
+   "summary": "Milk and custard powder mixed in the jar",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    114700,
+    135500
+   ],
+   "evidence_ids": [
+    "V13",
+    "V14",
+    "S14",
+    "S15",
+    "S16"
+   ]
+  },
+  {
+   "action_id": "a-pour",
+   "summary": "Milk mix poured into the kadhai",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    135600,
+    140000
+   ],
+   "evidence_ids": [
+    "V15",
+    "S17"
+   ]
+  },
+  {
+   "action_id": "a-sugar",
+   "summary": "Sugar added (amount disputed)",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    146000,
+    150200
+   ],
+   "evidence_ids": [
+    "V16",
+    "S18"
+   ]
+  },
+  {
+   "action_id": "a-thin",
+   "summary": "Extra milk if too thick: not needed in this batch",
+   "execution_status": "conditional",
+   "event_bounds_ms": [
+    150400,
+    156000
+   ],
+   "evidence_ids": [
+    "S19"
+   ]
+  },
+  {
+   "action_id": "a-thicken",
+   "summary": "Stirred until it left the sides of the kadhai",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    150000,
+    174100
+   ],
+   "evidence_ids": [
+    "V17",
+    "V18",
+    "S20",
+    "S21"
+   ]
+  },
+  {
+   "action_id": "a-ghee-end",
+   "summary": "Rest of the ghee at the end: planned, not shown",
+   "execution_status": "planned",
+   "event_bounds_ms": [
+    75600,
+    82600
+   ],
+   "evidence_ids": [
+    "S9"
+   ]
+  },
+  {
+   "action_id": "a-garnish",
+   "summary": "Cashews and almonds on top: suggested, not shown",
+   "execution_status": "optional",
+   "event_bounds_ms": [
+    168400,
+    174100
+   ],
+   "evidence_ids": [
+    "S21"
+   ]
+  },
+  {
+   "action_id": "a-serve",
+   "summary": "Halwa served",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    172000,
+    185000
+   ],
+   "evidence_ids": [
+    "V19"
+   ]
+  }
+ ],
+ "ledger": {
+  "recording_id": "demo-papaya-halwa",
+  "states": [
+   {
+    "batch_id": "b-papaya",
+    "version": 1,
+    "free": {
+     "kind": "exact",
+     "value": 0.5,
+     "unit": "kg",
+     "sources": [
+      "S2"
+     ]
+    },
+    "reserved": {
+     "kind": "exact",
+     "value": 0,
+     "unit": "kg",
+     "sources": []
+    },
+    "used_total": {
+     "kind": "exact",
+     "value": 0,
+     "unit": "kg",
+     "sources": []
+    },
+    "derivation": "Dadi says she took half a kilo of ripe papaya.",
+    "input_refs": [
+     "S2"
+    ]
+   },
+   {
+    "batch_id": "b-papaya",
+    "version": 2,
+    "after_action": "a-paste",
+    "free": {
+     "kind": "exact",
+     "value": 0,
+     "unit": "kg",
+     "sources": []
+    },
+    "reserved": {
+     "kind": "exact",
+     "value": 0,
+     "unit": "kg",
+     "sources": []
+    },
+    "used_total": {
+     "kind": "relative",
+     "sources": [
+      "V8"
+     ],
+     "expr": {
+      "op": "ref",
+      "batch_ref": "b-papaya",
+      "version": "original",
+      "portion": "total"
+     }
+    },
+    "derivation": "All of the blended paste is poured into the kadhai (seen).",
+    "input_refs": [
+     "V8"
+    ]
+   },
+   {
+    "batch_id": "b-ghee",
+    "version": 1,
+    "free": {
+     "kind": "exact",
+     "value": 100,
+     "unit": "g",
+     "sources": [
+      "S9"
+     ]
+    },
+    "reserved": {
+     "kind": "exact",
+     "value": 0,
+     "unit": "g",
+     "sources": []
+    },
+    "used_total": {
+     "kind": "exact",
+     "value": 0,
+     "unit": "g",
+     "sources": []
+    },
+    "derivation": "Dadi says she took out 100 g of ghee in total.",
+    "input_refs": [
+     "S9"
+    ]
+   },
+   {
+    "batch_id": "b-ghee",
+    "version": 2,
+    "after_action": "a-ghee-1",
+    "free": {
+     "kind": "exact",
+     "value": 0,
+     "unit": "g",
+     "sources": []
+    },
+    "reserved": {
+     "kind": "relative",
+     "sources": [
+      "S8",
+      "S9",
+      "V7"
+     ],
+     "expr": {
+      "op": "sub",
+      "left": {
+       "op": "ref",
+       "batch_ref": "b-ghee",
+       "version": "original",
+       "portion": "total"
+      },
+      "right": {
+       "op": "quantity",
+       "quantity": {
+        "kind": "household_count",
+        "value": 2,
+        "unit": "spoonful",
+        "sources": [
+         "S8",
+         "V7"
+        ],
+        "tool_ref": "Dadi's spoon",
+        "fill": "unknown"
+       }
+      }
+     }
+    },
+    "used_total": {
+     "kind": "household_count",
+     "value": 2,
+     "unit": "spoonful",
+     "sources": [
+      "S8",
+      "V7"
+     ],
+     "tool_ref": "Dadi's spoon",
+     "fill": "unknown"
+    },
+    "derivation": "Two spoonfuls go in at the start (said and seen). The rest is set aside for the end. The spoon size is unknown, so the rest stays “100 g minus two spoonfuls”, not a number.",
+    "input_refs": [
+     "S8",
+     "V7",
+     "S9"
+    ]
+   },
+   {
+    "batch_id": "b-milk",
+    "version": 1,
+    "after_action": "a-milk-mix",
+    "free": {
+     "kind": "unknown",
+     "reason": "How much milk Dadi had isn't shown",
+     "sources": []
+    },
+    "reserved": {
+     "kind": "unknown",
+     "reason": null,
+     "sources": []
+    },
+    "used_total": {
+     "kind": "household_count",
+     "value": 1,
+     "unit": "katori",
+     "sources": [
+      "S14",
+      "V13"
+     ],
+     "fill": "unknown"
+    },
+    "derivation": "One katori of milk goes into the mixer jar (said and seen). Katori size unknown.",
+    "input_refs": [
+     "S14",
+     "V13"
+    ]
+   },
+   {
+    "batch_id": "b-sugar",
+    "version": 1,
+    "after_action": "a-sugar",
+    "free": {
+     "kind": "unknown",
+     "reason": "Not shown",
+     "sources": []
+    },
+    "reserved": {
+     "kind": "unknown",
+     "reason": null,
+     "sources": []
+    },
+    "used_total": {
+     "kind": "household_count",
+     "value": 0.5,
+     "unit": "katori",
+     "sources": [
+      "S18"
+     ],
+     "fill": "unknown"
+    },
+    "derivation": "Spoken amount. The video shows sugar sprinkled by hand, so this amount is marked as a conflict.",
+    "input_refs": [
+     "S18",
+     "V16"
+    ]
+   }
+  ],
+  "applied_movement_ids": [
+   "m-papaya-paste",
+   "m-ghee-1",
+   "m-milk-1",
+   "m-sugar-1"
+  ],
+  "skipped_action_ids": {
+   "a-ghee-end": "Planned only: the video doesn't show the final ghee addition.",
+   "a-thin": "Conditional: Dadi didn't need extra milk.",
+   "a-bottle": "Unknown material: not named and the label isn't readable."
+  },
+  "unresolved_fields": [
+   "b-ghee.final_addition",
+   "b-sugar.amount",
+   "b-bottle.identity",
+   "tool.spoon.capacity",
+   "tool.katori.capacity"
+  ],
+  "conflicts": [
+   {
+    "code": "amount_conflict",
+    "severity": "warning",
+    "message": "Sugar: “aadha katori” is said at 2:25, but sugar is sprinkled by hand at 2:26 with no katori visible.",
+    "ids": [
+     "b-sugar",
+     "S18",
+     "V16"
+    ],
+    "stage": "replay"
+   }
+  ],
+  "diagnostics": []
+ },
+ "open_issues": [
+  {
+   "id": "oi-ghee-end",
+   "subject_id": "b-ghee",
+   "field": "final_addition",
+   "description": "Dadi said the rest of the ghee goes in at the end, but the video doesn't show it.",
+   "alternatives": [
+    "She added it off camera",
+    "She didn't add it in this batch"
+   ],
+   "evidence_ids": [
+    "S9"
+   ]
+  },
+  {
+   "id": "oi-sugar",
+   "subject_id": "b-sugar",
+   "field": "amount",
+   "description": "Sugar amount: Dadi says half a katori, but she sprinkles it by hand.",
+   "alternatives": [
+    "Half a katori, as said",
+    "A handful, as seen"
+   ],
+   "evidence_ids": [
+    "S18",
+    "V16"
+   ]
+  },
+  {
+   "id": "oi-bottle",
+   "subject_id": "b-bottle",
+   "field": "identity",
+   "description": "Something is tipped from a small bottle over the kadhai at 1:44. It isn't named and the label isn't readable.",
+   "alternatives": [
+    "A flavouring or colour",
+    "Nothing poured (bottle only shown)"
+   ],
+   "evidence_ids": [
+    "V12"
+   ]
+  },
+  {
+   "id": "oi-spoon",
+   "subject_id": "tool.spoon",
+   "field": "capacity",
+   "description": "The size of Dadi's spoon is unknown, so “two spoonfuls” of ghee can't be converted to grams.",
+   "alternatives": [],
+   "evidence_ids": [
+    "S8",
+    "V7"
+   ]
+  },
+  {
+   "id": "oi-katori",
+   "subject_id": "tool.katori",
+   "field": "capacity",
+   "description": "The katori used for milk (and named for sugar) isn't measured.",
+   "alternatives": [],
+   "evidence_ids": [
+    "S14",
+    "S18"
+   ]
+  }
+ ],
+ "source_index": {
+  "S1": {
+   "kind": "speech",
+   "start_ms": 500,
+   "end_ms": 8900,
+   "text": "Namaste! Aaj hum banayenge papite ka halwa. Bahut hi tasty banta hai."
+  },
+  "S2": {
+   "kind": "speech",
+   "start_ms": 12000,
+   "end_ms": 22600,
+   "text": "Ye pakka hua papita hai. Maine aadha kilo liya hai."
+  },
+  "S3": {
+   "kind": "speech",
+   "start_ms": 24400,
+   "end_ms": 36600,
+   "text": "Iska chhilka utaar lo, beej nikaal do, aur chhote chhote tukde kaat lo."
+  },
+  "S4": {
+   "kind": "speech",
+   "start_ms": 37900,
+   "end_ms": 46500,
+   "text": "बीज बिल्कुल साफ़ करना, वरना कड़वा लगेगा।"
+  },
+  "S5": {
+   "kind": "speech",
+   "start_ms": 47200,
+   "end_ms": 56600,
+   "text": "Ab saare tukde mixer mein daal do. Paani bilkul nahi daalna."
+  },
+  "S6": {
+   "kind": "speech",
+   "start_ms": 60500,
+   "end_ms": 64500,
+   "text": "Dekho, ekdum smooth paste ban gaya."
+  },
+  "S7": {
+   "kind": "speech",
+   "start_ms": 66300,
+   "end_ms": 70800,
+   "text": "दो इलायची और दो-तीन लौंग लेंगे।"
+  },
+  "S8": {
+   "kind": "speech",
+   "start_ms": 71000,
+   "end_ms": 75400,
+   "text": "Kadhai mein ye do chamach ghee daal diye."
+  },
+  "S9": {
+   "kind": "speech",
+   "start_ms": 75600,
+   "end_ms": 82600,
+   "text": "Ab paste daal do. Maine total sau gram ghee nikaala tha, baaki aakhir mein."
+  },
+  "S10": {
+   "kind": "speech",
+   "start_ms": 83600,
+   "end_ms": 92400,
+   "text": "Elaichi laung kootke daal do, khushboo achhi aati hai."
+  },
+  "S11": {
+   "kind": "speech",
+   "start_ms": 93400,
+   "end_ms": 102300,
+   "text": "Dhakkan pe jo paste laga hai, wo bhi nikaal lo. Waste mat karo."
+  },
+  "S12": {
+   "kind": "speech",
+   "start_ms": 103000,
+   "end_ms": 110500,
+   "text": "Ise tab tak bhuno jab tak kacchi mehak na chali jaaye."
+  },
+  "S13": {
+   "kind": "speech",
+   "start_ms": 111400,
+   "end_ms": 114500,
+   "text": "Cheeni abhi mat daalna, pehle doodh jaayega."
+  },
+  "S14": {
+   "kind": "speech",
+   "start_ms": 114700,
+   "end_ms": 119300,
+   "text": "Mixer mein ek katori doodh daal do, jo paste bacha hai wo bhi aa jaayega."
+  },
+  "S15": {
+   "kind": "speech",
+   "start_ms": 121500,
+   "end_ms": 125400,
+   "text": "इसमें थोड़ा सा कस्टर्ड पाउडर डाल दो।"
+  },
+  "S16": {
+   "kind": "speech",
+   "start_ms": 126400,
+   "end_ms": 135500,
+   "text": "Achhe se ghol lo, gaanth nahi padni chahiye."
+  },
+  "S17": {
+   "kind": "speech",
+   "start_ms": 135600,
+   "end_ms": 142400,
+   "text": "Ab ye doodh wala mix kadhai mein daal do aur chalaate raho."
+  },
+  "S18": {
+   "kind": "speech",
+   "start_ms": 144600,
+   "end_ms": 150200,
+   "text": "Ab cheeni daalo, aadha katori. Meetha apne hisaab se."
+  },
+  "S19": {
+   "kind": "speech",
+   "start_ms": 150400,
+   "end_ms": 156000,
+   "text": "Lagaataar chalaate rehna, warna neeche lag jaayega. Zyada gaadha lage to thoda doodh aur daal lena."
+  },
+  "S20": {
+   "kind": "speech",
+   "start_ms": 157000,
+   "end_ms": 166200,
+   "text": "Jab halwa kadhai chhodne lage, tab samjho ready hai."
+  },
+  "S21": {
+   "kind": "speech",
+   "start_ms": 168400,
+   "end_ms": 174100,
+   "text": "Dekho, kaise kadhai chhod raha hai. Chaaho to upar se kaaju-badaam daal sakte ho."
+  },
+  "S22": {
+   "kind": "speech",
+   "start_ms": 185500,
+   "end_ms": 192000,
+   "text": "Bahut tasty bana hai. Aap bhi zaroor banaana."
+  },
+  "V1": {
+   "kind": "observation",
+   "start_ms": 0,
+   "end_ms": 11400,
+   "text": "Finished halwa in a white dish, shown before cooking starts (preview)"
+  },
+  "V2": {
+   "kind": "observation",
+   "start_ms": 11400,
+   "end_ms": 23200,
+   "text": "Ripe papaya pieces in a steel bowl"
+  },
+  "V3": {
+   "kind": "observation",
+   "start_ms": 23200,
+   "end_ms": 46900,
+   "text": "Papaya peeled with a knife, seeds scraped out, cut into small pieces"
+  },
+  "V4": {
+   "kind": "observation",
+   "start_ms": 46900,
+   "end_ms": 58000,
+   "text": "Pieces put into the mixer jar; lid closed"
+  },
+  "V5": {
+   "kind": "observation",
+   "start_ms": 60000,
+   "end_ms": 64900,
+   "text": "Smooth orange paste in the jar; paste coats the lid"
+  },
+  "V6": {
+   "kind": "observation",
+   "start_ms": 66000,
+   "end_ms": 69500,
+   "text": "Two green cardamom pods and three cloves held in the palm"
+  },
+  "V7": {
+   "kind": "observation",
+   "start_ms": 70800,
+   "end_ms": 75400,
+   "text": "Two spoon loads of ghee go into the empty kadhai; spoon size not verifiable"
+  },
+  "V8": {
+   "kind": "observation",
+   "start_ms": 75500,
+   "end_ms": 81000,
+   "text": "Paste poured from the mixer jar into the kadhai"
+  },
+  "V9": {
+   "kind": "observation",
+   "start_ms": 82000,
+   "end_ms": 86000,
+   "text": "Cardamom and cloves dropped into the paste"
+  },
+  "V10": {
+   "kind": "observation",
+   "start_ms": 92600,
+   "end_ms": 99000,
+   "text": "Paste scraped off the mixer lid into the kadhai with a spoon"
+  },
+  "V11": {
+   "kind": "observation",
+   "start_ms": 99000,
+   "end_ms": 114600,
+   "text": "Paste cooking and being stirred; colour deepens slightly"
+  },
+  "V12": {
+   "kind": "observation",
+   "start_ms": 104000,
+   "end_ms": 110600,
+   "text": "A small bottle is tipped over the kadhai; label not readable"
+  },
+  "V13": {
+   "kind": "observation",
+   "start_ms": 116000,
+   "end_ms": 119500,
+   "text": "Milk poured from a steel bowl into the mixer jar"
+  },
+  "V14": {
+   "kind": "observation",
+   "start_ms": 121500,
+   "end_ms": 135500,
+   "text": "Pale yellow powder added from a small bowl and stirred into the milk"
+  },
+  "V15": {
+   "kind": "observation",
+   "start_ms": 135600,
+   "end_ms": 140000,
+   "text": "Milk mixture poured into the kadhai"
+  },
+  "V16": {
+   "kind": "observation",
+   "start_ms": 146000,
+   "end_ms": 150000,
+   "text": "White crystals sprinkled into the kadhai by hand; no katori visible"
+  },
+  "V17": {
+   "kind": "observation",
+   "start_ms": 150000,
+   "end_ms": 164400,
+   "text": "Constant stirring; steam rises; mixture thickens"
+  },
+  "V18": {
+   "kind": "observation",
+   "start_ms": 164800,
+   "end_ms": 172000,
+   "text": "Thick halwa gathered in the middle of the kadhai; sides coated (top-down view)"
+  },
+  "V19": {
+   "kind": "observation",
+   "start_ms": 172000,
+   "end_ms": 185000,
+   "text": "Halwa spooned into a white serving dish"
+  },
+  "V20": {
+   "kind": "observation",
+   "start_ms": 185500,
+   "end_ms": 193100,
+   "text": "Cook tastes the halwa"
+  },
+  "V21": {
+   "kind": "observation",
+   "start_ms": 193100,
+   "end_ms": 203500,
+   "text": "Finished dish on the table"
+  },
+  "G1": {
+   "kind": "gap",
+   "start_ms": 58000,
+   "end_ms": 60000,
+   "text": "Cut: the blending itself isn't shown"
+  },
+  "G2": {
+   "kind": "gap",
+   "start_ms": 114600,
+   "end_ms": 135600,
+   "text": "Camera leaves the kadhai for the mixer jar; the pan isn't visible"
+  },
+  "G3": {
+   "kind": "gap",
+   "start_ms": 164400,
+   "end_ms": 164800,
+   "text": "Cut to a top-down view; skipped time is unknown"
+  },
+  "G4": {
+   "kind": "gap",
+   "start_ms": 184900,
+   "end_ms": 185500,
+   "text": "Cut to the tasting scene"
+  }
+ },
+ "diagnostics": [
+  {
+   "code": "demo_data",
+   "severity": "info",
+   "message": "Hand-authored demo output. Times match the real recording; speech lines are illustrative Hinglish written to match what the video shows, not a transcript.",
+   "ids": [],
+   "stage": "render"
+  }
+ ],
+ "model_runs": [],
+ "partial": false
+}

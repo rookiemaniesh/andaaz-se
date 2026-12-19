@@ -1,0 +1,185 @@
+@import 'tailwindcss';
+
+/* Kitchen palette: carrot/saffron dominant, steel grey support, turmeric accent. */
+:root {
+  color-scheme: light;
+  --bg: #fbf4ea;
+  --surface: #ffffff;
+  --surface-2: #f4e9db;
+  --ink: #1f1a17;
+  --ink-2: #463c34;
+  --muted: #6b6056;
+  --line: #e3d4c1;
+  --carrot: #c2410c;
+  --carrot-bright: #e8590c;
+  --carrot-ink: #a63a0b;
+  --carrot-soft: #fde5d3;
+  --on-carrot: #ffffff;
+  --steel: #48525c;
+  --steel-soft: #e4e8ec;
+  --on-steel: #ffffff;
+  --turmeric: #f5b700;
+  --turmeric-soft: #fff0c2;
+  --turmeric-ink: #7a5600;
+  --chili: #b42318;
+  --chili-soft: #fde4e1;
+  --focus: #1f1a17;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #171310;
+    --surface: #211b16;
+    --surface-2: #2b231c;
+    --ink: #f7efe6;
+    --ink-2: #ddd0c2;
+    --muted: #b6a797;
+    --line: #3d3229;
+    --carrot: #f06a25;
+    --carrot-bright: #f47a3a;
+    --carrot-ink: #ff9a5c;
+    --carrot-soft: #3b2417;
+    --on-carrot: #1a120c;
+    --steel: #a3afba;
+    --steel-soft: #2a3138;
+    --on-steel: #111417;
+    --turmeric: #ffc933;
+    --turmeric-soft: #372d12;
+    --turmeric-ink: #ffd666;
+    --chili: #ff8070;
+    --chili-soft: #3b1b17;
+    --focus: #ffc933;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-carrot: var(--carrot);
+  --color-carrot-bright: var(--carrot-bright);
+  --color-carrot-ink: var(--carrot-ink);
+  --color-carrot-soft: var(--carrot-soft);
+  --color-on-carrot: var(--on-carrot);
+  --color-steel: var(--steel);
+  --color-steel-soft: var(--steel-soft);
+  --color-on-steel: var(--on-steel);
+  --color-turmeric: var(--turmeric);
+  --color-turmeric-soft: var(--turmeric-soft);
+  --color-turmeric-ink: var(--turmeric-ink);
+  --color-chili: var(--chili);
+  --color-chili-soft: var(--chili-soft);
+  --font-sans: 'Mukta', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Baloo 2', 'Mukta', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1rem;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    line-height: 1.15;
+    font-weight: 700;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button,
+  [role='button'],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  ::selection {
+    background: var(--turmeric);
+    color: #1f1a17;
+  }
+}
+
+@layer components {
+  .tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    border-radius: 999px;
+    font-weight: 700;
+    line-height: 1.1;
+    transition:
+      background-color 120ms ease,
+      transform 120ms ease;
+  }
+  .btn-primary {
+    background: var(--carrot);
+    color: var(--on-carrot);
+  }
+  .btn-primary:hover {
+    background: var(--carrot-ink);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+    box-shadow: inset 0 0 0 2px var(--line);
+  }
+  .btn-ghost:hover {
+    box-shadow: inset 0 0 0 2px var(--steel);
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+  }
+  .eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer components {
+  .btn:disabled {
+    opacity: 0.55;
+  }
+}
