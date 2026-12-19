@@ -174,7 +174,7 @@ def curate(
         elif output_only(e):
             why = "made in this recipe (an output), not an ingredient"
             e.kind = EntityKind.mixture
-        elif e.label.strip().lower() in PART_LABELS or removal_only(e):
+        elif e.label.strip().lower() in PART_LABELS:  # the fruit seeds come out of stays an ingredient
             why = "a part that is removed, not an ingredient"
             e.kind = EntityKind.material_version
         if why:

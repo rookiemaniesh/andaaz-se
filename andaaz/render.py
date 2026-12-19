@@ -407,6 +407,8 @@ def _removed_parts(mentions: list[Claim], inputs: list[Entity]) -> list[str]:
     said = " ".join(c.original_text for c in mentions)
     if re.search(r"दाना|दाने|बीज|\bbeej\b|\bdaana\b|\bseeds?\b", said, re.I):
         words.insert(0, "seeds")  # "जो दाना दिख रहा है वो निकाल दे रही हूँ"
+    if re.search(r"अंदर|बीच|\bandar\b|\bbeech\b|\binside\b|\bmiddle\b", said, re.I):
+        words.append("soft middle")  # "जो अंदर का है वो हटा लेना है"
     parts = list(dict.fromkeys(_PART_NAMES.get(w, w) for w in words if w in _PART_NAMES.values()))
     return [f"the {p}" for p in parts]
 
@@ -527,6 +529,48 @@ def _listed(name: str, lines: list[IngredientLine]) -> bool:
             if t and (t <= toks or toks <= t):
                 return True
     return False
+
+
+_DONE_STATUS = {ExecutionStatus.reported_completed, ExecutionStatus.observed}
+
+
+def _absorb(keep: RecipeStep, extra: RecipeStep) -> None:
+    keep.action_ids = list(dict.fromkeys(keep.action_ids + extra.action_ids))
+    have = {(w.evidence_id, w.text) for w in keep.original_wording}
+    keep.original_wording += [w for w in extra.original_wording if (w.evidence_id, w.text) not in have]
+    names = {i.name for i in keep.ingredients}
+    keep.ingredients += [i for i in extra.ingredients if i.name not in names]
+    keep.replay += [c for c in extra.replay if c not in keep.replay]
+    keep.unresolved += [u for u in extra.unresolved if u not in keep.unresolved]
+    if extra.execution_status in _DONE_STATUS and keep.execution_status not in _DONE_STATUS:
+        keep.execution_status = extra.execution_status
+    keep.execution_basis = list(dict.fromkeys(keep.execution_basis + extra.execution_basis))
+    for k, v in extra.field_evidence.items():
+        keep.field_evidence[k] = list(dict.fromkeys(keep.field_evidence.get(k, []) + v))
+
+
+def _restates(
+    prev: tuple[str, list[str]] | None, cur: tuple[str, list[str]], a: RecipeStep, b: RecipeStep
+) -> bool:
+    """A planned step followed by its execution, one naming a subset of the other's objects."""
+    if prev is None or prev[0] != cur[0] or not prev[1] or not cur[1]:
+        return False
+    if a.execution_status in _DONE_STATUS and b.execution_status in _DONE_STATUS:
+        return False
+    p, c = set(prev[1]), set(cur[1])
+    return p <= c or c <= p
+
+
+def _announces_dish(a: Action, entities: dict[str, Entity], shaped: bool) -> bool:
+    """ "aaj nariyal ke laddoo banayenge": the dish announced, not a step."""
+    if (
+        a.predicate.strip().lower() not in {"make", "prepare", "cook up"}
+        or a.movements
+        or a.output_entity_ids
+    ):
+        return False
+    # "balls bana liye" (shaping, done) is a real step
+    return not (shaped and a.execution_status in _DONE_STATUS)
 
 
 def base_removal(predicate: str) -> bool:
@@ -1058,6 +1102,8 @@ def render_recipe(
     step_for_action: dict[str, RecipeStep] = {}
     step_templates: dict[str, _Template] = {}
     handled: set[str] = set()  # named ingredients worked so far, for "Grind it" → "Grind the papaya"
+    main_sentence: dict[str, str] = {}
+    main_parts: dict[str, tuple[str, list[str]]] = {}
     for a in ordered:
         if _is_stock_only(a) or (a.is_summary and a.child_ids):
             continue
@@ -1285,6 +1331,24 @@ def render_recipe(
             moved = False
         if not objects and a.predicate.strip().lower() in {"move", "transfer", "shift", "put", "place"}:
             objects.append("the mixture")  # a bare "Move." says nothing to a cook
+        if _announces_dish(a, entities, shaped):
+            order -= 1
+            continue
+        if a.execution_status == ExecutionStatus.negated:
+            # what the cook says not to add is what her words name, not what the model linked
+            said_names = list(
+                dict.fromkeys(
+                    noun_phrase(x.normalized)
+                    for c in mentions
+                    for x in c.arguments
+                    if x.role == "ingredient"
+                    and x.normalized
+                    and not argument_refers(x)
+                    and x.normalized.isascii()
+                )
+            )
+            if said_names:
+                objects = said_names
         objects = _tidy_objects(objects)
         if base_removal(a.predicate):
             # "बीज और बीच का हिस्सा निकाल दिया": what is removed is the part, not the papaya
@@ -1294,6 +1358,9 @@ def render_recipe(
         if not transfer and objects in (["it"], ["the mixture"]) and len(handled) == 1:
             objects = [noun_phrase(next(iter(handled)))]  # "Grind it" right after the papaya: the papaya
         verb, objects, melt_split = _melt_check(verb, objects)
+        if a.predicate.strip().lower() in {"coat", "roll", "dust"} and objects and objects != ["the mixture"]:
+            # "nariyal mein lapet diya": the balls are coated in the coconut, not the coconut coated
+            melt_split = f"Roll the balls in {' and '.join(objects)}"
         sentence = f"{verb} {' and '.join(objects)}" if objects else verb
         if melt_split:
             sentence = melt_split
@@ -1350,7 +1417,11 @@ def render_recipe(
         if status != "prohibited":
             for ent_id in a.input_entity_ids + [m.batch_ref for m in a.movements]:
                 ent = entities.get(ent_id)
-                if ent is not None and ent.kind.value == "ingredient_batch" and ent.id not in unnamed:
+                if (
+                    ent is not None
+                    and ent.kind.value in {"ingredient_batch", "portion"}
+                    and ent.id not in unnamed
+                ):
                     handled.add(labels.get(ent.id, ent.label))
         step = RecipeStep(
             id=sid,
@@ -1380,6 +1451,28 @@ def render_recipe(
         )
         if a.id in summary_children:
             step.branch_group_id = action_by_id[a.id].group_id
+        prev = steps[-1] if steps else None
+        if (
+            prev is not None
+            and status != "prohibited"
+            and prev.status != "prohibited"
+            and (
+                main_sentence.get(prev.id, "").lower() == sentence.lower()
+                or _restates(main_parts.get(prev.id), (verb, objects), prev, step)
+            )
+        ):
+            if len(objects) > len(main_parts.get(prev.id, ("", []))[1]):
+                # "Remove the soft middle" then "Remove the seeds and the soft middle": the fuller one
+                step_templates[prev.id] = t
+                main_sentence[prev.id] = sentence
+                main_parts[prev.id] = (verb, objects)
+            # the same instruction twice in a row ("Cook the coconut" said, then done): one step
+            _absorb(prev, step)
+            step_for_action[a.id] = prev
+            order -= 1
+            continue
+        main_sentence[sid] = sentence
+        main_parts[sid] = (verb, list(objects))
         step_for_action[a.id] = step
         step_templates[sid] = t
         steps.append(step)

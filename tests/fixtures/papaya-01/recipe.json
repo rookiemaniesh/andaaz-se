@@ -349,6 +349,11 @@
      "evidence_id": "S081250",
      "text": "और इसमें मैं ये इलायची का फ्लेवर आने के लिए इलाइची का पाउडर डाल दे रही हूँ, कूट के डाली हूँ।",
      "translation_en": "And in this, I am adding cardamom powder to get the cardamom flavor, I have added it crushed."
+    },
+    {
+     "evidence_id": "S087610",
+     "text": "और जो भी हमारे जार में लगा हुआ है उसे चम्मच के सहायता से सब मैं इसमें एड कर दूँगी।",
+     "translation_en": "And whatever is in our jar, I will add it all to this with the help of a spoon."
     }
    ],
    "beginner_wording": "Add the cardamom powder.",
@@ -390,9 +395,8 @@
     "execution": [
      "S073699",
      "S075309",
-     "VD-076000-b016-1",
-     "VD-082000-b017-2",
-     "S081250"
+     "S081250",
+     "S087610"
     ],
     "quantity:papaya-01:cardamom-powder-1": []
    },
@@ -405,15 +409,7 @@
     "ingredient not specified",
     "Ingredient not specified"
    ],
-   "unavailable_reasons": [
-    "Candidate clip A/Q:papaya-01:c:S073699:2:occurrence/VD-076000-b016-1 is needs_review; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S073699:2:occurrence/VD-082000-b017-2 is needs_review; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S075309:1:occurrence/VD-076000-b016-1 is unresolved; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S075309:1:occurrence/VD-082000-b017-2 is unresolved; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S075309:2:occurrence/VD-076000-b016-1 is unresolved; not shown.",
-    "Candidate clip A/Q:papaya-01:c:S075309:2:occurrence/VD-082000-b017-2 is unresolved; not shown.",
-    "No verified clip for this step."
-   ]
+   "unavailable_reasons": []
   },
   {
    "id": "papaya-01:step:7",
@@ -1047,16 +1043,12 @@
    "action_id": "papaya-01:act:S073699:add",
    "summary": "add cardamom powder",
    "execution_status": "planned",
-   "event_bounds_ms": [
-    76000,
-    87500
-   ],
+   "event_bounds_ms": null,
    "evidence_ids": [
     "S073699",
     "S075309",
-    "VD-076000-b016-1",
-    "VD-082000-b017-2",
-    "S081250"
+    "S081250",
+    "S087610"
    ]
   },
   {
@@ -1525,9 +1517,8 @@
    "evidence_ids": [
     "S073699",
     "S075309",
-    "VD-076000-b016-1",
-    "VD-082000-b017-2",
-    "S081250"
+    "S081250",
+    "S087610"
    ]
   },
   {
@@ -2058,11 +2049,11 @@
    "stage": "resolution",
    "model_id": "us.amazon.nova-2-lite-v1:0",
    "prompt_version": "resolution.v3",
-   "calls": 5,
+   "calls": 4,
    "retries": 0,
-   "input_tokens": 23306,
-   "output_tokens": 2377,
-   "latency_ms": 13899,
+   "input_tokens": 18793,
+   "output_tokens": 1613,
+   "latency_ms": 10396,
    "failures": []
   }
  ],

@@ -402,3 +402,24 @@ def test_named_ingredients_are_listed_unless_called_off():
     )
     names = [n for n, _ in _spoken_ingredients([said, planned, refused], set())]
     assert names == ["batasha"]
+
+
+def test_a_plan_then_its_fuller_execution_is_one_step():
+    from andaaz.render import _restates
+
+    plan = SimpleNamespace(execution_status="planned")
+    done = SimpleNamespace(execution_status="reported_completed")
+    assert _restates(
+        ("Remove", ["the soft middle"]), ("Remove", ["the seeds", "the soft middle"]), plan, done
+    )
+    assert not _restates(("Add", ["the ghee"]), ("Add", ["the ghee"]), done, done)  # two real additions
+    assert not _restates(("Add", ["the ghee"]), ("Add", ["the sugar"]), plan, done)
+
+
+def test_pointing_word_without_an_object_becomes_a_referring_argument():
+    c = _claim("c2", "S2", "add", [])
+    c = c.model_copy(update={"original_text": "ab ye daal rahi hoon"})
+    a = _claim("c1", "S1", "add", [("ingredient", "elaichi", "cardamom")])
+    resolve_referents([a, c], {"S1": 0, "S2": 4000}, set())
+    arg = c.arguments[0]
+    assert arg.referring and arg.normalized == "cardamom" and arg.referent.basis == "coreference"
