@@ -1,0 +1,17 @@
+{
+ "recording_id": "water-01",
+ "duration_ms": 160000,
+ "note": "Constructed water example (plan 23.4).",
+ "speech": [["S-water", 120000, 122000, "Thoda sa paani daal do"]],
+ "observations": [
+  {"id": "V-wash", "start_ms": 95000, "end_ms": 98000, "action_hint": "pour", "source_track": "tap", "target_track": "sink-1", "material_description": "clear water", "count": 1, "visibility": "clear", "support": [{"frame_id": "F96000", "pts_ms": 96000, "claim": "washing"}]},
+  {"id": "V-pan1", "start_ms": 106000, "end_ms": 108000, "action_hint": "pour", "source_track": "jug-1", "target_track": "pan-1", "material_description": "clear liquid", "count": 1, "visibility": "clear", "support": [{"frame_id": "F106500", "pts_ms": 106500, "claim": "jug tilts over pan"}, {"frame_id": "F107800", "pts_ms": 107800, "claim": "stream stops"}]},
+  {"id": "V-stir", "start_ms": 119000, "end_ms": 125000, "action_hint": "stir", "target_track": "pan-1", "visibility": "clear"},
+  {"id": "V-glass", "start_ms": 128000, "end_ms": 129500, "action_hint": "pour", "source_track": "jug-1", "target_track": "glass-1", "material_description": "clear liquid", "count": 1, "visibility": "clear", "support": [{"frame_id": "F128500", "pts_ms": 128500, "claim": "glass fills"}]},
+  {"id": "V-pan2", "start_ms": 145000, "end_ms": 147000, "action_hint": "pour", "source_track": "jug-1", "target_track": "pan-1", "material_description": "clear liquid", "count": 1, "visibility": "clear", "support": [{"frame_id": "F145500", "pts_ms": 145500, "claim": "more water into pan"}]}
+ ],
+ "claims": [
+  {"id": "C-water", "src": ["S-water"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "paani", "vessel": "pan-1", "quantity": {"kind": "qualitative", "phrase": "thoda sa"}}
+ ],
+ "expected": {"links": {"C-water": null}}
+}

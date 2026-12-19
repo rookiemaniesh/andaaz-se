@@ -1,0 +1,20 @@
+{
+ "recording_id": "halwa-01",
+ "duration_ms": 40000,
+ "note": "Positive control (plan 1, 31.1): one clear scoped declaration and a verified demonstration.",
+ "speech": [
+  ["S1", 1000, 3200, "Ab thoda ghee daalenge"],
+  ["S2", 7300, 9100, "Ye do chamach ghee daal diye"]
+ ],
+ "observations": [
+  {"id": "V1", "start_ms": 3300, "end_ms": 7200, "action_hint": "transfer", "source_track": "bowl-1", "target_track": "pan-1", "tool_track": "spoon-1", "count": 2, "count_unit": "spoonful", "ingredient_candidates": ["ghee", "oil"], "material_description": "pale yellow semi-solid", "visibility": "partial", "support": [{"frame_id": "F3400", "pts_ms": 3400, "claim": "loaded spoon leaves bowl-1"}, {"frame_id": "F4900", "pts_ms": 4900, "claim": "spoon empties over pan-1"}, {"frame_id": "F6100", "pts_ms": 6100, "claim": "second load"}], "limitations": ["no verified spoon capacity"]}
+ ],
+ "displayed": [
+  {"id": "T-sub", "start_ms": 7300, "end_ms": 9100, "text": "Two spoons of ghee added", "text_kind": "subtitle", "derived_from_speech": true, "normalized_ingredient": "ghee"}
+ ],
+ "claims": [
+  {"id": "C1", "src": ["S1"], "modality": "announced", "predicate": "daal", "ingredient": "ghee", "quantity": {"kind": "qualitative", "phrase": "thoda"}},
+  {"id": "C2", "src": ["S2"], "modality": "reported_completed", "predicate": "daal", "ingredient": "ghee", "quantity": {"kind": "household_count", "value": 2, "unit": "spoonful"}}
+ ],
+ "expected": {"links": {"C1": "V1", "C2": "V1"}}
+}

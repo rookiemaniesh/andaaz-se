@@ -69,6 +69,8 @@ QUESTIONS: dict[str, tuple[str, list[str]]] = {
                        ["before", "interaction", "after"]),
     "amount_conflict": ("How many distinct loads enter the vessel, and does the tool return to refill?",
                         ["interaction", "tool_marking"]),
+    "mixture_movement": ("Was this material added on its own earlier, or is it only visible inside the "
+                         "mixture being moved?", ["before", "interaction"]),
     "appearance_hidden": ("What does the material look like at the source and as it is released?",
                           ["before", "interaction"]),
     "appearance_weak": ("What colour and form does the material have at release?", ["interaction"]),

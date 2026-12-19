@@ -90,6 +90,10 @@ SEMANTIC_PREFIXES = ("visual_label", "source_binding", "mixture_component", "app
                      "appearance_weak", "destination", "tool", "listed_ingredients", "group_run")
 
 
+IDENTITY_PREFIXES = ("visual_label", "source_binding", "mixture_component", "appearance_compatible",
+                     "appearance_weak", "gesture_overlap")
+
+
 def _score(reasons: list[str], timing_closeness: float) -> float:
     best: dict[str, float] = {}
     for r in reasons:
@@ -453,7 +457,7 @@ def retrieve(recording: RecordingInput, claims: list[Claim], context: ContextSna
             if pruned:
                 pruned_ids.append("/".join(k))
             reasons = list(dict.fromkeys(raw[k]))
-            if _is_semantic(reasons):
+            if len(k) == 1 and any(r.startswith(IDENTITY_PREFIXES) for r in reasons):
                 semantic_hits.update(k)
             candidates.append(CandidateAssociation(
                 id=f"{q.id}/{'/'.join(k)}", query_id=q.id, claim_ids=list(q.claim_ids),
@@ -486,24 +490,26 @@ def retrieve(recording: RecordingInput, claims: list[Claim], context: ContextSna
             emit(q, _state_raw(idx, q, cfg))
 
     # Reverse search: visual transfers that no claim named or resembled (section 21.2 step 6)
-    grouped = {oid for c in candidates if len(c.observation_ids) > 1 for oid in c.observation_ids}
     for oid in sorted(idx.by_family.get("transfer", ()), key=lambda o: idx.visual[o].obs.start_ms):
         v = idx.visual[oid]
-        if v.is_replay or oid in semantic_hits or oid in grouped:
+        if v.is_replay or oid in semantic_hits:
             continue
         q = Query(f"Q:rev:{oid}", "reverse", AssociationRelation.demonstrates_transfer, [], None, oid)
         queries.append(q)
         found: list[tuple[str, str]] = []
-        for cid, intent in idx.pending.items():
+        def resembles(rec: ClaimRecord) -> bool:
+            return rec.family == "transfer" and any(
+                i in v.visual_labels or idx.appearance(i, oid) in {"compatible", "weak"}
+                for i in rec.ingredients)
+
+        for cid in idx.pending:
             rec = idx.claim_records[cid]
-            if rec.interval and v.obs.start_ms >= rec.interval[0] and not any(
-                    idx.appearance(i, oid) == "conflict" for i in rec.ingredients):
+            if rec.interval and v.obs.start_ms >= rec.interval[0] and resembles(rec):
                 found.append((cid, "reverse:fulfils_intention"))
         for rec in idx.claim_records.values():
             c = rec.claim
             if (c.modality == Modality.reported_completed and rec.executable and rec.interval
-                    and rec.interval[0] >= v.obs.end_ms and rec.family in {"transfer", None}
-                    and not any(idx.appearance(i, oid) == "conflict" for i in rec.ingredients)):
+                    and rec.interval[0] >= v.obs.end_ms and resembles(rec)):
                 found.append((c.id, "reverse:later_report"))
         for cid, why in found:
             f = idx.timeline.features(idx.claims[cid], v.obs)

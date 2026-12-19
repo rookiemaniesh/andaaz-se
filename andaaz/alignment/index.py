@@ -273,7 +273,12 @@ class RecordingIndex:
         executable = (c.context not in NON_EXECUTION_CONTEXTS
                       and c.modality not in NON_EXECUTION_MODALITIES
                       and c.kind not in {ClaimKind.prohibition})
-        return ClaimRecord(claim=c, family=lexicon.action_family(c.predicate), ingredients=ings,
+        family = lexicon.action_family(c.predicate) or lexicon.action_family(c.translation_en)
+        if family not in lexicon.ACTION_FAMILIES:
+            family = None
+        if family is None and ings and c.kind in {ClaimKind.action_mention, ClaimKind.instruction}:
+            family = "transfer"  # an ingredient named in an action mention without a usable verb
+        return ClaimRecord(claim=c, family=family, ingredients=ings,
                            raw_ingredients=raw, destination=dest, destination_assumption=dest_assumption,
                            tool=tool, stage=stage, interval=self.timeline.disclosure_interval(c),
                            co_mentioned=co, roots=roots, executable=executable)
@@ -457,7 +462,7 @@ class RecordingIndex:
                 a = a.model_copy(update={"status": assumption_updates[aid], "version": a.version + 1})
             new_assumptions.append(a)
         snap = cur.model_copy(update={
-            "id": f"{cur.id.split('@')[0]}@v{cur.version + 1}", "version": cur.version + 1,
+            "id": f"{cur.id.split(':v')[0]}:v{cur.version + 1}", "version": cur.version + 1,
             "parent_id": cur.id, "assumptions": new_assumptions})
         self.snapshots.append(snap)
         return snap

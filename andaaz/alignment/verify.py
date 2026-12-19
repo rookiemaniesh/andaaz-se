@@ -138,6 +138,9 @@ def _transfer_field(v: VisualRecord, rec: ClaimRecord | None) -> FieldEval:
     if v.family is None:
         return FieldEval("transfer", NR, None, missing=["action not identified"], issue="action_unclear",
                          evidence_ids=[o.id])
+    if rec is not None and fam is None:
+        return FieldEval("transfer", NR, v.family, evidence_ids=[o.id], issue="action_unclear",
+                         missing=["the claim names no recognisable action"])
     if fam and v.family != fam:
         return FieldEval("transfer", RJ, v.family, evidence_ids=[o.id],
                          conflicts=[_fact(o.id, f"observed action is {v.family}, claim describes {fam}")])
@@ -219,6 +222,13 @@ def _ingredient_field(idx: RecordingIndex, v: VisualRecord, rec: ClaimRecord) ->
     continuity = v.source_visible if v.family == "transfer" else (
         bool(v.target) and o.visibility.value not in {"occluded", "unavailable"})
 
+    mixture_src = v.family == "transfer" and v.source and any(
+        x != o.id and idx.visual[x].family == "transfer" and idx.visual[x].obs.end_ms <= o.start_ms
+        for x in idx.by_destination.get(v.source, ()))
+    if mixture_src and not conflicts and not strong_origin:
+        support.append(_fact(o.id, f"{v.source} already holds a mixture prepared earlier"))
+        return FieldEval("ingredient", NR, None, support=support, evidence_ids=ev, issue="mixture_movement",
+                         missing=["moves an existing mixture; the individual addition is not shown"]), False
     if conflicts and not strong_origin:
         return FieldEval("ingredient", RJ, None, support=support, conflicts=conflicts, evidence_ids=ev), False
     if conflicts and strong_origin:
@@ -299,8 +309,10 @@ def _occurrence_field(idx: RecordingIndex, v: VisualRecord, rec: ClaimRecord, cf
     f = idx.timeline.features(c, o)
     if f is not None:
         retro = c.scope.temporal == "earlier"  # explicit "pehle hi"; edited narration lags freely
-        future = (InteractionRole.future_intention in c.interactions
+        future = ((InteractionRole.future_intention in c.interactions
+                   or c.modality in {Modality.announced, Modality.intended})
                   and InteractionRole.edited_narration not in c.interactions)
+        reported = c.modality in {Modality.reported_completed, Modality.observed}
         if retro and o.start_ms > f.speech_end_ms + f.uncertainty_ms:
             neg.append(_fact(o.id, "starts after a report of an earlier action"))
         if future and o.end_ms < f.speech_start_ms - f.uncertainty_ms:
@@ -310,6 +322,11 @@ def _occurrence_field(idx: RecordingIndex, v: VisualRecord, rec: ClaimRecord, cf
         if (concurrent & set(c.interactions) or c.modality == Modality.observed) and \
                 f.gap_ms <= cfg.current_action_gap_ms:
             pos.append(_fact(o.id, f"speech accompanies the action (gap {f.gap_ms} ms)"))
+        elif f.gap_ms <= cfg.current_action_gap_ms and (
+                (future and o.start_ms >= f.speech_start_ms - f.uncertainty_ms)
+                or (reported and o.start_ms <= f.speech_end_ms + f.uncertainty_ms)):
+            pos.append(_fact(o.id, f"adjoins the {'announcement' if future else 'report'} in the "
+                                   f"direction its tense implies (gap {f.gap_ms} ms)"))
         if future and o.start_ms >= f.speech_start_ms - f.uncertainty_ms:
             between = [x for x in idx.by_family.get(v.family or "", ())
                        if x != o.id and f.speech_start_ms <= idx.visual[x].obs.start_ms < o.start_ms
@@ -400,7 +417,13 @@ def _eval_occurrence(idx, cand, q, rec, cfg, stage_updates) -> CandidateEval:
         fe, strong = _ingredient_field(idx, v, rec)
         fields["ingredient"] = fe
     if rec:
-        fields["occurrence"] = _occurrence_field(idx, v, rec, cfg, stage_updates)
+        occ = _occurrence_field(idx, v, rec, cfg, stage_updates)
+        if not rec.ingredients and rec.family == "transfer" and occ.status == S and len(occ.support) < 2:
+            # nothing to check identity against: one timing cue cannot pick the event
+            occ = FieldEval("occurrence", NR, None, support=occ.support, evidence_ids=occ.evidence_ids,
+                            assumption_ids=occ.assumption_ids, issue="occurrence_ungrounded",
+                            missing=["claim names no material; a single cue cannot identify the event"])
+        fields["occurrence"] = occ
         for a in _amount_fields(idx, v, rec):
             fields[a.field] = a
     else:  # visual-only: evaluate the physical change by itself
@@ -546,7 +569,7 @@ def _contested_reuse(evals: list[CandidateEval]) -> None:
     """Two individual claims naming different ingredients cannot both own one transfer."""
     by_obs: dict[str, list[CandidateEval]] = defaultdict(list)
     for e in evals:
-        if e.query.question == "occurrence" and e.status in {S, NR} and e.ingredient and len(e.obs_ids) == 1:
+        if e.query.question == "occurrence" and e.status == S and e.ingredient and len(e.obs_ids) == 1:
             by_obs[e.obs_ids[0]].append(e)
     for oid, items in by_obs.items():
         ings = {e.ingredient for e in items}
@@ -680,6 +703,15 @@ def assemble(idx: RecordingIndex, retrieval: RetrievalResult, evals: list[Candid
                 uncertainty_id=f"U/{qid}" if len(live) != 1 or st != S else None,
                 review_request_id=(req_by_query.get(qid) or [None])[0],
                 stop_reason=stop))
+            if st != S and q.question == "occurrence":
+                live_obs = {o for e in live for o in e.obs_ids}
+                for gid, members in retrieval.groups.items():
+                    if live_obs & set(members):
+                        fds.append(FieldDecision(
+                            subject_id=q.claim_ids[0], field="group_demonstration", value=list(members),
+                            status=S, value_origin="observed",
+                            missing_evidence=["individual identity within the group is unresolved"]))
+                        break
             if len(live) != 1 or st != S:
                 uncs.append(UncertaintyRecord(
                     id=f"U/{qid}", description=f"which clip demonstrates {q.claim_ids[0]} ({q.question})",

@@ -66,15 +66,19 @@ APPEARANCE: dict[str, list[str]] = {
     "fenugreek": ["yellow", "brown", "seeds"],
     "mustard seeds": ["black", "brown", "seeds"],
     "fennel": ["green", "seeds"],
-    "coriander": ["brown", "beige", "seeds"],
+    "coriander": ["beige", "pale", "seeds"],
     "cumin": ["brown", "seeds"],
     "sesame": ["white", "beige", "seeds"],
     "nigella": ["black", "seeds"],
     "curry leaves": ["green", "leaves"],
     "mango powder": ["beige", "powder"],
     "mint": ["green", "flakes", "leaves"],
-    "black pepper": ["black", "seeds", "peppercorns"],
+    "black pepper": ["black", "seeds", "peppercorns", "powder"],
     "radish": ["white", "strands", "shreds"],
+    "papaya": ["orange", "yellow", "pieces", "chunks", "paste", "fruit"],
+    "custard": ["yellow", "creamy", "liquid", "powder"],
+    "egg": ["yellow", "white", "liquid"],
+    "custard powder": ["yellow", "powder"],
 }
 
 COLOURS = {
@@ -98,7 +102,7 @@ def action_family(verb: str | None) -> str | None:
         for w in words:
             if any(w == p or (len(p) > 2 and w.startswith(p)) for p in ACTION_FAMILIES[fam]):
                 return fam
-    return words[0] if words else None
+    return None
 
 
 def normalize_ingredient(text: str | None) -> str | None:
@@ -111,6 +115,8 @@ def normalize_ingredient(text: str | None) -> str | None:
         return t
     if t.endswith("s") and t[:-1] in APPEARANCE:
         return t[:-1]
+    if t.endswith(" powder") and t[: -len(" powder")] in APPEARANCE:
+        return t[: -len(" powder")]
     for raw, norm in INGREDIENT_SYNONYMS.items():
         if re.search(rf"\b{re.escape(raw)}\b", t):
             return norm
@@ -153,7 +159,10 @@ def appearance_match(ingredient: str, description: str | None,
     if seen_forms and exp_forms and not seen_forms & exp_forms:
         return "conflict"
     if seen_colours and exp_colours:
-        return "compatible" if seen_colours & exp_colours else "conflict"
+        if not seen_colours & exp_colours:
+            return "conflict"
+        # only context hints describe it (e.g. a home-ground masala): never more than weak
+        return "compatible" if APPEARANCE.get(ingredient) else "weak"
     if seen_forms & exp_forms:
         return "weak"
     return "unknown"

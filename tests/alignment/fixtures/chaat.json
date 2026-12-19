@@ -1,0 +1,312 @@
+{
+ "recording_id": "chaat-01",
+ "duration_ms": 60000,
+ "note": "Chaat masala (plan 24.3): eight ingredients named while pointing around a tray; two white powders look alike. A transfer is never recorded for pointing.",
+ "speech": [
+  [
+   "S1",
+   27000,
+   29500,
+   "Ye jeera hai"
+  ],
+  [
+   "S2",
+   30700,
+   33200,
+   "Ye dhania hai"
+  ],
+  [
+   "S3",
+   34400,
+   36900,
+   "Ye kali mirch hai"
+  ],
+  [
+   "S4",
+   38100,
+   40600,
+   "Ye namak hai"
+  ],
+  [
+   "S5",
+   41800,
+   44300,
+   "Ye kala namak hai"
+  ],
+  [
+   "S6",
+   45500,
+   48000,
+   "Ye amchur hai"
+  ],
+  [
+   "S7",
+   49200,
+   51700,
+   "Ye pudina hai"
+  ],
+  [
+   "S8",
+   52900,
+   55400,
+   "Ye nimbu sat hai"
+  ]
+ ],
+ "observations": [
+  {
+   "id": "G1",
+   "start_ms": 26800,
+   "end_ms": 29800,
+   "action_hint": "point",
+   "target_track": "tray-1",
+   "material_description": "brown seeds",
+   "editorial_role": "ingredient_display",
+   "visibility": "clear",
+   "support": [
+    {
+     "frame_id": "F27500",
+     "pts_ms": 27500,
+     "claim": "finger on bowl"
+    }
+   ]
+  },
+  {
+   "id": "G2",
+   "start_ms": 30500,
+   "end_ms": 33500,
+   "action_hint": "point",
+   "target_track": "tray-2",
+   "material_description": "pale beige round seeds",
+   "editorial_role": "ingredient_display",
+   "visibility": "clear",
+   "support": [
+    {
+     "frame_id": "F31200",
+     "pts_ms": 31200,
+     "claim": "finger on bowl"
+    }
+   ]
+  },
+  {
+   "id": "G3",
+   "start_ms": 34200,
+   "end_ms": 37200,
+   "action_hint": "point",
+   "target_track": "tray-3",
+   "material_description": "black peppercorns",
+   "editorial_role": "ingredient_display",
+   "visibility": "clear",
+   "support": [
+    {
+     "frame_id": "F34900",
+     "pts_ms": 34900,
+     "claim": "finger on bowl"
+    }
+   ]
+  },
+  {
+   "id": "G4",
+   "start_ms": 37900,
+   "end_ms": 40900,
+   "action_hint": "point",
+   "target_track": "tray-4",
+   "material_description": "white powder",
+   "editorial_role": "ingredient_display",
+   "visibility": "clear",
+   "support": [
+    {
+     "frame_id": "F38600",
+     "pts_ms": 38600,
+     "claim": "finger on bowl"
+    }
+   ]
+  },
+  {
+   "id": "G5",
+   "start_ms": 41600,
+   "end_ms": 44600,
+   "action_hint": "point",
+   "target_track": "tray-5",
+   "material_description": "pink powder",
+   "editorial_role": "ingredient_display",
+   "visibility": "clear",
+   "support": [
+    {
+     "frame_id": "F42300",
+     "pts_ms": 42300,
+     "claim": "finger on bowl"
+    }
+   ]
+  },
+  {
+   "id": "G6",
+   "start_ms": 45300,
+   "end_ms": 48300,
+   "action_hint": "point",
+   "target_track": "tray-6",
+   "material_description": "beige powder",
+   "editorial_role": "ingredient_display",
+   "visibility": "clear",
+   "support": [
+    {
+     "frame_id": "F46000",
+     "pts_ms": 46000,
+     "claim": "finger on bowl"
+    }
+   ]
+  },
+  {
+   "id": "G7",
+   "start_ms": 49000,
+   "end_ms": 52000,
+   "action_hint": "point",
+   "target_track": "tray-7",
+   "material_description": "green flakes",
+   "editorial_role": "ingredient_display",
+   "visibility": "clear",
+   "support": [
+    {
+     "frame_id": "F49700",
+     "pts_ms": 49700,
+     "claim": "finger on bowl"
+    }
+   ]
+  },
+  {
+   "id": "G8",
+   "start_ms": 52700,
+   "end_ms": 55700,
+   "action_hint": "point",
+   "target_track": "tray-8",
+   "material_description": "white powder",
+   "editorial_role": "ingredient_display",
+   "visibility": "clear",
+   "support": [
+    {
+     "frame_id": "F53400",
+     "pts_ms": 53400,
+     "claim": "finger on bowl"
+    }
+   ]
+  }
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "src": [
+    "S1"
+   ],
+   "kind": "action_mention",
+   "modality": "observed",
+   "predicate": "dikha",
+   "ingredient": "jeera",
+   "interactions": [
+    "immediate_gesture"
+   ]
+  },
+  {
+   "id": "C2",
+   "src": [
+    "S2"
+   ],
+   "kind": "action_mention",
+   "modality": "observed",
+   "predicate": "dikha",
+   "ingredient": "dhania",
+   "interactions": [
+    "immediate_gesture"
+   ]
+  },
+  {
+   "id": "C3",
+   "src": [
+    "S3"
+   ],
+   "kind": "action_mention",
+   "modality": "observed",
+   "predicate": "dikha",
+   "ingredient": "kali mirch",
+   "interactions": [
+    "immediate_gesture"
+   ]
+  },
+  {
+   "id": "C4",
+   "src": [
+    "S4"
+   ],
+   "kind": "action_mention",
+   "modality": "observed",
+   "predicate": "dikha",
+   "ingredient": "namak",
+   "interactions": [
+    "immediate_gesture"
+   ]
+  },
+  {
+   "id": "C5",
+   "src": [
+    "S5"
+   ],
+   "kind": "action_mention",
+   "modality": "observed",
+   "predicate": "dikha",
+   "ingredient": "kala namak",
+   "interactions": [
+    "immediate_gesture"
+   ]
+  },
+  {
+   "id": "C6",
+   "src": [
+    "S6"
+   ],
+   "kind": "action_mention",
+   "modality": "observed",
+   "predicate": "dikha",
+   "ingredient": "amchur",
+   "interactions": [
+    "immediate_gesture"
+   ]
+  },
+  {
+   "id": "C7",
+   "src": [
+    "S7"
+   ],
+   "kind": "action_mention",
+   "modality": "observed",
+   "predicate": "dikha",
+   "ingredient": "pudina",
+   "interactions": [
+    "immediate_gesture"
+   ]
+  },
+  {
+   "id": "C8",
+   "src": [
+    "S8"
+   ],
+   "kind": "action_mention",
+   "modality": "observed",
+   "predicate": "dikha",
+   "ingredient": "nimbu sat",
+   "interactions": [
+    "immediate_gesture"
+   ]
+  }
+ ],
+ "expected": {
+  "links": {
+   "C1": "G1",
+   "C2": "G2",
+   "C3": "G3",
+   "C4": "G4",
+   "C5": "G5",
+   "C6": "G6",
+   "C7": "G7",
+   "C8": "G8"
+  },
+  "hand_ahead_shift_ms": -3000
+ }
+}
