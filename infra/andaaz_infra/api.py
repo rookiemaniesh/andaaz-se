@@ -57,7 +57,7 @@ class Api(Construct):
         )
         self.client = self.user_pool.add_client(
             "Web",
-            auth_flows=cognito.AuthFlow(user_srp=True),
+            auth_flows=cognito.AuthFlow(user_srp=True, user_password=True),
             generate_secret=False,
             prevent_user_existence_errors=True,
             enable_token_revocation=True,
