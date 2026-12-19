@@ -1,0 +1,8 @@
+{
+ "text": "```json\n{\n  \"steps\": [\n    {\n      \"text\": \"Take the papaya.\",\n      \"sources\": [\"D1\"]\n    },\n    {\n      \"text\": \"Scoop out the seeds and the soft middle.\",\n      \"sources\": [\"D2\"]\n    },\n    {\n      \"text\": \"Grind the papaya. Keep water out at this stage.\",\n      \"sources\": [\"D4\"]\n    },\n    {\n      \"text\": \"Put the papaya in a jar.\",\n      \"sources\": [\"D3\"]\n    },\n    {\n      \"text\": \"Add the ingredient [[Q1]].\",\n      \"sources\": [\"D5\"]\n    },\n    {\n      \"text\": \"Crush the cardamom powder.\",\n      \"sources\": [\"D6\"]\n    },\n    {\n      \"text\": \"Add the crushed cardamom powder. Keep water out at this stage.\",\n      \"sources\": [\"D7\", \"D8\"]\n    },\n    {\n      \"text\": \"Add the sugar [[Q2]].\",\n      \"sources\": [\"D9\"]\n    },\n    {\n      \"text\": \"Add [[Q3]] of milk.\",\n      \"sources\": [\"D10\"]\n    },\n    {\n      \"text\": \"Add the batasha.\",\n      \"sources\": [\"D11\"]\n    },\n    {\n      \"text\": \"Cook the mixture.\",\n      \"sources\": [\"D13\"]\n    },\n    {\n      \"text\": \"Cook down the mixture.\",\n      \"sources\": [\"D12\"]\n    },\n    {\n      \"text\": \"Transfer the mixture.\",\n      \"sources\": [\"D14\", \"D15\"]\n    },\n    {\n      \"text\": \"Do not add water.\",\n      \"sources\": [\"D16\"]\n    },\n    {\n      \"text\": \"Do not make it too sweet.\",\n      \"sources\": [\"D17\"]\n    },\n    {\n      \"text\": \"Do not add sugar.\",\n      \"sources\": [\"D18\"]\n    }\n  ],\n  \"dropped\": []\n}\n```",
+ "model_id": "us.amazon.nova-2-lite-v1:0",
+ "input_tokens": 3496,
+ "output_tokens": 415,
+ "latency_ms": 2181,
+ "stop_reason": "end_turn"
+}

@@ -1,0 +1,8 @@
+{
+ "text": "```json\n{\n  \"entities\": [\n    {\n      \"local_id\": \"e1\",\n      \"kind\": \"ingredient_batch\",\n      \"label\": \"cardamom powder\",\n      \"raw_terms\": [\"cardamom powder\"],\n      \"claim_ids\": [\"papaya-01:c:S073699:1\", \"papaya-01:c:S073699:2\", \"papaya-01:c:S075309:1\", \"papaya-01:c:S075309:2\", \"papaya-01:c:S076730:1\", \"papaya-01:c:S076730:2\", \"papaya-01:c:S081250:1\", \"papaya-01:c:S081250:2\"],\n      \"evidence_ids\": []\n    }\n  ],\n  \"occurrences\": [\n    {\n      \"local_id\": \"o1\",\n      \"predicate\": \"add\",\n      \"claim_ids\": [\"papaya-01:c:S073699:1\", \"papaya-01:c:S073699:2\"],\n      \"observation_ids\": [\"VD-082000-b017-2\"],\n      \"execution_status\": \"observed\"\n    },\n    {\n      \"local_id\": \"o2\",\n      \"predicate\": \"add\",\n      \"claim_ids\": [\"papaya-01:c:S081250:1\", \"papaya-01:c:S081250:2\"],\n      \"observation_ids\": [],\n      \"execution_status\": \"reported_completed\"\n    },\n    {\n      \"local_id\": \"o3\",\n      \"predicate\": \"add\",\n      \"claim_ids\": [\"papaya-01:c:S087610:1\", \"papaya-01:c:S087610:2\"],\n      \"observation_ids\": [],\n      \"execution_status\": \"planned\"\n    }\n  ],\n  \"corrections\": [],\n  \"uncertainties\": []\n}\n```",
+ "model_id": "us.amazon.nova-2-lite-v1:0",
+ "input_tokens": 4528,
+ "output_tokens": 383,
+ "latency_ms": 2284,
+ "stop_reason": "end_turn"
+}
