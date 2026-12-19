@@ -47,9 +47,14 @@ class RecordingJsonClient(FixtureClient):
                 payload = block["toolUse"].get("input")
         text = json.dumps(payload, ensure_ascii=False) if payload is not None else resp.text
         self.directory.mkdir(parents=True, exist_ok=True)
-        record = {"text": text, "model_id": resp.model_id, "input_tokens": resp.input_tokens,
-                  "output_tokens": resp.output_tokens, "latency_ms": resp.latency_ms,
-                  "stop_reason": resp.stop_reason}
+        record = {
+            "text": text,
+            "model_id": resp.model_id,
+            "input_tokens": resp.input_tokens,
+            "output_tokens": resp.output_tokens,
+            "latency_ms": resp.latency_ms,
+            "stop_reason": resp.stop_reason,
+        }
         path.write_text(json.dumps(record, ensure_ascii=False, indent=1))
         self._track(request, resp)
         return parsed, resp
@@ -73,21 +78,40 @@ def main() -> None:
         live = BedrockClient(profile=args.profile)
     client = RecordingJsonClient(RESPONSES, live=live, record=live is not None)
     out = Path(args.out)
-    ctx = RunContext(recording_id=recording.recording_id, run_id=out.name, store=LocalStore(out),
-                     model=client, offline=live is None)
+    ctx = RunContext(
+        recording_id=recording.recording_id,
+        run_id=out.name,
+        store=LocalStore(out),
+        model=client,
+        offline=live is None,
+    )
     associations = []
     if args.associations:
-        associations = [Association.model_validate(a) for a in json.loads(Path(args.associations).read_text())]
+        associations = [
+            Association.model_validate(a) for a in json.loads(Path(args.associations).read_text())
+        ]
     stages = set(args.stages.split(","))
 
     claims = extract_claims(ctx, recording)
-    print("extraction:", ctx.save(claims), f"claims={len(claims.payload.claims)}",
-          f"questions={len(claims.payload.questions)}", f"failed={claims.payload.failed_spans}",
-          "diagnostics=", sorted({d.code for d in claims.diagnostics}))
+    print(
+        "extraction:",
+        ctx.save(claims),
+        f"claims={len(claims.payload.claims)}",
+        f"questions={len(claims.payload.questions)}",
+        f"failed={claims.payload.failed_spans}",
+        "diagnostics=",
+        sorted({d.code for d in claims.diagnostics}),
+    )
     if "resolution" in stages:
         graph = resolve_graph(ctx, recording, claims.payload, associations)
-        print("resolution:", ctx.save(graph), f"actions={len(graph.payload.actions)}",
-              f"entities={len(graph.payload.entities)}", "diagnostics=", sorted({d.code for d in graph.diagnostics}))
+        print(
+            "resolution:",
+            ctx.save(graph),
+            f"actions={len(graph.payload.actions)}",
+            f"entities={len(graph.payload.entities)}",
+            "diagnostics=",
+            sorted({d.code for d in graph.diagnostics}),
+        )
         if "render" in stages:
             recipe = render_recipe(ctx, recording, claims.payload, graph.payload, None, associations)
             print("render:", ctx.save(recipe), f"steps={len(recipe.payload.steps)}")
