@@ -1,5 +1,7 @@
-import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router-dom'
+import { Link, NavLink, Outlet, ScrollRestoration, useNavigate } from 'react-router-dom'
 import { isStaticMode } from '../api'
+import { signOut } from '../auth/session'
+import { useSession } from '../auth/useSession'
 import { Logo } from './Logo'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
@@ -7,7 +9,39 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
     isActive ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-surface-2'
   }`
 
+function Account({ compact }: { compact?: boolean }) {
+  const session = useSession()
+  const navigate = useNavigate()
+  if (isStaticMode) return null
+  if (!session) {
+    return compact ? null : (
+      <NavLink to="/signin" className={navClass}>
+        Sign in
+      </NavLink>
+    )
+  }
+  return (
+    <span className={`flex min-w-0 items-center gap-1 ${compact ? 'w-full justify-between' : ''}`}>
+      <span className="min-w-0 truncate text-sm text-ink-2" title={session.email}>
+        <span className="sr-only">Signed in as </span>
+        {session.email}
+      </span>
+      <button
+        type="button"
+        onClick={() => {
+          void signOut()
+          navigate('/')
+        }}
+        className="tap shrink-0 rounded-full px-3 text-sm font-semibold text-ink-2 hover:bg-surface-2"
+      >
+        Sign out
+      </button>
+    </span>
+  )
+}
+
 export function Layout() {
+  const session = useSession()
   return (
     <div className="flex min-h-dvh flex-col">
       <a
@@ -28,8 +62,16 @@ export function Layout() {
             <NavLink to="/upload" className={navClass}>
               Upload
             </NavLink>
+            <span className={session ? 'hidden max-w-[16rem] sm:flex' : 'flex'}>
+              <Account />
+            </span>
           </nav>
         </div>
+        {session && !isStaticMode && (
+          <div className="border-t border-line px-4 sm:hidden">
+            <Account compact />
+          </div>
+        )}
       </header>
       <ScrollRestoration />
       <main id="main" className="flex-1">
