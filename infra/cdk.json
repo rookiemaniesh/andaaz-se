@@ -9,7 +9,7 @@
     "@aws-cdk/aws-cloudfront:defaultSecurityPolicyTLSv1.2_2021": true,
     "@aws-cdk/aws-stepfunctions-tasks:useNewS3UriParametersForBedrockInvokeModelTask": true,
     "modelSet": "nova",
-    "maxMemoryMb": 10240,
+    "maxMemoryMb": 3008,
     "budgetUsd": 50,
     "githubRepo": "rookiemaniesh/andaaz-se",
     "githubBranch": "main",
