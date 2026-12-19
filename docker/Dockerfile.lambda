@@ -47,5 +47,5 @@ COPY andaaz/ ${LAMBDA_TASK_ROOT}/andaaz/
 # Precompile so cold starts do not pay for bytecode generation on the read-only filesystem.
 RUN python3 -m compileall -q -j 0 ${LAMBDA_TASK_ROOT} >/dev/null \
  && ffprobe -version >/dev/null \
- && python3 -c "import andaaz, cv2, numpy"
+ && python3 -c "import andaaz.media_pipeline, andaaz.pipeline, andaaz.cloud.handlers, andaaz.cloud.api, cv2, av, numpy"
 CMD ["andaaz.cloud.handlers.ingest"]
