@@ -30,21 +30,36 @@ from andaaz.schemas import Artifact, Envelope, Stage
 P = TypeVar("P", bound=BaseModel)
 
 # Model roles -> Bedrock model IDs (us-east-1 cross-region inference profiles).
-# Chosen from what the hackathon account can invoke; override with ANDAAZ_MODEL_<ROLE>
-# (e.g. ANDAAZ_MODEL_REASON=us.anthropic.claude-sonnet-4-6 once its subscription is active).
-DEFAULT_MODELS: dict[str, str] = {
-    "reason": "us.anthropic.claude-opus-4-6-v1",       # Pass 1 / Pass 2 / verification
-    "review": "us.anthropic.claude-opus-4-6-v1",       # rare targeted review of conflicts
-    "fast": "us.anthropic.claude-haiku-4-5-20251001-v1:0",  # cheap chunks, wording pass
-    "vision": "us.anthropic.claude-opus-4-6-v1",       # ordered-frame inspection
-    "vision_baseline": "us.amazon.nova-2-lite-v1:0",   # comparison / cheap broad pass
-    "video_discovery": "us.amazon.nova-2-lite-v1:0",   # native video discovery
-    "video_segments": "us.twelvelabs.pegasus-1-5-v1:0",  # timestamped segmentation candidate
+MODEL_SETS: dict[str, dict[str, str]] = {
+    # Preferred: Claude for reasoning and frame inspection (Bedrock Marketplace subscription).
+    "claude": {
+        "reason": "us.anthropic.claude-opus-4-6-v1",       # Pass 1 / Pass 2 / verification
+        "review": "us.anthropic.claude-opus-4-6-v1",       # rare targeted review of conflicts
+        "fast": "us.anthropic.claude-haiku-4-5-20251001-v1:0",  # cheap chunks, wording pass
+        "vision": "us.anthropic.claude-opus-4-6-v1",       # ordered-frame inspection
+        "vision_baseline": "us.amazon.nova-2-lite-v1:0",   # comparison / cheap broad pass
+        "video_discovery": "us.amazon.nova-2-lite-v1:0",   # native video discovery
+        "video_segments": "us.twelvelabs.pegasus-1-5-v1:0",  # timestamped segmentation candidate
+    },
+    # Amazon first-party models only (no Marketplace subscription needed).
+    "nova": {
+        "reason": "us.amazon.nova-2-lite-v1:0",
+        "review": "us.amazon.nova-pro-v1:0",
+        "fast": "us.amazon.nova-2-lite-v1:0",
+        "vision": "us.amazon.nova-2-lite-v1:0",
+        "vision_baseline": "us.amazon.nova-pro-v1:0",
+        "video_discovery": "us.amazon.nova-2-lite-v1:0",
+        "video_segments": "us.amazon.nova-2-lite-v1:0",
+    },
 }
+# ANDAAZ_MODEL_SET selects a set; ANDAAZ_MODEL_<ROLE> overrides a single role.
+DEFAULT_MODEL_SET = "nova"
+DEFAULT_MODELS = MODEL_SETS[DEFAULT_MODEL_SET]
 
 
 def model_for(role: str) -> str:
-    return os.environ.get(f"ANDAAZ_MODEL_{role.upper()}", DEFAULT_MODELS[role])
+    chosen = MODEL_SETS[os.environ.get("ANDAAZ_MODEL_SET", DEFAULT_MODEL_SET)]
+    return os.environ.get(f"ANDAAZ_MODEL_{role.upper()}", chosen[role])
 
 
 class ArtifactStore(Protocol):
