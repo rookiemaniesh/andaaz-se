@@ -20,6 +20,8 @@ env:
 
 jobs:
   deploy:
+    # Enabled once the AWS stacks and the OIDC deploy role exist (repository variable).
+    if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-24.04
     environment: production
     steps:
