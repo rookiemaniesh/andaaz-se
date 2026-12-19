@@ -1,0 +1,72 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write # GitHub OIDC -> AWS (no long-lived keys)
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  CDK_CLI: aws-cdk@2.1151.0
+  STACK: AndaazSe
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: "11.24.0"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::377131740527:role/andaaz-se-github-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          role-session-name: andaaz-se-deploy-${{ github.run_id }}
+
+      - name: Install infra dependencies
+        working-directory: infra
+        run: uv sync --frozen
+
+      - name: Resolve the site URL (first deploy creates the stack without web assets)
+        id: site
+        working-directory: infra
+        run: |
+          url="$(aws cloudformation describe-stacks --stack-name "$STACK" \
+            --query "Stacks[0].Outputs[?OutputKey=='WebUrl'].OutputValue" --output text 2>/dev/null || true)"
+          if [ -z "$url" ] || [ "$url" = "None" ]; then
+            npx -y "$CDK_CLI" deploy "$STACK" --require-approval never -c skipWebDist=true \
+              -c alertEmail="${{ vars.ALERT_EMAIL }}"
+            url="$(aws cloudformation describe-stacks --stack-name "$STACK" \
+              --query "Stacks[0].Outputs[?OutputKey=='WebUrl'].OutputValue" --output text)"
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Build web
+        working-directory: web
+        env:
+          VITE_API_BASE: ${{ steps.site.outputs.url }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Deploy
+        working-directory: infra
+        run: npx -y "$CDK_CLI" deploy --all --require-approval never -c alertEmail="${{ vars.ALERT_EMAIL }}"
