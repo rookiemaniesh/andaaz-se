@@ -99,8 +99,16 @@ class XArgument(Strict):
 
 class XQuantity(Strict):
     kind: Literal[
-        "exact", "approximate", "interval", "lower_bound", "upper_bound", "household_count",
-        "qualitative", "condition", "relative", "unknown",
+        "exact",
+        "approximate",
+        "interval",
+        "lower_bound",
+        "upper_bound",
+        "household_count",
+        "qualitative",
+        "condition",
+        "relative",
+        "unknown",
     ]
     phrase: str
     value: NonNegDec | None = None
@@ -174,9 +182,15 @@ def text_evidence(recording: RecordingInput) -> tuple[list[TextEvidence], list[D
     for ev in sorted(items, key=lambda e: (e.start_ms, e.end_ms, e.id)):
         key = (ev.start_ms, ev.end_ms, ev.text.strip())
         if key in seen:
-            diags.append(Diagnostic(code="extraction.duplicate_evidence", severity=Severity.info,
-                                    message="identical span skipped", ids=[ev.id, seen[key]],
-                                    stage=Stage.extraction))
+            diags.append(
+                Diagnostic(
+                    code="extraction.duplicate_evidence",
+                    severity=Severity.info,
+                    message="identical span skipped",
+                    ids=[ev.id, seen[key]],
+                    stage=Stage.extraction,
+                )
+            )
             continue
         seen[key] = ev.id
         out.append(ev)
@@ -190,13 +204,20 @@ class Chunk:
     context: list[TextEvidence] = field(default_factory=list)
 
 
-def chunk_evidence(items: list[TextEvidence], recording: RecordingInput,
-                   max_focus: int = MAX_FOCUS_SPANS, overlap: int = CONTEXT_OVERLAP) -> list[Chunk]:
+def chunk_evidence(
+    items: list[TextEvidence],
+    recording: RecordingInput,
+    max_focus: int = MAX_FOCUS_SPANS,
+    overlap: int = CONTEXT_OVERLAP,
+) -> list[Chunk]:
     """Split on semantic boundaries: prefer cuts, missing audio and long silences near the size limit."""
     if len(items) <= max_focus:
         return [Chunk(0, list(items))]
-    cuts = [(g.start_ms, g.end_ms) for g in recording.evidence
-            if getattr(g, "kind", None) == "gap" and g.gap_kind in {"cut", "missing_audio", "unavailable"}]
+    cuts = [
+        (g.start_ms, g.end_ms)
+        for g in recording.evidence
+        if getattr(g, "kind", None) == "gap" and g.gap_kind in {"cut", "missing_audio", "unavailable"}
+    ]
 
     def boundary_score(i: int) -> int:
         """Score for breaking *before* items[i]."""
@@ -215,7 +236,7 @@ def chunk_evidence(items: list[TextEvidence], recording: RecordingInput,
         if end < len(items):
             lo = start + max(1, (2 * max_focus) // 3)
             end = max(range(lo, end + 1), key=lambda i: (boundary_score(i), i))
-        ctx = items[max(0, start - overlap):start]
+        ctx = items[max(0, start - overlap) : start]
         chunks.append(Chunk(len(chunks), items[start:end], ctx))
         start = end
     return chunks
@@ -224,8 +245,14 @@ def chunk_evidence(items: list[TextEvidence], recording: RecordingInput,
 def evidence_block(items: list[TextEvidence], role: str) -> str:
     lines = []
     for ev in items:
-        row = {"id": ev.id, "kind": ev.kind, "role": role, "start_ms": ev.start_ms, "end_ms": ev.end_ms,
-               "text": ev.text}
+        row = {
+            "id": ev.id,
+            "kind": ev.kind,
+            "role": role,
+            "start_ms": ev.start_ms,
+            "end_ms": ev.end_ms,
+            "text": ev.text,
+        }
         if isinstance(ev, SpeechEvidence):
             if ev.speaker:
                 row["speaker"] = ev.speaker
@@ -246,7 +273,7 @@ def build_request(recording: RecordingInput, chunk: Chunk, n_chunks: int) -> Mod
     parts = [
         f"Recording: {recording.recording_id} (language hint: {recording.language_hint or 'unknown'}). "
         f"Chunk {chunk.index + 1} of {n_chunks}.",
-        "Extract claims only from spans with role \"focus\". Spans with role \"context\" are earlier "
+        'Extract claims only from spans with role "focus". Spans with role "context" are earlier '
         "material for resolving references; do not extract claims from them.",
         "<evidence>",
     ]
@@ -255,8 +282,14 @@ def build_request(recording: RecordingInput, chunk: Chunk, n_chunks: int) -> Mod
     parts.append(evidence_block(chunk.focus, "focus"))
     parts.append("</evidence>")
     parts.append("Return the result with the submit_result tool.")
-    return ModelRequest(stage=Stage.extraction, prompt_version=prompt.id, system=prompt.text,
-                        user_text="\n".join(parts), role="reason", max_tokens=12000)
+    return ModelRequest(
+        stage=Stage.extraction,
+        prompt_version=prompt.id,
+        system=prompt.text,
+        user_text="\n".join(parts),
+        role="reason",
+        max_tokens=12000,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -308,21 +341,92 @@ def locate_quote(quote: str, text: str) -> tuple[int, int] | None:
 
 # Words that change scope, identity or certainty. Used only to keep them inside a quoted span when a
 # model trims them off; they never decide what a claim means.
-SCOPE_WORDS = {"aur", "abhi", "pehle", "agar", "baaki", "baki", "waise", "vaise", "aaj", "lagbhag", "nahi",
-               "nahin", "mat", "bhi", "phir", "sirf", "aur bhi", "और", "अभी", "पहले", "अगर", "बाकी", "बाक़ी",
-               "वैसे", "आज", "लगभग", "नहीं", "मत", "भी", "फिर", "सिर्फ"}
+SCOPE_WORDS = {
+    "aur",
+    "abhi",
+    "pehle",
+    "agar",
+    "baaki",
+    "baki",
+    "waise",
+    "vaise",
+    "aaj",
+    "lagbhag",
+    "nahi",
+    "nahin",
+    "mat",
+    "bhi",
+    "phir",
+    "sirf",
+    "aur bhi",
+    "और",
+    "अभी",
+    "पहले",
+    "अगर",
+    "बाकी",
+    "बाक़ी",
+    "वैसे",
+    "आज",
+    "लगभग",
+    "नहीं",
+    "मत",
+    "भी",
+    "फिर",
+    "सिर्फ",
+}
 _WORD = re.compile(r"[\w\u0900-\u097F]+")
 
 
 def extend_to_scope_words(text: str, start: int, end: int) -> tuple[int, int]:
     """Grow [start, end) to include an adjacent scope word on either side (one word each way)."""
     before = list(_WORD.finditer(text[:start]))
-    if before and before[-1].group(0).lower() in SCOPE_WORDS and not text[before[-1].end():start].strip(" "):
+    if (
+        before
+        and before[-1].group(0).lower() in SCOPE_WORDS
+        and not text[before[-1].end() : start].strip(" ")
+    ):
         start = before[-1].start()
     after = _WORD.search(text, end)
-    if after and after.group(0).lower() in SCOPE_WORDS and not text[end:after.start()].strip(" "):
+    if after and after.group(0).lower() in SCOPE_WORDS and not text[end : after.start()].strip(" "):
         end = after.end()
     return start, end
+
+
+# Hedges that make a spoken amount approximate. Checked after the model answers; they never invent a
+# number, they only stop a hedged amount from being presented as exact.
+HEDGE_WORDS = (
+    "lagbhag",
+    "लगभग",
+    "jaisa",
+    "jaise",
+    "jaisi",
+    "जैसा",
+    "जैसे",
+    "जैसी",
+    "karib",
+    "kareeb",
+    "करीब",
+    "क़रीब",
+    "takriban",
+    "तकरीबन",
+    "around",
+    "about",
+    "approx",
+    "approximately",
+    "roughly",
+    "almost",
+    "करीबन",
+    "आसपास",
+    "aas paas",
+)
+
+
+def hedge_word(text: str) -> str | None:
+    lowered = text.lower()
+    for w in HEDGE_WORDS:
+        if re.search(rf"(?<![\w\u0900-\u097F]){re.escape(w)}(?![\w\u0900-\u097F])", lowered):
+            return w
+    return None
 
 
 def _numbers_in(q: XQuantity) -> list[Decimal]:
@@ -332,8 +436,7 @@ def _numbers_in(q: XQuantity) -> list[Decimal]:
     return vals
 
 
-def convert_quantity(q: XQuantity, sources: list[str], quoted: str
-                     ) -> tuple[object, list[str], list[str]]:
+def convert_quantity(q: XQuantity, sources: list[str], quoted: str) -> tuple[object, list[str], list[str]]:
     """Return (Quantity, diagnostic codes, unsupported-conversion notes)."""
     codes: list[str] = []
     notes: list[str] = []
@@ -351,6 +454,13 @@ def convert_quantity(q: XQuantity, sources: list[str], quoted: str
         return all(v is not None for v in vals)
 
     k = q.kind
+    hedge = hedge_word(quoted)
+    if hedge and k == "exact":
+        k = "approximate"
+        q = q.model_copy(update={"qualifier": q.qualifier or hedge})
+        codes.append("extraction.hedged_amount")
+    elif hedge and k == "household_count" and not q.qualifier:
+        q = q.model_copy(update={"qualifier": hedge})
     metric = numwords.canonical_metric_unit(q.unit)
     if metric is not None and metric != q.unit:
         q = q.model_copy(update={"unit": metric})
@@ -374,8 +484,11 @@ def convert_quantity(q: XQuantity, sources: list[str], quoted: str
     if k == "upper_bound" and need(q.value, q.unit):
         return QUpperBound(value=q.value, unit=q.unit, sources=sources), codes, notes
     if k == "household_count" and need(q.value, q.unit):
-        return QHouseholdCount(value=q.value, unit=q.unit, fill=q.fill, qualifier=q.qualifier,
-                               sources=sources), codes, notes
+        return (
+            QHouseholdCount(value=q.value, unit=q.unit, fill=q.fill, qualifier=q.qualifier, sources=sources),
+            codes,
+            notes,
+        )
     if k == "qualitative":
         return QQualitative(phrase=q.phrase, sources=sources), codes, notes
     if k == "condition":
@@ -410,16 +523,35 @@ def structural_questions(claim: _Claim) -> list[tuple[str, list[str], str]]:
     vague = {"qualitative", "household_count", "relative", "approximate"}
     if q is not None and q.kind in vague and getattr(q, "verified_capacity", None) is None:
         trig = getattr(q, "phrase", None) or phrase
-        out.append((trig, [
-            "Which vessel or utensil transfers the material, and where does it land?",
-            "How many loads or pours are visible? Is the utensil size, fill level or a marking visible?",
-        ], "important"))
+        out.append(
+            (
+                trig,
+                [
+                    "Which vessel or utensil transfers the material, and where does it land?",
+                    "How many loads or pours are visible? Is the utensil size or fill level visible?",
+                ],
+                "important",
+            )
+        )
     if claim.uncertainty.missing_arguments:
-        out.append((phrase, ["Which source, tool and destination interact at this moment? "
-                             "Which alternatives remain?"], "important"))
+        out.append(
+            (
+                phrase,
+                ["Which source, tool and destination interact at this moment? Which alternatives remain?"],
+                "important",
+            )
+        )
     if claim.cue is not None and claim.cue.channel in {"sight", "unknown"}:
-        out.append((claim.cue.phrase, ["What does the food look like just before the next action? "
-                                       "Which clear frame or short clip best shows it?"], "important"))
+        out.append(
+            (
+                claim.cue.phrase,
+                [
+                    "What does the food look like just before the next action? "
+                    "Which clear frame or short clip best shows it?"
+                ],
+                "important",
+            )
+        )
     if claim.kind == ClaimKind.action_mention and claim.modality in {Modality.announced, Modality.intended}:
         out.append((phrase, ["Is the announced action visibly carried out, and when?"], "coverage"))
     return out
@@ -438,8 +570,9 @@ class _Built:
     sort_key: tuple
 
 
-def _convert_chunk(recording: RecordingInput, chunk: Chunk, out: XClaimSet
-                   ) -> tuple[list[_Built], list[XVisualQuestion], list[Diagnostic]]:
+def _convert_chunk(
+    recording: RecordingInput, chunk: Chunk, out: XClaimSet
+) -> tuple[list[_Built], list[XVisualQuestion], list[Diagnostic]]:
     texts = {ev.id: ev for ev in chunk.focus + chunk.context}
     focus_ids = {ev.id for ev in chunk.focus}
     diags: list[Diagnostic] = []
@@ -453,20 +586,29 @@ def _convert_chunk(recording: RecordingInput, chunk: Chunk, out: XClaimSet
         for xq in xc.quotes:
             ev = texts.get(xq.evidence_id)
             if ev is None:
-                diag("extraction.unknown_evidence", "quote cites evidence outside this chunk",
-                     [xq.evidence_id])
+                diag(
+                    "extraction.unknown_evidence", "quote cites evidence outside this chunk", [xq.evidence_id]
+                )
                 continue
             loc = locate_quote(xq.quote, ev.text)
             if loc is None:
-                diag("extraction.quote_not_in_evidence", "quote is not a substring of its evidence",
-                     [xq.evidence_id])
+                diag(
+                    "extraction.quote_not_in_evidence",
+                    "quote is not a substring of its evidence",
+                    [xq.evidence_id],
+                )
                 continue
             start, end = extend_to_scope_words(ev.text, *loc)
             if (start, end) != loc:
-                diag("extraction.quote_extended", "quote extended to keep an adjacent scope word",
-                     [xq.evidence_id], Severity.info)
-            spans.append(SourceSpan(evidence_id=ev.id, char_start=start, char_end=end,
-                                    quote=ev.text[start:end]))
+                diag(
+                    "extraction.quote_extended",
+                    "quote extended to keep an adjacent scope word",
+                    [xq.evidence_id],
+                    Severity.info,
+                )
+            spans.append(
+                SourceSpan(evidence_id=ev.id, char_start=start, char_end=end, quote=ev.text[start:end])
+            )
         if not spans:
             diag("extraction.unsupported_claim", "claim dropped: no verifiable quote", [xc.local_id])
             continue
@@ -484,35 +626,68 @@ def _convert_chunk(recording: RecordingInput, chunk: Chunk, out: XClaimSet
         if xc.quantity is not None:
             quantity, codes, notes = convert_quantity(xc.quantity, sources, quoted)
             for code in codes:
-                if code == "extraction.household_unit_normalized":
-                    diag(code, "count of a household utensil typed as household_count", sources,
-                         Severity.info)
+                if code in {"extraction.household_unit_normalized", "extraction.hedged_amount"}:
+                    diag(
+                        code, "count of a household utensil typed as household_count", sources, Severity.info
+                    )
                 else:
                     diag(code, "quantity downgraded to the quoted phrase", sources)
             unc_notes += notes
         cue = None
         if xc.cue is not None:
-            cue = SensoryCue(channel=xc.cue.channel, phrase=xc.cue.phrase,
-                             interpretation=xc.cue.interpretation, status=xc.cue.status,
-                             reporter="cook", beginner_check=xc.cue.beginner_check)
+            cue = SensoryCue(
+                channel=xc.cue.channel,
+                phrase=xc.cue.phrase,
+                interpretation=xc.cue.interpretation,
+                status=xc.cue.status,
+                reporter="cook",
+                beginner_check=xc.cue.beginner_check,
+            )
         role = xc.quantity_role
         if xc.context == ClaimContext.habitual and role not in (None, QuantityRole.habit):
             role = QuantityRole.habit
         claim = _Claim(
-            id="pending", sources=spans, original_text=original, translation_en=xc.translation_en,
-            context=xc.context, kind=xc.kind, modality=xc.modality, predicate=xc.predicate,
-            arguments=[_Argument(role=a.role, text=a.text, normalized=a.normalized,
-                                 candidates=a.candidates) for a in xc.arguments],
-            quantity=quantity, quantity_role=role, scope=xc.scope, cue=cue,
-            guidance=xc.guidance, interactions=xc.interactions, correction_field=xc.correction_field,
-            uncertainty=ClaimUncertainty(missing_arguments=xc.missing_arguments,
-                                         competing_meanings=xc.competing_meanings,
-                                         unsupported_conversions=unc_notes, notes=xc.notes),
+            id="pending",
+            sources=spans,
+            original_text=original,
+            translation_en=xc.translation_en,
+            context=xc.context,
+            kind=xc.kind,
+            modality=xc.modality,
+            predicate=xc.predicate,
+            arguments=[
+                _Argument(role=a.role, text=a.text, normalized=a.normalized, candidates=a.candidates)
+                for a in xc.arguments
+            ],
+            quantity=quantity,
+            quantity_role=role,
+            scope=xc.scope,
+            cue=cue,
+            guidance=xc.guidance,
+            interactions=xc.interactions,
+            correction_field=xc.correction_field,
+            uncertainty=ClaimUncertainty(
+                missing_arguments=xc.missing_arguments,
+                competing_meanings=xc.competing_meanings,
+                unsupported_conversions=unc_notes,
+                notes=xc.notes,
+            ),
         )
         first = spans[0]
-        built.append(_Built(claim, xc.local_id, xc.corrects,
-                            (first.evidence_id, first.char_start or 0, first.char_end or 0,
-                             str(xc.kind), xc.predicate or "")))
+        built.append(
+            _Built(
+                claim,
+                xc.local_id,
+                xc.corrects,
+                (
+                    first.evidence_id,
+                    first.char_start or 0,
+                    first.char_end or 0,
+                    str(xc.kind),
+                    xc.predicate or "",
+                ),
+            )
+        )
     return built, list(out.visual_questions), diags
 
 
@@ -557,9 +732,15 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
             model_ids.add(resp.model_id)
         except ModelError as exc:
             failed += [ev.id for ev in chunk.focus]
-            diags.append(Diagnostic(code="extraction.chunk_failed", severity=Severity.error,
-                                    message=f"chunk {chunk.index} failed: {str(exc)[:200]}",
-                                    ids=[ev.id for ev in chunk.focus], stage=Stage.extraction))
+            diags.append(
+                Diagnostic(
+                    code="extraction.chunk_failed",
+                    severity=Severity.error,
+                    message=f"chunk {chunk.index} failed: {str(exc)[:200]}",
+                    ids=[ev.id for ev in chunk.focus],
+                    stage=Stage.extraction,
+                )
+            )
             continue
         built, questions, d = _convert_chunk(recording, chunk, parsed)
         diags += d
@@ -573,9 +754,15 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
     for idx, b in all_built:
         key = json.dumps(list(b.sort_key)) + _content_key(b.claim)
         if key in seen:
-            diags.append(Diagnostic(code="extraction.duplicate_claim", severity=Severity.info,
-                                    message="identical claim from overlapping chunks merged",
-                                    ids=[b.local_id], stage=Stage.extraction))
+            diags.append(
+                Diagnostic(
+                    code="extraction.duplicate_claim",
+                    severity=Severity.info,
+                    message="identical claim from overlapping chunks merged",
+                    ids=[b.local_id],
+                    stage=Stage.extraction,
+                )
+            )
             continue
         seen.add(key)
         unique.append((idx, b))
@@ -588,10 +775,15 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
         if b.corrects_local:
             target = local_map.get((idx, b.corrects_local))
             if target is None or target == b.claim.id:
-                diags.append(Diagnostic(code="extraction.correction_target_missing",
-                                        severity=Severity.warning,
-                                        message="correction target not found; link dropped",
-                                        ids=[b.claim.id], stage=Stage.extraction))
+                diags.append(
+                    Diagnostic(
+                        code="extraction.correction_target_missing",
+                        severity=Severity.warning,
+                        message="correction target not found; link dropped",
+                        ids=[b.claim.id],
+                        stage=Stage.extraction,
+                    )
+                )
             else:
                 b.claim.corrects = target
     # break correction cycles (keep claims, drop the links involved)
@@ -599,29 +791,38 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
         path, cur = [cid], c.corrects
         while cur is not None and cur in by_id:
             if cur in path:
-                for pid in path[path.index(cur):]:
+                for pid in path[path.index(cur) :]:
                     by_id[pid].corrects = None
-                diags.append(Diagnostic(code="extraction.correction_cycle", severity=Severity.error,
-                                        message="cyclic correction links dropped", ids=path,
-                                        stage=Stage.extraction))
+                diags.append(
+                    Diagnostic(
+                        code="extraction.correction_cycle",
+                        severity=Severity.error,
+                        message="cyclic correction links dropped",
+                        ids=path,
+                        stage=Stage.extraction,
+                    )
+                )
                 break
             path.append(cur)
             cur = by_id[cur].corrects
 
-    claims = sorted(by_id.values(),
-                    key=lambda c: (start_ms.get(c.sources[0].evidence_id, 0), c.sources[0].char_start or 0,
-                                   c.id))
+    claims = sorted(
+        by_id.values(),
+        key=lambda c: (start_ms.get(c.sources[0].evidence_id, 0), c.sources[0].char_start or 0, c.id),
+    )
     questions = _build_questions(claims, raw_questions, local_map)
 
     payload = ClaimSet(claims=claims, questions=questions, failed_spans=failed)
     prompt = load_prompt(PROMPT_NAME)
-    env = ctx.envelope(Stage.extraction, model_id=",".join(sorted(model_ids)) or None,
-                       prompt_version=prompt.id)
+    env = ctx.envelope(
+        Stage.extraction, model_id=",".join(sorted(model_ids)) or None, prompt_version=prompt.id
+    )
     return Artifact[ClaimSet](envelope=env, payload=payload, diagnostics=diags)
 
 
-def _build_questions(claims: list[_Claim], raw: list[tuple[int, XVisualQuestion]],
-                     local_map: dict[tuple[int, str], str]) -> list[VisualQuestion]:
+def _build_questions(
+    claims: list[_Claim], raw: list[tuple[int, XVisualQuestion]], local_map: dict[tuple[int, str], str]
+) -> list[VisualQuestion]:
     out: list[VisualQuestion] = []
     covered: set[str] = set()
     counters: dict[str, int] = defaultdict(int)
@@ -630,8 +831,15 @@ def _build_questions(claims: list[_Claim], raw: list[tuple[int, XVisualQuestion]
     def add(claim_ids: list[str], trigger: str, questions: list[str], priority: str) -> None:
         anchor = claim_ids[0]
         counters[anchor] += 1
-        out.append(VisualQuestion(id=f"{anchor}:q{counters[anchor]}", claim_ids=claim_ids, trigger=trigger,
-                                  questions=questions, priority=priority))
+        out.append(
+            VisualQuestion(
+                id=f"{anchor}:q{counters[anchor]}",
+                claim_ids=claim_ids,
+                trigger=trigger,
+                questions=questions,
+                priority=priority,
+            )
+        )
         covered.update(claim_ids)
 
     for idx, xq in raw:
