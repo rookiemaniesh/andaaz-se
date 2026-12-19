@@ -1513,8 +1513,13 @@ def render_recipe(
                 evidence_ids=[s.evidence_id for s in c.sources],
             )
         )
+    # one question per thing: the same mishearing or sentence from two claims is asked once
     seen_text: set[str] = set()
-    issues = [i for i in issues if not (i.description in seen_text or seen_text.add(i.description))]
+
+    def _key(i: OpenIssue) -> str:
+        return re.sub(r"\s*\([^()]*\)|\s*\[[^\]]*\]", "", i.description).strip()
+
+    issues = [i for i in issues if not (_key(i) in seen_text or seen_text.add(_key(i)))]
     if claims.failed_spans:
         issues.append(
             OpenIssue(

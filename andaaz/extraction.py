@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -555,7 +556,10 @@ def _asr_note(xc: XClaim, quoted: str, spans, recording: RecordingInput, diag) -
         )
         for e in span_ev
     )
-    heard, likely = a.heard.strip(), a.likely.strip()
+    heard, likely = (
+        unicodedata.normalize("NFC", a.heard.strip()),
+        unicodedata.normalize("NFC", a.likely.strip()),
+    )
     similar = SequenceMatcher(None, heard, likely).ratio()
     # a mishearing sounds alike but is not a spelling variant or another inflection of the same word
     changed = set(heard.split()) ^ set(likely.split())
@@ -565,7 +569,7 @@ def _asr_note(xc: XClaim, quoted: str, spans, recording: RecordingInput, diag) -
         and len(heard) >= 3
         and bool(changed - FUNCTION_WORDS)  # a grammar or pronoun swap is not a mishearing worth asking
     )
-    if heard not in texts or not unsure or not plausible:
+    if heard not in unicodedata.normalize("NFC", texts) or not unsure or not plausible:
         diag("extraction.asr_suggestion_dropped", "suggested mishearing does not match the transcript", ids)
         return []
     meaning = f" ({a.meaning.strip()})" if a.meaning and a.meaning.strip() else ""
