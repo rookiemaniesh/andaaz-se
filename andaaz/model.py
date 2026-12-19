@@ -62,6 +62,8 @@ class ModelRequest:
         h = hashlib.sha256()
         h.update(json.dumps([self.stage, self.prompt_version, self.role, self.system,
                              self.user_text], ensure_ascii=False).encode())
+        if self.model_id:  # explicit model pins get their own key; role-routed keys stay stable
+            h.update(f"model:{self.model_id}".encode())
         for img in self.images:
             h.update(hashlib.sha256(img.data).digest())
             h.update((img.label or "").encode())
