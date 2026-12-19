@@ -493,6 +493,32 @@ def _only_offered(ent: Entity, claims: list[Claim], actions: list[Action]) -> bo
     return bool(mods) and mods <= _OFFERED and not done
 
 
+_SAID_KINDS = {"exact", "approximate", "interval", "household_count", "qualitative"}
+
+
+def _said_amount(names: list[str], claims: list[Claim], superseded: set[str]):
+    """The one amount the cook says for this ingredient (``None`` if none or several differ)."""
+    found = {}
+    for c in claims:
+        if c.id in superseded or c.quantity is None or c.quantity.kind not in _SAID_KINDS:
+            continue
+        if c.context != ClaimContext.current_batch or c.quantity_role in {
+            QuantityRole.other,
+            QuantityRole.habit,
+        }:
+            continue
+        if c.modality in {Modality.negated, Modality.prohibited, Modality.unclear}:
+            continue
+        objs = [
+            (x.normalized or x.text).strip().lower()
+            for x in c.arguments
+            if x.role in {"ingredient", "portion"} and not argument_refers(x)
+        ]
+        if len(objs) == 1 and objs[0] in names:
+            found.setdefault(display_quantity(c.quantity), c.quantity)
+    return next(iter(found.values())) if len(found) == 1 else None
+
+
 def _spoken_ingredients(claims: list[Claim], superseded: set[str]):
     from andaaz.curation import PART_LABELS, RESULT_WORDS, is_participle
     from andaaz.lexicon import DISH_WORDS
@@ -845,6 +871,80 @@ def _topo_order(actions: list[Action]) -> list[Action]:
     return out
 
 
+COAT_VERBS = {"coat", "dust", "garnish"}
+SHAPE_VERBS = {"shape", "form", "roll", "make"}
+_BALLS = re.compile(r"ball|laddo|laddu|ladoo|बॉल|लड्डू|गोल", re.I)
+
+
+def _time_order(actions: list[Action], claim_by_id: dict[str, Claim], evidence: dict) -> list[Action]:
+    """Steps in video time: the earliest speech span or matched observation behind each action, with
+    graph precedence only breaking ties. A coating step always follows the shaping it coats."""
+    topo = {a.id: i for i, a in enumerate(_topo_order(actions))}
+
+    def when(a: Action) -> int:
+        ts = [
+            evidence[sp.evidence_id].start_ms
+            for cid in a.claim_ids
+            if cid in claim_by_id
+            for sp in claim_by_id[cid].sources
+            if sp.evidence_id in evidence
+        ]
+        ts += [evidence[e].start_ms for e in a.evidence_ids if e in evidence]
+        if a.event_bounds_ms:
+            ts.append(a.event_bounds_ms[0])
+        return min(ts) if ts else 10**12
+
+    # before-edges that survive resolution were checked against reliable timing; within them the
+    # earliest evidence goes first and the model's display order only breaks ties
+    by_id = {a.id: a for a in actions}
+    t = {a.id: when(a) for a in actions}
+    indeg = {a.id: 0 for a in actions}
+    for a in actions:
+        for b in a.before_ids:
+            if b in indeg:
+                indeg[b] += 1
+
+    def key(aid: str) -> tuple:
+        return (0 if _is_stock_only(by_id[aid]) else 1, t[aid], topo[aid])
+
+    ready = sorted([k for k, v in indeg.items() if v == 0], key=key)
+    out: list[Action] = []
+    while ready:
+        aid = ready.pop(0)
+        out.append(by_id[aid])
+        for b in by_id[aid].before_ids:
+            if b in indeg:
+                indeg[b] -= 1
+                if indeg[b] == 0:
+                    ready.append(b)
+                    ready.sort(key=key)
+    out += sorted((a for a in actions if a not in out), key=lambda a: key(a.id))
+
+    def shapes(a: Action) -> bool:
+        if a.predicate.strip().lower() not in SHAPE_VERBS:
+            return False
+        said = (
+            " ".join(
+                f"{x.text} {x.normalized or ''}"
+                for cid in a.claim_ids
+                if cid in claim_by_id
+                for x in claim_by_id[cid].arguments
+            )
+            + " "
+            + " ".join(claim_by_id[c].original_text for c in a.claim_ids if c in claim_by_id)
+        )
+        return bool(_BALLS.search(said))
+
+    first_shape = next((i for i, a in enumerate(out) if shapes(a)), None)
+    if first_shape is not None:
+        early = [a for a in out[:first_shape] if a.predicate.strip().lower() in COAT_VERBS]
+        if early:
+            rest = [a for a in out if a not in early]
+            at = rest.index(out[first_shape]) + 1
+            out = rest[:at] + early + rest[at:]
+    return out
+
+
 def _is_stock_only(a: Action) -> bool:
     return bool(a.movements) and all(m.role == QuantityRole.starting_stock for m in a.movements)
 
@@ -1170,7 +1270,7 @@ def render_recipe(
 
     # ---- action steps -----------------------------------------------------------
     pointing_issues: list[tuple[str, int]] = []
-    ordered = _topo_order(actions)
+    ordered = _time_order(actions, claim_by_id, evidence)
     summary_children = {c for a in actions if a.is_summary for c in a.child_ids}
     step_for_action: dict[str, RecipeStep] = {}
     step_templates: dict[str, _Template] = {}
@@ -1686,10 +1786,19 @@ def render_recipe(
             for m in a.movements
             if m.batch_ref == ent.id and m.role == QuantityRole.use
         ]
-        if not items and len(uses) == 1 and uses[0].amount.kind not in {"unknown", "relative"}:
-            # one addition with a stated amount: that is the amount to have ready (no total invented)
-            display = format_quantity(uses[0].amount, labels, totals)
-            ev_ids = list(dict.fromkeys([*ev_ids, *uses[0].amount.sources]))
+        stated = [m for m in uses if m.amount.kind not in {"unknown", "relative"}]
+        if not items and stated and len(stated) == len(uses):
+            # the stated additions are the amount to have ready (shown as said, never summed)
+            display = " + ".join(format_quantity(m.amount, labels, totals) for m in stated)
+            ev_ids = list(dict.fromkeys([*ev_ids, *(e for m in stated for e in m.amount.sources)]))
+        elif not items and not stated:
+            said = _said_amount(
+                [ent.label.lower(), *(t.lower() for t in ent.raw_terms)], claims.claims, superseded
+            )
+            if said is not None:
+                display = format_quantity(said, labels, totals)
+                ev_ids = list(dict.fromkeys([*ev_ids, *said.sources]))
+                notes.append("amount as the cook said it; no step shows it being measured")
         if ent.preparation_state:
             notes.append(f"preparation: {ent.preparation_state}")
         if _only_offered(ent, claims.claims, graph.actions):
@@ -1713,13 +1822,17 @@ def render_recipe(
         if _listed(name, ingredient_lines):
             continue
         optional = c.modality in {Modality.optional, Modality.conditional}
+        said = _said_amount([name], claims.claims, superseded)
+        shown = format_quantity(said, labels, totals) if said is not None else None
         ingredient_lines.append(
             IngredientLine(
                 batch_id=f"{recording.recording_id}:spoken:{re.sub(r'[^a-z0-9]+', '-', name)}",
                 name=name,
                 raw_terms=[x.text for x in c.arguments if (x.normalized or "").lower() == name],
                 total=QUnknown(reason="total not stated"),
-                display="(optional)" if optional else "total not stated",
+                display=(f"{shown} (optional)" if shown else "(optional)")
+                if optional
+                else (shown or "total not stated"),
                 provenance="spoken",
                 evidence_ids=[s.evidence_id for s in c.sources],
                 notes=["named by the cook; no step shows how much"]
