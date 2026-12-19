@@ -24,7 +24,7 @@ from andaaz.schemas import Association, RecordingInput
 
 def _run(args: argparse.Namespace) -> int:
     recording = RecordingInput.model_validate(json.loads(Path(args.recording).read_text(encoding="utf-8")))
-    associations = []
+    associations = None
     if args.associations:
         raw = json.loads(Path(args.associations).read_text(encoding="utf-8"))
         associations = [Association.model_validate(a) for a in raw]
@@ -90,7 +90,7 @@ def _run_video(args: argparse.Namespace) -> int:
         kinds[e.kind] = kinds.get(e.kind, 0) + 1
     print("evidence:", json.dumps(kinds, sort_keys=True))
     print(f"recording: {Path(args.out) / ctx.run_key('recording.json')}")
-    result = run_text_pipeline(ctx, media.recording, [], wording_pass=args.wording)
+    result = run_text_pipeline(ctx, media.recording, None, wording_pass=args.wording)
     p = result.recipe.payload
     print(f"recipe: {Path(args.out) / result.keys['recipe']}")
     print(f"claims={len(result.claims.payload.claims)} actions={len(result.graph.payload.actions)} "

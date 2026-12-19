@@ -1,0 +1,59 @@
+{
+ "recording_id": "mooli-01",
+ "duration_ms": 78200,
+ "note": "Mooli ka achar (plan 28, 31.1-31.2). Salt and turmeric twice, either side of squeezing (~49 s). Phase labels are cached assumptions (observation.phase). Claims carry supported stages from their own speech position.",
+ "speech": [
+  ["S-list", 33500, 34700, "Ab isme pyaaz, haldi aur namak daalenge"],
+  ["S-rest", 38200, 40000, "Mila ke dus minute dhak ke rakh do"],
+  ["S-roast", 43500, 44900, "Rai, saunf, dhania aur thodi si methi bhun lo"],
+  ["S-squeeze", 47500, 49000, "Ab isko nichod ke alag rakh do"],
+  ["S-temper", 55000, 56500, "Tadke ke liye tel mein til, kalonji, pisa masala, haldi aur lal mirch"],
+  ["S-curry", 62500, 63400, "Do teen kadi patta"],
+  ["S-final", 66500, 67500, "Upar se thoda namak aur"]
+ ],
+ "observations": [
+  {"id": "V-intro", "start_ms": 2000, "end_ms": 5000, "action_hint": "mix", "target_track": "bowl-radish", "editorial_role": "outcome_illustration", "visibility": "clear"},
+  {"id": "V-onion", "start_ms": 34800, "end_ms": 35500, "action_hint": "add", "source_track": "onion-plate", "target_track": "bowl-radish", "material_description": "purple sliced onion pieces", "count": 1, "visibility": "clear", "phase": "marinate", "support": [{"frame_id": "F35000", "pts_ms": 35000, "claim": "onion slices dropped"}]},
+  {"id": "V-salt1", "start_ms": 35900, "end_ms": 36500, "action_hint": "add", "source_track": "salt-jar", "target_track": "bowl-radish", "tool_track": "spoon-1", "material_description": "white granules", "count": 1, "count_unit": "spoonful", "visibility": "clear", "phase": "marinate", "support": [{"frame_id": "F36000", "pts_ms": 36000, "claim": "loaded spoon from jar"}, {"frame_id": "F36400", "pts_ms": 36400, "claim": "spoon empty over bowl"}]},
+  {"id": "V-turm1", "start_ms": 36900, "end_ms": 37500, "action_hint": "add", "source_track": "turmeric-box", "target_track": "bowl-radish", "tool_track": "spoon-1", "material_description": "yellow powder", "count": 1, "visibility": "clear", "phase": "marinate", "support": [{"frame_id": "F37000", "pts_ms": 37000, "claim": "yellow load"}]},
+  {"id": "V-mix1", "start_ms": 38000, "end_ms": 41000, "action_hint": "mix", "target_track": "bowl-radish", "visibility": "clear", "phase": "marinate"},
+  {"id": "V-seeds", "start_ms": 43600, "end_ms": 44800, "action_hint": "add", "source_track": "spice-plate", "target_track": "pan-1", "material_description": "black green beige seeds", "count": 1, "visibility": "clear", "phase": "roast", "support": [{"frame_id": "F44000", "pts_ms": 44000, "claim": "mixed seeds into pan"}]},
+  {"id": "V-fenu", "start_ms": 45000, "end_ms": 45400, "action_hint": "add", "source_track": "spice-plate", "target_track": "pan-1", "material_description": "yellow brown seeds", "count": 1, "count_unit": "spoonful", "visibility": "clear", "phase": "roast", "support": [{"frame_id": "F45200", "pts_ms": 45200, "claim": "small load of seeds"}]},
+  {"id": "V-squeeze", "start_ms": 49000, "end_ms": 54000, "action_hint": "squeeze", "target_track": "bowl-radish", "state_description": "liquid squeezed out of strands", "visibility": "clear", "phase": "squeeze", "support": [{"frame_id": "F50000", "pts_ms": 50000, "claim": "hands squeeze strands"}]},
+  {"id": "V-oil", "start_ms": 56000, "end_ms": 56800, "action_hint": "pour", "source_track": "oil-bottle", "target_track": "tadka-pan", "material_description": "golden liquid", "count": 1, "visibility": "clear", "phase": "tempering", "support": [{"frame_id": "F56200", "pts_ms": 56200, "claim": "oil poured"}]},
+  {"id": "V-brown1", "start_ms": 58000, "end_ms": 58600, "action_hint": "add", "source_track": "spice-box-2", "target_track": "tadka-pan", "tool_track": "spoon-2", "material_description": "brown powder", "count": 1, "visibility": "clear", "phase": "tempering", "support": [{"frame_id": "F58200", "pts_ms": 58200, "claim": "brown spoon load"}]},
+  {"id": "V-brown2", "start_ms": 59200, "end_ms": 59800, "action_hint": "add", "source_track": "spice-box-2", "target_track": "tadka-pan", "tool_track": "spoon-2", "material_description": "brown powder", "count": 1, "visibility": "clear", "phase": "tempering", "support": [{"frame_id": "F59400", "pts_ms": 59400, "claim": "second brown spoon load"}]},
+  {"id": "V-turm2", "start_ms": 60200, "end_ms": 60800, "action_hint": "add", "source_track": "turmeric-box", "target_track": "tadka-pan", "tool_track": "spoon-2", "material_description": "yellow powder", "count": 1, "visibility": "clear", "phase": "tempering", "support": [{"frame_id": "F60400", "pts_ms": 60400, "claim": "yellow load"}]},
+  {"id": "V-chilli", "start_ms": 61000, "end_ms": 61600, "action_hint": "add", "source_track": "chilli-box", "target_track": "tadka-pan", "tool_track": "spoon-2", "material_description": "red powder", "count": 1, "visibility": "clear", "phase": "tempering", "support": [{"frame_id": "F61200", "pts_ms": 61200, "claim": "red load"}]},
+  {"id": "V-pour", "start_ms": 63500, "end_ms": 65000, "action_hint": "pour", "source_track": "tadka-pan", "target_track": "bowl-radish", "material_description": "oil with spices and green leaves", "count": 1, "visibility": "clear", "phase": "tempering", "support": [{"frame_id": "F64000", "pts_ms": 64000, "claim": "tempering poured over strands"}]},
+  {"id": "V-salt2", "start_ms": 67800, "end_ms": 68400, "action_hint": "add", "source_track": "salt-jar", "target_track": "bowl-radish", "tool_track": "spoon-1", "material_description": "white granules", "count": 1, "visibility": "clear", "phase": "final", "support": [{"frame_id": "F68000", "pts_ms": 68000, "claim": "white load from jar"}]},
+  {"id": "V-mix2", "start_ms": 69000, "end_ms": 72000, "action_hint": "mix", "target_track": "bowl-radish", "visibility": "clear", "phase": "final"}
+ ],
+ "claims": [
+  {"id": "C-onion", "src": ["S-list"], "modality": "announced", "predicate": "daal", "ingredient": "pyaaz", "stage": "marinate"},
+  {"id": "C-turm1", "src": ["S-list"], "modality": "announced", "predicate": "daal", "ingredient": "haldi", "stage": "marinate"},
+  {"id": "C-salt1", "src": ["S-list"], "modality": "announced", "predicate": "daal", "ingredient": "namak", "stage": "marinate"},
+  {"id": "C-rest", "src": ["S-rest"], "kind": "instruction", "modality": "unclear", "predicate": "rest", "scope": {"condition": "10 minutes"}},
+  {"id": "C-fenu", "src": ["S-roast"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "methi", "dest": "pan-1", "stage": "roast", "quantity": {"kind": "qualitative", "phrase": "thodi si"}},
+  {"id": "C-squeeze", "src": ["S-squeeze"], "kind": "instruction", "modality": "unclear", "predicate": "nichod", "interactions": ["current_action"]},
+  {"id": "C-sesame", "src": ["S-temper"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "til", "stage": "tempering"},
+  {"id": "C-nigella", "src": ["S-temper"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "kalonji", "stage": "tempering"},
+  {"id": "C-powder", "src": ["S-temper"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "ground spice powder", "stage": "tempering"},
+  {"id": "C-turm2", "src": ["S-temper"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "haldi", "stage": "tempering"},
+  {"id": "C-chilli", "src": ["S-temper"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "lal mirch", "stage": "tempering"},
+  {"id": "C-curry", "src": ["S-curry"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "kadi patta", "stage": "tempering"},
+  {"id": "C-salt2", "src": ["S-final"], "kind": "instruction", "modality": "unclear", "predicate": "daal", "ingredient": "namak", "stage": "final", "quantity": {"kind": "qualitative", "phrase": "thoda"}}
+ ],
+ "context": {
+  "landmarks": [
+   {"observation_id": "V-squeeze", "stages_before": ["marinate", "roast"], "stages_after": ["tempering", "final"]},
+   {"observation_id": "V-pour", "stages_before": ["marinate", "roast", "tempering"], "stages_after": ["final"]}
+  ],
+  "appearance_hints": {"ground spice powder": ["brown powder"]}
+ },
+ "expected": {
+  "links": {"C-onion": "V-onion", "C-salt1": "V-salt1", "C-turm1": "V-turm1", "C-fenu": "V-fenu",
+            "C-squeeze": "V-squeeze", "C-turm2": "V-turm2", "C-chilli": "V-chilli", "C-salt2": "V-salt2",
+            "C-sesame": null, "C-nigella": null, "C-powder": null, "C-curry": null, "C-rest": null}
+ }
+}

@@ -77,6 +77,7 @@ class PipelineResult:
     ledger: Artifact[LedgerResult]
     recipe: Artifact[RecipeOutput]
     keys: dict[str, str] = field(default_factory=dict)
+    alignment: Artifact | None = None
 
 
 def run_text_pipeline(
@@ -85,12 +86,26 @@ def run_text_pipeline(
     associations: list[Association] | None = None,
     *,
     wording_pass: bool = False,
+    align: bool = True,
 ) -> PipelineResult:
-    associations = list(associations or [])
+    """Run the text stages. With ``associations=None`` and visual evidence present, alignment
+    (retrieval -> verification -> review -> occurrence proposals) runs between extraction and
+    resolution and its associations feed resolution and rendering."""
     keys: dict[str, str] = {}
 
     claims = extract_claims(ctx, recording)
     keys["extraction"] = ctx.save(claims)
+
+    alignment = None
+    if associations is None and align and any(e.kind == "observation" for e in recording.evidence):
+        from andaaz.alignment.run import run_alignment
+
+        alignment = run_alignment(ctx, recording, claims.payload.claims)
+        keys["verification"] = ctx.run_key(f"{Stage.verification}.json")
+        # rejected links stay in the alignment artifact for audit; downstream sees live ones
+        associations = [a for a in alignment.payload.associations
+                        if a.status.value in {"supported", "needs_review", "unresolved"} and a.claim_ids]
+    associations = list(associations or [])
 
     graph = resolve_graph(ctx, recording, claims.payload, associations)
     validation = validate_graph(recording, claims.payload, graph.payload)
@@ -121,4 +136,4 @@ def run_text_pipeline(
         ctx.run_key("recipe.json"), recipe.payload.model_dump_json(indent=1).encode(), "application/json"
     )
     keys["recipe"] = ctx.run_key("recipe.json")
-    return PipelineResult(claims, graph, validation, ledger, recipe, keys)
+    return PipelineResult(claims, graph, validation, ledger, recipe, keys, alignment)

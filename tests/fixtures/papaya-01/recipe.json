@@ -7,9 +7,8 @@
    "batch_id": "papaya-01:papaya-1",
    "name": "papaya",
    "raw_terms": [
-    "पपीता",
-    "पपीता का फल",
-    "पपीता का हलवा"
+    "पपाया",
+    "पपीता"
    ],
    "total": {
     "sources": [],
@@ -25,71 +24,23 @@
     "S037720",
     "S040360",
     "S051310",
+    "S054110",
     "S060419",
-    "S075309",
-    "S076730",
+    "S066110",
+    "S081250",
     "S087610",
     "S095970",
     "S099410",
-    "S105019",
-    "S114690",
-    "S121440",
-    "S126739",
-    "S130740",
-    "S137520",
-    "S145770",
-    "S150350",
-    "S151589",
-    "S153630",
-    "S158699",
-    "S162020",
-    "S164979",
-    "S169529",
-    "S185350",
-    "S187190",
-    "S193130",
-    "VD-013500-b003-0",
-    "VD-025000-b005-0",
-    "VD-046000-b010-0",
-    "VD-047000-b010-1",
-    "VD-060000-b013-0",
-    "VD-066000-b014-0",
-    "VD-076000-b016-1",
-    "VD-081500-b017-1",
-    "VD-082000-b017-2",
-    "VD-082500-b018-0",
-    "VD-092500-b019-0",
-    "VD-101500-b022-0",
-    "VD-108500-b023-0",
-    "VD-111500-b024-0",
-    "VD-115000-b024-1",
-    "VD-117000-b025-0",
-    "VD-119500-b025-1",
-    "VD-124000-b026-1",
-    "VD-129000-b027-1",
-    "VD-136500-b029-1",
-    "VD-141000-b030-1",
-    "VD-146500-b031-1",
-    "VD-152000-b032-1",
-    "VD-165000-b035-1",
-    "VD-173000-b037-1",
-    "VD-175000-b038-0",
-    "VD-179500-b039-0",
-    "VD-184000-b040-0",
-    "VD-185000-b040-1",
-    "VD-193500-b042-1",
-    "VD-202000-b044-0"
+    "S105019"
    ],
    "notes": []
   },
   {
-   "batch_id": "papaya-01:cardamom-1",
-   "name": "cardamom",
+   "batch_id": "papaya-01:cardamom-powder-1",
+   "name": "cardamom powder",
    "raw_terms": [
-    "इलायची",
     "इलायची पाउडर",
-    "इलाइची का फ्लेवर",
-    "इलायची बते"
+    "इलाइची का पाउडर"
    ],
    "total": {
     "sources": [],
@@ -100,9 +51,7 @@
    "provenance": "unresolved",
    "evidence_ids": [
     "S066110",
-    "S073699",
-    "S081250",
-    "VD-066000-b014-0"
+    "S081250"
    ],
    "notes": []
   },
@@ -120,69 +69,7 @@
    "display": "total not stated",
    "provenance": "unresolved",
    "evidence_ids": [
-    "S105019",
-    "S151589"
-   ],
-   "notes": []
-  },
-  {
-   "batch_id": "papaya-01:milk-1",
-   "name": "milk",
-   "raw_terms": [
-    "दूध"
-   ],
-   "total": {
-    "sources": [],
-    "kind": "unknown",
-    "reason": "total not stated"
-   },
-   "display": "total not stated",
-   "provenance": "unresolved",
-   "evidence_ids": [
-    "S114690",
-    "VD-117000-b025-0"
-   ],
-   "notes": []
-  },
-  {
-   "batch_id": "papaya-01:custard-powder-1",
-   "name": "custard powder",
-   "raw_terms": [
-    "कस्टर्ड पाउडर"
-   ],
-   "total": {
-    "sources": [],
-    "kind": "unknown",
-    "reason": "total not stated"
-   },
-   "display": "total not stated",
-   "provenance": "unresolved",
-   "evidence_ids": [
-    "S121440",
-    "S126739",
-    "S137520",
-    "VD-124000-b026-1",
-    "VD-136500-b029-1"
-   ],
-   "notes": []
-  },
-  {
-   "batch_id": "papaya-01:betase-1",
-   "name": "betase",
-   "raw_terms": [
-    "बतासे"
-   ],
-   "total": {
-    "sources": [],
-    "kind": "unknown",
-    "reason": "total not stated"
-   },
-   "display": "total not stated",
-   "provenance": "unresolved",
-   "evidence_ids": [
-    "S145770",
-    "S153630",
-    "VD-146500-b031-1"
+    "S105019"
    ],
    "notes": []
   }
@@ -196,17 +83,17 @@
     {
      "evidence_id": "S024229",
      "text": "तो पहले तो ये सब हटा लेना है जो अंदर का है।",
-     "translation_en": "First, we need to remove all this inside stuff."
+     "translation_en": "First, remove everything inside"
     },
     {
      "evidence_id": "S032720",
      "text": "इसका सारा बीच वाला हिस्सा में जो दाना दिख रहा है वो निकाल दे रही हूँ।",
-     "translation_en": "I am removing the whole middle part where the seed is visible."
+     "translation_en": "I am removing the whole middle part where the seeds are visible"
     },
     {
      "evidence_id": "S037720",
      "text": "बारी बारी से सबको।",
-     "translation_en": "One by one, all of them."
+     "translation_en": "One by one, all of them"
     }
    ],
    "beginner_wording": "Peel the papaya. The cook reported doing this.",
@@ -225,7 +112,8 @@
      "S024229",
      "S032720",
      "S037720",
-     "VD-025000-b005-0"
+     "VD-025000-b005-0",
+     "VD-033500-b007-0"
     ]
    },
    "replay": [],
@@ -244,12 +132,12 @@
     {
      "evidence_id": "S040360",
      "text": "पेड़ में ऊपर बहुत ज़्यादा चला गया है मेरा पेड़ और लम्बा हो गया है और उसी में पपीते हो रहे हैं एक मैं जार ले ली हूँ उसमें सबको डाल देती हूँ।",
-     "translation_en": "My tree has grown very tall and the papayas are forming in it. I have taken a jar and I will put everything in it."
+     "translation_en": "I took a jar and will put everything in it"
     }
    ],
-   "beginner_wording": "Collect the papaya. The cook reported doing this.",
+   "beginner_wording": "Transfer the papaya. The cook reported doing this.",
    "action_ids": [
-    "papaya-01:act:S040360:collect"
+    "papaya-01:act:S040360:transfer"
    ],
    "ingredients": [],
    "prerequisites": [],
@@ -261,8 +149,7 @@
    "field_evidence": {
     "execution": [
      "S040360",
-     "VD-046000-b010-0",
-     "VD-047000-b010-1"
+     "VD-046000-b010-0"
     ]
    },
    "replay": [],
@@ -270,6 +157,7 @@
    "beginner_checks": [],
    "unresolved": [],
    "unavailable_reasons": [
+    "Candidate clip A/Q:papaya-01:c:S040360:1:occurrence/VD-046000-b010-0 is needs_review; not shown.",
     "No verified clip for this step."
    ]
   },
@@ -281,10 +169,10 @@
     {
      "evidence_id": "S051310",
      "text": "और इसको मैं पीस लूँगी।",
-     "translation_en": "And I will grind it."
+     "translation_en": "And I will grind it"
     }
    ],
-   "beginner_wording": "Grind the papaya and the jar. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Grind the papaya. The cook described this as a plan; the recording excerpt does not show it being done.",
    "action_ids": [
     "papaya-01:act:S051310:grind"
    ],
@@ -298,7 +186,7 @@
    "field_evidence": {
     "execution": [
      "S051310",
-     "VD-060000-b013-0"
+     "VD-055500-b012-0"
     ]
    },
    "replay": [],
@@ -315,29 +203,14 @@
    "branch_group_id": null,
    "original_wording": [
     {
-     "evidence_id": "S073699",
-     "text": "इस तरह से मैं डाल दे रही हूँ।",
-     "translation_en": "I am adding it like this."
-    },
-    {
-     "evidence_id": "S075309",
-     "text": "डाल देती हूँ",
-     "translation_en": "I am adding it / This is the papaya fruit"
-    },
-    {
-     "evidence_id": "S076730",
-     "text": "ये पपाया का फल।",
-     "translation_en": "I am adding it / This is the papaya fruit"
-    },
-    {
-     "evidence_id": "S081250",
-     "text": "और इसमें मैं ये इलायची का फ्लेवर आने के लिए इलाइची का पाउडर डाल दे रही हूँ, कूट के डाली हूँ।",
-     "translation_en": "And I am adding this cardamom powder to give it flavor, I have added it crushed."
+     "evidence_id": "S066110",
+     "text": "तो ये देखिये इलायची पाउडर को मैं निकाल लिया और उसे कूट लिया हूँ ये इलायची बते हैं ये हम घी",
+     "translation_en": "So look, I took out cardamom powder and crushed it"
     }
    ],
-   "beginner_wording": "Add the cardamom and the papaya and the papaya paste. The cook reported doing this.",
+   "beginner_wording": "Crush the cardamom powder. The cook reported doing this.",
    "action_ids": [
-    "papaya-01:act:VD-066000-b014-0:add"
+    "papaya-01:act:S066110:crush"
    ],
    "ingredients": [],
    "prerequisites": [],
@@ -348,31 +221,21 @@
    "observed_outcome": null,
    "field_evidence": {
     "execution": [
-     "S073699",
-     "S075309",
-     "S076730",
-     "S081250",
-     "VD-066000-b014-0",
-     "VD-076000-b016-1",
-     "VD-081500-b017-1",
-     "VD-082000-b017-2",
-     "VD-082500-b018-0"
+     "S066110"
     ]
    },
    "replay": [],
    "milestones": [],
    "beginner_checks": [],
    "unresolved": [],
-   "unavailable_reasons": [
-    "No verified clip for this step."
-   ]
+   "unavailable_reasons": []
   },
   {
    "id": "papaya-01:step:5",
    "order": 5,
    "branch_group_id": null,
    "original_wording": [],
-   "beginner_wording": "Stir the papaya paste. Seen in the recording; the cook did not describe it.",
+   "beginner_wording": "Stir the pan. Seen in the recording; the cook did not describe it.",
    "action_ids": [
     "papaya-01:act:VD-071000-b015-2:stir"
    ],
@@ -386,9 +249,10 @@
    "field_evidence": {
     "execution": [
      "VD-071000-b015-2",
+     "VD-081500-b017-1",
      "VD-101500-b022-0",
-     "VD-111500-b024-0",
      "VD-119500-b025-1",
+     "VD-129000-b027-1",
      "VD-141000-b030-1",
      "VD-152000-b032-1",
      "VD-165000-b035-1"
@@ -399,6 +263,11 @@
    "beginner_checks": [],
    "unresolved": [],
    "unavailable_reasons": [
+    "Candidate clip A/Q:papaya-01:c:S060419:1:state/VD-071000-b015-2 is needs_review; not shown.",
+    "Candidate clip A/Q:papaya-01:c:S099410:1:state/VD-101500-b022-0 is needs_review; not shown.",
+    "Candidate clip A/Q:papaya-01:c:S099410:1:state/VD-119500-b025-1 is needs_review; not shown.",
+    "Candidate clip A/Q:papaya-01:c:S099410:2:state/VD-101500-b022-0 is unresolved; not shown.",
+    "Candidate clip A/Q:papaya-01:c:S099410:2:state/VD-119500-b025-1 is unresolved; not shown.",
     "No verified clip for this step."
    ]
   },
@@ -408,16 +277,41 @@
    "branch_group_id": null,
    "original_wording": [
     {
-     "evidence_id": "S087610",
-     "text": "और जो भी हमारे जार में लगा हुआ है उसे चम्मच के सहायता से सब मैं इसमें एड कर दूँगी।",
-     "translation_en": "And whatever is in our jar, I will add it all to this with the help of a spoon."
+     "evidence_id": "S081250",
+     "text": "और इसमें मैं ये इलायची का फ्लेवर आने के लिए इलाइची का पाउडर डाल दे रही हूँ, कूट के डाली हूँ।",
+     "translation_en": "And I am adding this cardamom powder to give flavor, I have added it crushed"
     }
    ],
-   "beginner_wording": "Add the jar and the papaya paste. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add pan. The cook reported doing this.",
    "action_ids": [
-    "papaya-01:act:S087610:add"
+    "papaya-01:act:S081250:add"
    ],
-   "ingredients": [],
+   "ingredients": [
+    {
+     "name": "pan",
+     "batch_id": "papaya-01:pan-1",
+     "quantity": {
+      "sources": [
+       "S081250"
+      ],
+      "kind": "unknown",
+      "reason": "amount not established"
+     },
+     "display": "amount unknown (amount not established)",
+     "provenance": "unresolved",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "unresolved"
+     },
+     "evidence_ids": [
+      "VD-082000-b017-2",
+      "S081250"
+     ]
+    }
+   ],
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
@@ -426,14 +320,19 @@
    "observed_outcome": null,
    "field_evidence": {
     "execution": [
-     "S087610",
-     "VD-092500-b019-0"
+     "S081250",
+     "VD-082000-b017-2"
+    ],
+    "quantity:papaya-01:pan-1": [
+     "S081250"
     ]
    },
    "replay": [],
    "milestones": [],
    "beginner_checks": [],
-   "unresolved": [],
+   "unresolved": [
+    "Amount of pan not stated."
+   ],
    "unavailable_reasons": [
     "No verified clip for this step."
    ]
@@ -444,16 +343,41 @@
    "branch_group_id": null,
    "original_wording": [
     {
-     "evidence_id": "S105019",
-     "text": "तो चीनी हम हल्का सा ही डालेंगे।",
-     "translation_en": "So we will add just a little sugar."
+     "evidence_id": "S087610",
+     "text": "और जो भी हमारे जार में लगा हुआ है उसे चम्मच के सहायता से सब मैं इसमें एड कर दूँगी।",
+     "translation_en": "And whatever is in our jar, I will add it all to this with the help of a spoon"
     }
    ],
-   "beginner_wording": "Add the sugar and the papaya paste. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add pan. The cook described this as a plan; the recording excerpt does not show it being done.",
    "action_ids": [
-    "papaya-01:act:S105019:add"
+    "papaya-01:act:S087610:add"
    ],
-   "ingredients": [],
+   "ingredients": [
+    {
+     "name": "pan",
+     "batch_id": "papaya-01:pan-1",
+     "quantity": {
+      "sources": [
+       "S087610"
+      ],
+      "kind": "unknown",
+      "reason": "amount not established"
+     },
+     "display": "amount unknown (amount not established)",
+     "provenance": "unresolved",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "unresolved"
+     },
+     "evidence_ids": [
+      "VD-092500-b019-0",
+      "S087610"
+     ]
+    }
+   ],
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
@@ -462,15 +386,21 @@
    "observed_outcome": null,
    "field_evidence": {
     "execution": [
-     "S105019",
-     "VD-108500-b023-0"
+     "S087610",
+     "VD-092500-b019-0"
+    ],
+    "quantity:papaya-01:pan-1": [
+     "S087610"
     ]
    },
    "replay": [],
    "milestones": [],
    "beginner_checks": [],
-   "unresolved": [],
+   "unresolved": [
+    "Amount of pan not stated."
+   ],
    "unavailable_reasons": [
+    "Candidate clip A/Q:papaya-01:c:S087610:1:occurrence/VD-092500-b019-0 is needs_review; not shown.",
     "No verified clip for this step."
    ]
   },
@@ -480,16 +410,41 @@
    "branch_group_id": null,
    "original_wording": [
     {
-     "evidence_id": "S114690",
-     "text": "अब मैं क्या कर रही हूँ कि इसमें थोड़ा सा हल्का सा दूध में डालूंगी 1/2 कप के जैसा।",
-     "translation_en": "Now I am adding a little bit of milk, about half a cup, to it."
+     "evidence_id": "S105019",
+     "text": "तो चीनी हम हल्का सा ही डालेंगे।",
+     "translation_en": "So we will add a little sugar"
     }
    ],
-   "beginner_wording": "Add the milk and the papaya paste. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add pan. Shown in the recording.",
    "action_ids": [
-    "papaya-01:act:S114690:add"
+    "papaya-01:act:S105019:add"
    ],
-   "ingredients": [],
+   "ingredients": [
+    {
+     "name": "pan",
+     "batch_id": "papaya-01:pan-1",
+     "quantity": {
+      "sources": [
+       "S105019"
+      ],
+      "kind": "unknown",
+      "reason": "amount not established"
+     },
+     "display": "amount unknown (amount not established)",
+     "provenance": "unresolved",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "unresolved"
+     },
+     "evidence_ids": [
+      "VD-125500-b027-0",
+      "S105019"
+     ]
+    }
+   ],
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
@@ -498,37 +453,42 @@
    "observed_outcome": null,
    "field_evidence": {
     "execution": [
-     "S114690",
-     "VD-117000-b025-0"
+     "S105019",
+     "VD-125500-b027-0"
+    ],
+    "quantity:papaya-01:pan-1": [
+     "S105019"
     ]
    },
-   "replay": [],
+   "replay": [
+    {
+     "start_ms": 125500,
+     "end_ms": 127500,
+     "kind": "demonstration",
+     "label": "Original demonstration (demonstrates transfer)",
+     "focus_ms": null,
+     "association_id": "A/Q:papaya-01:c:S105019:1:occurrence/VD-125500-b027-0",
+     "evidence_ids": [
+      "VD-125500-b027-0"
+     ]
+    }
+   ],
    "milestones": [],
    "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": [
-    "No verified clip for this step."
-   ]
+   "unresolved": [
+    "Amount of pan not stated.",
+    "See open issue papaya-01:unc:1."
+   ],
+   "unavailable_reasons": []
   },
   {
    "id": "papaya-01:step:9",
    "order": 9,
    "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S126739",
-     "text": "डायरेक्ट मैं भी दे दे रही हूँ और इसे भी अच्छे से घोल दे रही हूँ।",
-     "translation_en": "I am directly adding it and dissolving it well."
-    },
-    {
-     "evidence_id": "S130740",
-     "text": "देखिए ये अच्छे से घुल चुका है।",
-     "translation_en": "You see, it has dissolved well."
-    }
-   ],
-   "beginner_wording": "Dissolve the custard powder and the milk and the papaya paste. The cook reported doing this.",
+   "original_wording": [],
+   "beginner_wording": "Scrape the pan. Seen in the recording; the cook did not describe it.",
    "action_ids": [
-    "papaya-01:act:VD-124000-b026-1:dissolve"
+    "papaya-01:act:VD-173000-b037-1:scrape"
    ],
    "ingredients": [],
    "prerequisites": [],
@@ -539,10 +499,10 @@
    "observed_outcome": null,
    "field_evidence": {
     "execution": [
-     "S126739",
-     "S130740",
-     "VD-124000-b026-1",
-     "VD-129000-b027-1"
+     "VD-173000-b037-1",
+     "VD-175000-b038-0",
+     "VD-179500-b039-0",
+     "VD-184000-b040-0"
     ]
    },
    "replay": [],
@@ -559,247 +519,9 @@
    "branch_group_id": null,
    "original_wording": [
     {
-     "evidence_id": "S137520",
-     "text": "कस्टर्ड पाउडर वाला दूध इसमें एड कर दिया है।",
-     "translation_en": "I have added the custard powder milk to it."
-    }
-   ],
-   "beginner_wording": "Add the custard milk and the papaya paste. The cook reported doing this.",
-   "action_ids": [
-    "papaya-01:act:VD-136500-b029-1:add"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S137520",
-     "VD-136500-b029-1"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": [
-    "No verified clip for this step."
-   ]
-  },
-  {
-   "id": "papaya-01:step:11",
-   "order": 11,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S145770",
-     "text": "इसमें मैं डाल रही हूँ ये बतासे जो कि हाथों से ही चूर जा रहे हैं।",
-     "translation_en": "I am adding these betase, which are crumbling by hand, to it."
-    }
-   ],
-   "beginner_wording": "Add the betase and the papaya paste. The cook described this as a plan; the recording excerpt does not show it being done.",
-   "action_ids": [
-    "papaya-01:act:S145770:add"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S145770",
-     "VD-146500-b031-1"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": [
-    "No verified clip for this step."
-   ]
-  },
-  {
-   "id": "papaya-01:step:12",
-   "order": 12,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S158699",
-     "text": "इसे और सुखाना है अभी।",
-     "translation_en": "It still needs to be dried further."
-    }
-   ],
-   "beginner_wording": "Dry the papaya paste. The cook described this as a plan; the recording excerpt does not show it being done.",
-   "action_ids": [
-    "papaya-01:act:S158699:dry"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S158699"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": []
-  },
-  {
-   "id": "papaya-01:step:13",
-   "order": 13,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S162020",
-     "text": "मोटे पेले के कढ़ाई में ही बनाए।",
-     "translation_en": "It is cooked in a mote pele kadai."
-    }
-   ],
-   "beginner_wording": "Cook the papaya paste and the pan. The cook reported doing this.",
-   "action_ids": [
-    "papaya-01:act:S162020:cook"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S162020"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": []
-  },
-  {
-   "id": "papaya-01:step:14",
-   "order": 14,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S169529",
-     "text": "टिफिन निकालने के लिए तो हल्का हल्का बैठने लगा है ये एकदम तैयार हो गया से निकाल लेती हूँ।",
-     "translation_en": "For taking out in a tiffin, it has become slightly firm; it is completely ready, so I will take it out."
-    }
-   ],
-   "beginner_wording": "Scrape the papaya paste and the pan until It has become slightly firm. Seen in the recording; the cook did not describe it.",
-   "action_ids": [
-    "papaya-01:act:S169529:scrape"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": {
-    "channel": "sight",
-    "phrase": "हल्का हल्का बैठने लगा है",
-    "interpretation": "It has become slightly firm",
-    "status": "cook_reported",
-    "reporter": "cook",
-    "state_anchor": null,
-    "beginner_check": null
-   },
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S169529",
-     "VD-173000-b037-1"
-    ],
-    "stop_condition": [
-     "S169529"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": [
-    "No verified clip for this step."
-   ]
-  },
-  {
-   "id": "papaya-01:step:15",
-   "order": 15,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S185350",
-     "text": "ये है पपाया का हलवा और बहुत ही",
-     "translation_en": "This is papaya halwa and it is very tasty, and its fragrance is coming out very well."
-    },
-    {
-     "evidence_id": "S187190",
-     "text": "टेस्टी है और उसका सुगंध भी बहुत अच्छा आ रहा है।",
-     "translation_en": "This is papaya halwa and it is very tasty, and its fragrance is coming out very well."
-    },
-    {
-     "evidence_id": "S193130",
-     "text": "देखिए दोस्तों ये हमारा पपाया का हलवा बन के रेडी हो गया।",
-     "translation_en": "See friends, our papaya halwa is ready now."
-    }
-   ],
-   "beginner_wording": "Scoop the papaya paste and the pan. Seen in the recording; the cook did not describe it.",
-   "action_ids": [
-    "papaya-01:act:VD-175000-b038-0:scoop"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S185350",
-     "S187190",
-     "S193130",
-     "VD-175000-b038-0",
-     "VD-179500-b039-0",
-     "VD-184000-b040-0",
-     "VD-185000-b040-1",
-     "VD-193500-b042-1",
-     "VD-202000-b044-0"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": [
-    "No verified clip for this step."
-   ]
-  },
-  {
-   "id": "papaya-01:step:16",
-   "order": 16,
-   "branch_group_id": null,
-   "original_wording": [
-    {
      "evidence_id": "S054110",
      "text": "पानी नहीं देना है एक बूँद मैं इसी तरह से पीसूंगी।",
-     "translation_en": "We should not add water, not even a drop, I will grind it this way."
+     "translation_en": "Do not add water"
     }
    ],
    "beginner_wording": "Do not adding water.",
@@ -823,14 +545,14 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:17",
-   "order": 17,
+   "id": "papaya-01:step:11",
+   "order": 11,
    "branch_group_id": null,
    "original_wording": [
     {
      "evidence_id": "S095970",
      "text": "पानी नहीं देना है।",
-     "translation_en": "We should not add water."
+     "translation_en": "Do not add water"
     }
    ],
    "beginner_wording": "Do not adding water.",
@@ -845,99 +567,6 @@
    "field_evidence": {
     "prohibition": [
      "S095970"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": []
-  },
-  {
-   "id": "papaya-01:step:18",
-   "order": 18,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S121440",
-     "text": "और पानी नहीं देना है ये है कस्टर्ड पाउडर।",
-     "translation_en": "And do not add water; this is custard powder."
-    }
-   ],
-   "beginner_wording": "Do not add water.",
-   "action_ids": [],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "prohibited",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "prohibition": [
-     "S121440"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": []
-  },
-  {
-   "id": "papaya-01:step:19",
-   "order": 19,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S150350",
-     "text": "ज्यादा मीठा नहीं करना है।",
-     "translation_en": "Do not make it too sweet."
-    }
-   ],
-   "beginner_wording": "Do not making it too sweet.",
-   "action_ids": [],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "prohibited",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "prohibition": [
-     "S150350"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": []
-  },
-  {
-   "id": "papaya-01:step:20",
-   "order": 20,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S151589",
-     "text": "तो चीनी मैं नहीं एड कर रही हूँ।",
-     "translation_en": "So I am not adding sugar."
-    }
-   ],
-   "beginner_wording": "Do not add sugar.",
-   "action_ids": [],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "prohibited",
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "prohibition": [
-     "S151589"
     ]
    },
    "replay": [],
@@ -960,59 +589,48 @@
     "S024229",
     "S032720",
     "S037720",
-    "VD-025000-b005-0"
+    "VD-025000-b005-0",
+    "VD-033500-b007-0"
    ]
   },
   {
-   "action_id": "papaya-01:act:S040360:collect",
-   "summary": "collect papaya",
+   "action_id": "papaya-01:act:S040360:transfer",
+   "summary": "transfer papaya",
    "execution_status": "reported_completed",
    "event_bounds_ms": [
     46000,
-    51000
+    47000
    ],
    "evidence_ids": [
     "S040360",
-    "VD-046000-b010-0",
-    "VD-047000-b010-1"
+    "VD-046000-b010-0"
    ]
   },
   {
    "action_id": "papaya-01:act:S051310:grind",
-   "summary": "grind papaya, jar",
+   "summary": "grind papaya",
    "execution_status": "planned",
    "event_bounds_ms": [
-    60000,
+    55500,
     65000
    ],
    "evidence_ids": [
     "S051310",
-    "VD-060000-b013-0"
+    "VD-055500-b012-0"
    ]
   },
   {
-   "action_id": "papaya-01:act:VD-066000-b014-0:add",
-   "summary": "add cardamom, papaya, papaya paste",
+   "action_id": "papaya-01:act:S066110:crush",
+   "summary": "crush cardamom powder",
    "execution_status": "reported_completed",
-   "event_bounds_ms": [
-    66000,
-    87500
-   ],
+   "event_bounds_ms": null,
    "evidence_ids": [
-    "S073699",
-    "S075309",
-    "S076730",
-    "S081250",
-    "VD-066000-b014-0",
-    "VD-076000-b016-1",
-    "VD-081500-b017-1",
-    "VD-082000-b017-2",
-    "VD-082500-b018-0"
+    "S066110"
    ]
   },
   {
    "action_id": "papaya-01:act:VD-071000-b015-2:stir",
-   "summary": "stir papaya paste",
+   "summary": "stir pan",
    "execution_status": "observed",
    "event_bounds_ms": [
     71000,
@@ -1020,17 +638,31 @@
    ],
    "evidence_ids": [
     "VD-071000-b015-2",
+    "VD-081500-b017-1",
     "VD-101500-b022-0",
-    "VD-111500-b024-0",
     "VD-119500-b025-1",
+    "VD-129000-b027-1",
     "VD-141000-b030-1",
     "VD-152000-b032-1",
     "VD-165000-b035-1"
    ]
   },
   {
+   "action_id": "papaya-01:act:S081250:add",
+   "summary": "add pan",
+   "execution_status": "reported_completed",
+   "event_bounds_ms": [
+    82000,
+    87500
+   ],
+   "evidence_ids": [
+    "S081250",
+    "VD-082000-b017-2"
+   ]
+  },
+  {
    "action_id": "papaya-01:act:S087610:add",
-   "summary": "add jar, papaya paste",
+   "summary": "add pan",
    "execution_status": "planned",
    "event_bounds_ms": [
     92500,
@@ -1043,120 +675,30 @@
   },
   {
    "action_id": "papaya-01:act:S105019:add",
-   "summary": "add sugar, papaya paste",
-   "execution_status": "planned",
+   "summary": "add pan",
+   "execution_status": "observed",
    "event_bounds_ms": [
-    108500,
-    112000
+    125500,
+    127500
    ],
    "evidence_ids": [
     "S105019",
-    "VD-108500-b023-0"
+    "VD-125500-b027-0"
    ]
   },
   {
-   "action_id": "papaya-01:act:S114690:add",
-   "summary": "add milk, papaya paste",
-   "execution_status": "planned",
-   "event_bounds_ms": [
-    117000,
-    120000
-   ],
-   "evidence_ids": [
-    "S114690",
-    "VD-117000-b025-0"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:VD-124000-b026-1:dissolve",
-   "summary": "dissolve custard powder, milk, papaya paste",
-   "execution_status": "reported_completed",
-   "event_bounds_ms": [
-    124000,
-    136000
-   ],
-   "evidence_ids": [
-    "S126739",
-    "S130740",
-    "VD-124000-b026-1",
-    "VD-129000-b027-1"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:VD-136500-b029-1:add",
-   "summary": "add custard milk, papaya paste",
-   "execution_status": "reported_completed",
-   "event_bounds_ms": [
-    136500,
-    140500
-   ],
-   "evidence_ids": [
-    "S137520",
-    "VD-136500-b029-1"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:S145770:add",
-   "summary": "add betase, papaya paste",
-   "execution_status": "planned",
-   "event_bounds_ms": [
-    146500,
-    151500
-   ],
-   "evidence_ids": [
-    "S145770",
-    "VD-146500-b031-1"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:S158699:dry",
-   "summary": "dry papaya paste",
-   "execution_status": "planned",
-   "event_bounds_ms": null,
-   "evidence_ids": [
-    "S158699"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:S162020:cook",
-   "summary": "cook papaya paste, pan",
-   "execution_status": "reported_completed",
-   "event_bounds_ms": null,
-   "evidence_ids": [
-    "S162020"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:S169529:scrape",
-   "summary": "scrape papaya paste, pan",
+   "action_id": "papaya-01:act:VD-173000-b037-1:scrape",
+   "summary": "scrape pan",
    "execution_status": "observed",
    "event_bounds_ms": [
     173000,
-    175500
+    185000
    ],
    "evidence_ids": [
-    "S169529",
-    "VD-173000-b037-1"
-   ]
-  },
-  {
-   "action_id": "papaya-01:act:VD-175000-b038-0:scoop",
-   "summary": "scoop papaya paste, pan",
-   "execution_status": "observed",
-   "event_bounds_ms": [
-    175000,
-    203569
-   ],
-   "evidence_ids": [
-    "S185350",
-    "S187190",
-    "S193130",
+    "VD-173000-b037-1",
     "VD-175000-b038-0",
     "VD-179500-b039-0",
-    "VD-184000-b040-0",
-    "VD-185000-b040-1",
-    "VD-193500-b042-1",
-    "VD-202000-b044-0"
+    "VD-184000-b040-0"
    ]
   }
  ],
@@ -1167,11 +709,9 @@
   "movement_amounts": {},
   "skipped_action_ids": {
    "papaya-01:act:S051310:grind": "not executed (planned)",
+   "papaya-01:act:S081250:add:m1": "moves existing material; not an ingredient use",
    "papaya-01:act:S087610:add": "not executed (planned)",
-   "papaya-01:act:S105019:add": "not executed (planned)",
-   "papaya-01:act:S114690:add": "not executed (planned)",
-   "papaya-01:act:S145770:add": "not executed (planned)",
-   "papaya-01:act:S158699:dry": "not executed (planned)"
+   "papaya-01:act:S105019:add:m1": "moves existing material; not an ingredient use"
   },
   "unresolved_fields": [],
   "conflicts": [],
@@ -1179,10 +719,255 @@
  },
  "open_issues": [
   {
+   "id": "papaya-01:unc:1",
+   "subject_id": "papaya-01:act:S105019:add",
+   "field": null,
+   "description": "The amount of sugar added is not quantified in the observations.",
+   "alternatives": [
+    "Unknown amount"
+   ],
+   "evidence_ids": []
+  },
+  {
+   "id": "papaya-01:act:S087610:add:plan",
+   "subject_id": "papaya-01:act:S087610:add",
+   "field": "execution_status",
+   "description": "Described as a plan; the recording does not show it being done.",
+   "alternatives": [],
+   "evidence_ids": [
+    "S087610",
+    "VD-092500-b019-0"
+   ]
+  },
+  {
+   "id": "papaya-01:act:S081250:add:m1:absolute_amount",
+   "subject_id": "papaya-01:act:S081250:add:m1",
+   "field": "absolute_amount",
+   "description": "absolute amount unresolved: missing measurement",
+   "alternatives": [],
+   "evidence_ids": []
+  },
+  {
+   "id": "papaya-01:act:S087610:add:m1:absolute_amount",
+   "subject_id": "papaya-01:act:S087610:add:m1",
+   "field": "absolute_amount",
+   "description": "absolute amount unresolved: missing measurement",
+   "alternatives": [],
+   "evidence_ids": []
+  },
+  {
+   "id": "papaya-01:act:S105019:add:m1:absolute_amount",
+   "subject_id": "papaya-01:act:S105019:add:m1",
+   "field": "absolute_amount",
+   "description": "absolute amount unresolved: missing measurement",
+   "alternatives": [],
+   "evidence_ids": []
+  },
+  {
+   "id": "A/Q:papaya-01:c:S024229:1:pointing/VD-013500-b003-0:review",
+   "subject_id": "A/Q:papaya-01:c:S024229:1:pointing/VD-013500-b003-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-013500-b003-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S040360:1:occurrence/VD-046000-b010-0:review",
+   "subject_id": "A/Q:papaya-01:c:S040360:1:occurrence/VD-046000-b010-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-046000-b010-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S060419:1:state/VD-055500-b012-0:review",
+   "subject_id": "A/Q:papaya-01:c:S060419:1:state/VD-055500-b012-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-055500-b012-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S060419:1:state/VD-066000-b014-0:review",
+   "subject_id": "A/Q:papaya-01:c:S060419:1:state/VD-066000-b014-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-066000-b014-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S060419:1:state/VD-070000-b015-1:review",
+   "subject_id": "A/Q:papaya-01:c:S060419:1:state/VD-070000-b015-1",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-070000-b015-1"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S060419:1:state/VD-071000-b015-2:review",
+   "subject_id": "A/Q:papaya-01:c:S060419:1:state/VD-071000-b015-2",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-071000-b015-2"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S060419:1:state/VD-047000-b010-1:review",
+   "subject_id": "A/Q:papaya-01:c:S060419:1:state/VD-047000-b010-1",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-047000-b010-1"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S060419:1:state/VD-076000-b016-1:review",
+   "subject_id": "A/Q:papaya-01:c:S060419:1:state/VD-076000-b016-1",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-076000-b016-1"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S060419:1:state/VD-046000-b010-0:review",
+   "subject_id": "A/Q:papaya-01:c:S060419:1:state/VD-046000-b010-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-046000-b010-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S060419:1:state/VD-033500-b007-0:review",
+   "subject_id": "A/Q:papaya-01:c:S060419:1:state/VD-033500-b007-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-033500-b007-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S087610:1:occurrence/VD-092500-b019-0:review",
+   "subject_id": "A/Q:papaya-01:c:S087610:1:occurrence/VD-092500-b019-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-092500-b019-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S087610:1:occurrence/VD-082000-b017-2:review",
+   "subject_id": "A/Q:papaya-01:c:S087610:1:occurrence/VD-082000-b017-2",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-082000-b017-2"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S099410:1:state/VD-092500-b019-0:review",
+   "subject_id": "A/Q:papaya-01:c:S099410:1:state/VD-092500-b019-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-092500-b019-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S099410:1:state/VD-101500-b022-0:review",
+   "subject_id": "A/Q:papaya-01:c:S099410:1:state/VD-101500-b022-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-101500-b022-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S099410:1:state/VD-108500-b023-0:review",
+   "subject_id": "A/Q:papaya-01:c:S099410:1:state/VD-108500-b023-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-108500-b023-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S099410:1:state/VD-115000-b024-1:review",
+   "subject_id": "A/Q:papaya-01:c:S099410:1:state/VD-115000-b024-1",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-115000-b024-1"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S099410:1:state/VD-082000-b017-2:review",
+   "subject_id": "A/Q:papaya-01:c:S099410:1:state/VD-082000-b017-2",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-082000-b017-2"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S099410:1:state/VD-117000-b025-0:review",
+   "subject_id": "A/Q:papaya-01:c:S099410:1:state/VD-117000-b025-0",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-117000-b025-0"
+   ]
+  },
+  {
+   "id": "A/Q:papaya-01:c:S099410:1:state/VD-119500-b025-1:review",
+   "subject_id": "A/Q:papaya-01:c:S099410:1:state/VD-119500-b025-1",
+   "field": "association",
+   "description": "Candidate demonstration needs review.",
+   "alternatives": [],
+   "evidence_ids": [
+    "VD-119500-b025-1"
+   ]
+  },
+  {
    "id": "papaya-01:c:S000039:1:unplaced",
    "subject_id": "papaya-01:c:S000039:1",
    "field": "occurrence",
-   "description": "Not placed in any step: “आज मैं सोची कि कुछ अलग से हट के बनाया जाए तो जब पपीता पेड़ से तोड़ा गया था बहुत ही ज़्यादा पका हुआ था तो सोची क्यों ना यूनिक सा हलवा बनाया जाए तो चलिए इसे बनाते हैं हेलो दोस्तों” (Today I thought that since the papaya I picked from the tree was very ripe, why not make a unique halwa out of it, so let's make it)",
+   "description": "Not placed in any step: “आज मैं सोची कि कुछ अलग से हट के बनाया जाए” (Today I thought to make something different)",
+   "alternatives": [],
+   "evidence_ids": [
+    "S000039"
+   ]
+  },
+  {
+   "id": "papaya-01:c:S000039:2:unplaced",
+   "subject_id": "papaya-01:c:S000039:2",
+   "field": "occurrence",
+   "description": "Not placed in any step: “यूनिक सा हलवा बनाया जाए” (make a unique halwa)",
    "alternatives": [],
    "evidence_ids": [
     "S000039"
@@ -1192,80 +977,65 @@
    "id": "papaya-01:c:S012000:1:unplaced",
    "subject_id": "papaya-01:c:S012000:1",
    "field": "occurrence",
-   "description": "Not placed in any step: “आपसे मेरे चैनल में स्वागत है तो ये मैं पपाया लेकर आई हूँ ये पेड़ से तोड़ी तो बहुत ज़्यादा पका हुआ था तो इसका मैं आज हलवा बनाऊँगी और इसे छीलछाल के मैं रखी हूँ तो चलिए अब चूल्हे की तरफ चलते हैं डायरेक्ट।” (Welcome to my channel. I have brought papaya which I picked from the tree and it was very ripe, so today I will make halwa out of it. I have peeled it and kept it ready, so let's go directly to the stove now.)",
+   "description": "Not placed in any step: “ये मैं पपाया लेकर आई हूँ” (I have brought this papaya)",
    "alternatives": [],
    "evidence_ids": [
     "S012000"
    ]
   },
   {
-   "id": "papaya-01:c:S062900:1:unplaced",
-   "subject_id": "papaya-01:c:S062900:1",
+   "id": "papaya-01:c:S012000:2:unplaced",
+   "subject_id": "papaya-01:c:S012000:2",
    "field": "occurrence",
-   "description": "Not placed in any step: “अब चलिए चूल्हे की तरफ चलते हैं।” (Now let's go to the stove.)",
+   "description": "Not placed in any step: “ये पेड़ से तोड़ी तो बहुत ज़्यादा पका हुआ था” (It was picked from the tree and was very ripe)",
    "alternatives": [],
    "evidence_ids": [
-    "S062900"
+    "S012000"
    ]
   },
   {
-   "id": "papaya-01:c:S066110:1:unplaced",
-   "subject_id": "papaya-01:c:S066110:1",
+   "id": "papaya-01:c:S012000:3:unplaced",
+   "subject_id": "papaya-01:c:S012000:3",
    "field": "occurrence",
-   "description": "Not placed in any step: “तो ये देखिये इलायची पाउडर को मैं निकाल लिया और उसे कूट लिया हूँ ये इलायची बते हैं ये हम घी” (So look, I have taken out the cardamom powder and crushed it. These are cardamom pieces, we (use) ghee)",
+   "description": "Not placed in any step: “इसका मैं आज हलवा बनाऊँगी और” (I will make halwa from this today)",
    "alternatives": [],
    "evidence_ids": [
-    "S066110"
+    "S012000"
    ]
   },
   {
-   "id": "papaya-01:c:S153630:1:unplaced",
-   "subject_id": "papaya-01:c:S153630:1",
-   "field": "occurrence",
-   "description": "Not placed in any step: “इसमें मेरे पास बतासे थे।” (I had betase in it.)",
+   "id": "extraction:failed",
+   "subject_id": null,
+   "field": "extraction",
+   "description": "Some speech could not be processed; details there are missing.",
    "alternatives": [],
    "evidence_ids": [
-    "S153630"
-   ]
-  },
-  {
-   "id": "papaya-01:c:S164979:1:unplaced",
-   "subject_id": "papaya-01:c:S164979:1",
-   "field": "occurrence",
-   "description": "Not placed in any step: “थोड़ा सा।” (A little bit.)",
-   "alternatives": [],
-   "evidence_ids": [
-    "S164979"
-   ]
-  },
-  {
-   "id": "papaya-01:c:S196759:1:unplaced",
-   "subject_id": "papaya-01:c:S196759:1",
-   "field": "occurrence",
-   "description": "Not placed in any step: “तो आप लोग को मेरी वीडियो अगर अच्छी लगती है तो लाइक, कमेंट, सब्सक्राइब जरूर करें।” (So if you like my video, please like, comment, and subscribe.)",
-   "alternatives": [],
-   "evidence_ids": [
-    "S196759"
-   ]
-  },
-  {
-   "id": "papaya-01:c:S199750:1:unplaced",
-   "subject_id": "papaya-01:c:S199750:1",
-   "field": "occurrence",
-   "description": "Not placed in any step: “बेल आइकॉन को दबाएं।” (Press the bell icon.)",
-   "alternatives": [],
-   "evidence_ids": [
-    "S199750"
-   ]
-  },
-  {
-   "id": "papaya-01:c:S200550:1:unplaced",
-   "subject_id": "papaya-01:c:S200550:1",
-   "field": "occurrence",
-   "description": "Not placed in any step: “फेसबुक, इंस्टाग्राम की इद को फॉलो करें।” (Follow me on Facebook and Instagram.)",
-   "alternatives": [],
-   "evidence_ids": [
-    "S200550"
+    "S114690",
+    "S121440",
+    "S126739",
+    "S130740",
+    "S134190",
+    "S137520",
+    "S145770",
+    "S149190",
+    "S150350",
+    "S151589",
+    "S153630",
+    "S155419",
+    "S156869",
+    "S158699",
+    "S162020",
+    "S164979",
+    "S169529",
+    "S179149",
+    "S185350",
+    "S187190",
+    "S190850",
+    "S193130",
+    "S196759",
+    "S199750",
+    "S200550",
+    "S202789"
    ]
   }
  ],
@@ -1276,17 +1046,11 @@
    "end_ms": 12000,
    "text": "आज मैं सोची कि कुछ अलग से हट के बनाया जाए तो जब पपीता पेड़ से तोड़ा गया था बहुत ही ज़्यादा पका हुआ था तो सोची क्यों ना यूनिक सा हलवा बनाया जाए तो चलिए इसे बनाते हैं हेलो दोस्तों"
   },
-  "G-cut-011400": {
-   "kind": "gap",
-   "start_ms": 11333,
-   "end_ms": 11400,
-   "text": "cut: histogram distance 0.50; continuity not established"
-  },
   "VD-011500-b002-0": {
    "kind": "observation",
    "start_ms": 11500,
    "end_ms": 14000,
-   "text": "cover_or_uncover; person places lid on pan and then removes it"
+   "text": "cover_or_uncover; person places lid on metal bowl"
   },
   "S012000": {
    "kind": "speech",
@@ -1309,8 +1073,8 @@
   "VD-025000-b005-0": {
    "kind": "observation",
    "start_ms": 25000,
-   "end_ms": 46500,
-   "text": "peel_or_cut; yellow fruit with visible seeds; person peels yellow fruit using a knife | state: peeled fruit pieces"
+   "end_ms": 33000,
+   "text": "peel_or_cut; yellow fruit with visible seeds; person peels yellow fruit using a knife | state: yellow fruit with visible seeds"
   },
   "S029370": {
    "kind": "speech",
@@ -1329,6 +1093,12 @@
    "start_ms": 32720,
    "end_ms": 36549,
    "text": "इसका सारा बीच वाला हिस्सा में जो दाना दिख रहा है वो निकाल दे रही हूँ।"
+  },
+  "VD-033500-b007-0": {
+   "kind": "observation",
+   "start_ms": 33500,
+   "end_ms": 46500,
+   "text": "peel_or_cut; yellow fruit; person peels fruit with a knife"
   },
   "S037720": {
    "kind": "speech",
@@ -1352,7 +1122,7 @@
    "kind": "observation",
    "start_ms": 47000,
    "end_ms": 51000,
-   "text": "hold_or_present; yellow chunks; person holds bowl-1 and shows its contents"
+   "text": "hold_or_present; yellow chunks; person holds bowl-1 showing its contents"
   },
   "S051310": {
    "kind": "speech",
@@ -1369,20 +1139,14 @@
   "VD-055500-b012-0": {
    "kind": "observation",
    "start_ms": 55500,
-   "end_ms": 60500,
-   "text": "cover_or_uncover; hand places and removes lid from metal bowl"
+   "end_ms": 65000,
+   "text": "cover_or_uncover; person holds lid over bowl-1"
   },
   "S057819": {
    "kind": "speech",
    "start_ms": 57819,
    "end_ms": 58759,
    "text": "तो इसके लाती है।"
-  },
-  "VD-060000-b013-0": {
-   "kind": "observation",
-   "start_ms": 60000,
-   "end_ms": 65000,
-   "text": "lift_or_show; orange paste; person lifts and shows the contents of cup-1, then places the lid back on | state: thick, orange-colored paste"
   },
   "S060419": {
    "kind": "speech",
@@ -1396,17 +1160,11 @@
    "end_ms": 64540,
    "text": "अब चलिए चूल्हे की तरफ चलते हैं।"
   },
-  "G-cut-064933": {
-   "kind": "gap",
-   "start_ms": 64867,
-   "end_ms": 64933,
-   "text": "cut: histogram distance 0.30; continuity not established"
-  },
   "VD-066000-b014-0": {
    "kind": "observation",
    "start_ms": 66000,
    "end_ms": 70000,
-   "text": "add; small white pieces and small dark granules; A hand holding small pieces of food, possibly garlic and spices, is shown above the pan, suggesting an intention to add them."
+   "text": "add; small pieces of food; A hand holds small pieces of food and adds them to the pan"
   },
   "S066110": {
    "kind": "speech",
@@ -1442,7 +1200,7 @@
    "kind": "observation",
    "start_ms": 76000,
    "end_ms": 81500,
-   "text": "pour; orange; A person pours an orange liquid from a metal cup into the pan. | state: liquid, orange"
+   "text": "pour; orange liquid; A person pours an orange liquid from a metal cup into the pan. | state: orange liquid being added to the pan with oil and yellow solid"
   },
   "S076730": {
    "kind": "speech",
@@ -1460,19 +1218,13 @@
    "kind": "observation",
    "start_ms": 81500,
    "end_ms": 82000,
-   "text": "stir; orange paste; A person stirs the orange mixture in the pan with a metal spoon. | state: thick, orange-colored mixture"
+   "text": "stir; orange liquid; person stirs orange liquid in pan with metal spoon | state: orange liquid being stirred"
   },
   "VD-082000-b017-2": {
    "kind": "observation",
    "start_ms": 82000,
-   "end_ms": 83000,
-   "text": "sprinkle; small white granules; A person sprinkles a small amount of seasoning, possibly salt or spices, from their hand into the pan. | state: thick, orange-colored mixture"
-  },
-  "VD-082500-b018-0": {
-   "kind": "observation",
-   "start_ms": 82500,
    "end_ms": 87500,
-   "text": "add; white granules, brown powder; A person adds small white granules and a brown powder to the pan, then stirs the mixture | state: yellow-orange mixture"
+   "text": "add; white granules; person adds small white granules to their hand | state: white granules in hand"
   },
   "S087610": {
    "kind": "speech",
@@ -1484,7 +1236,7 @@
    "kind": "observation",
    "start_ms": 92500,
    "end_ms": 103000,
-   "text": "add; yellow-orange; A person adds a slice of egg to the pan using a spoon | state: yellow-orange mixture in pan"
+   "text": "add; yellow-orange paste; A person adds a slice of egg to the pan using a spoon | state: yellow-orange paste"
   },
   "S095970": {
    "kind": "speech",
@@ -1501,8 +1253,8 @@
   "VD-101500-b022-0": {
    "kind": "observation",
    "start_ms": 101500,
-   "end_ms": 107500,
-   "text": "stir; yellow-orange; A hand holding a metal spatula stirs the yellow-orange mixture in the pan, maintaining a consistent motion throughout the frames. | state: viscous, yellow-orange"
+   "end_ms": 115000,
+   "text": "stir; yellow-orange; The yellow-orange mixture in the pan is being stirred with a long metal spatula | state: viscous, slightly bubbling"
   },
   "S105019": {
    "kind": "speech",
@@ -1514,19 +1266,7 @@
    "kind": "observation",
    "start_ms": 108500,
    "end_ms": 112000,
-   "text": "add; clear liquid; A person pours a clear liquid from a metal container into the pan containing the yellow-orange mixture | state: yellow-orange mixture"
-  },
-  "VD-111500-b024-0": {
-   "kind": "observation",
-   "start_ms": 111500,
-   "end_ms": 115000,
-   "text": "stir; yellow-orange; A yellow-orange mixture is stirred in a large stainless steel pan on a gas stove burner using a long metal spatula. | state: thick, creamy, and slightly bubbly"
-  },
-  "G-cut-114600": {
-   "kind": "gap",
-   "start_ms": 114533,
-   "end_ms": 114600,
-   "text": "cut: histogram distance 0.34; continuity not established"
+   "text": "add; clear liquid; A person pours a liquid from a metal container into the pan containing a yellow mixture | state: yellow mixture with visible bubbles"
   },
   "S114690": {
    "kind": "speech",
@@ -1538,7 +1278,7 @@
    "kind": "observation",
    "start_ms": 115000,
    "end_ms": 117000,
-   "text": "hold_or_present; yellow-orange; A metal cup containing a yellow-orange mixture is held and presented, with a hand gripping the handle. | state: thick, creamy"
+   "text": "hold_or_present; yellow-orange; A metal cup containing a yellow-orange mixture is held and presented, with a hand visible holding the cup. | state: viscous, slightly chunky"
   },
   "VD-117000-b025-0": {
    "kind": "observation",
@@ -1550,7 +1290,7 @@
    "kind": "observation",
    "start_ms": 119500,
    "end_ms": 126000,
-   "text": "stir; white and yellow mixture; hand holding bowl-1 stirs the mixture inside"
+   "text": "stir; hand holding bowl-1 stirs the mixture inside"
   },
   "S121440": {
    "kind": "speech",
@@ -1558,11 +1298,11 @@
    "end_ms": 125669,
    "text": "और पानी नहीं देना है ये है कस्टर्ड पाउडर।"
   },
-  "VD-124000-b026-1": {
+  "VD-125500-b027-0": {
    "kind": "observation",
-   "start_ms": 124000,
+   "start_ms": 125500,
    "end_ms": 127500,
-   "text": "add; white granules; person adds white granules from bowl-1 into cup-1"
+   "text": "add; white granules; white granules are poured from cup-1 into bowl-1"
   },
   "S126739": {
    "kind": "speech",
@@ -1574,7 +1314,7 @@
    "kind": "observation",
    "start_ms": 129000,
    "end_ms": 136000,
-   "text": "stir; white granules in yellow liquid; hand stirs contents of bowl-1 with spoon-2"
+   "text": "stir; hand stirs contents of bowl-1 with spoon-2 | state: mixture appears thick and creamy"
   },
   "S130740": {
    "kind": "speech",
@@ -1588,17 +1328,11 @@
    "end_ms": 136529,
    "text": "एक जरा सा इन्वेस्ट नहीं कि हमने इसमें।"
   },
-  "G-cut-135600": {
-   "kind": "gap",
-   "start_ms": 135533,
-   "end_ms": 135600,
-   "text": "cut: histogram distance 0.32; continuity not established"
-  },
   "VD-136500-b029-1": {
    "kind": "observation",
    "start_ms": 136500,
    "end_ms": 140500,
-   "text": "pour; creamy white liquid; person tilts metal cup and pours creamy white liquid into stainless steel pan on stove | state: creamy white"
+   "text": "pour; creamy yellow liquid; person pours creamy yellow liquid from metal cup into metal pan on stove | state: creamy yellow"
   },
   "S137520": {
    "kind": "speech",
@@ -1610,7 +1344,7 @@
    "kind": "observation",
    "start_ms": 141000,
    "end_ms": 146500,
-   "text": "stir; yellowish liquid; A person stirs the contents of the pan with a long metal spoon. | state: bubbling, yellowish liquid"
+   "text": "stir; yellowish liquid; A person stirs the contents of the pan with a long metal spatula. | state: bubbling, yellowish liquid"
   },
   "S145770": {
    "kind": "speech",
@@ -1622,7 +1356,7 @@
    "kind": "observation",
    "start_ms": 146500,
    "end_ms": 151500,
-   "text": "sprinkle; white granules; A person sprinkles white granules into the pan containing the yellow liquid mixture. | state: yellow, thick, bubbling"
+   "text": "sprinkle; white granules; A person sprinkles white granules into the yellow liquid mixture in the pan. | state: viscous yellow liquid with white granules added"
   },
   "S149190": {
    "kind": "speech",
@@ -1646,7 +1380,7 @@
    "kind": "observation",
    "start_ms": 152000,
    "end_ms": 165000,
-   "text": "stir; A person stirs the contents of the pan | state: yellow liquid mixture"
+   "text": "stir; A person stirs the mixture in the pan | state: yellow liquid mixture"
   },
   "S153630": {
    "kind": "speech",
@@ -1678,12 +1412,6 @@
    "end_ms": 164110,
    "text": "मोटे पेले के कढ़ाई में ही बनाए।"
   },
-  "G-cut-164667": {
-   "kind": "gap",
-   "start_ms": 164600,
-   "end_ms": 164667,
-   "text": "cut: histogram distance 0.34; continuity not established"
-  },
   "S164979": {
    "kind": "speech",
    "start_ms": 164979,
@@ -1694,7 +1422,7 @@
    "kind": "observation",
    "start_ms": 165000,
    "end_ms": 173000,
-   "text": "stir; thick yellow-orange mixture; A person stirs a thick, yellow-orange mixture in a large stainless steel pan on a countertop. | state: thick, yellow-orange"
+   "text": "stir; thick yellow-orange liquid; A person stirs a thick yellow-orange liquid in a large stainless steel pot on a countertop. | state: thick, creamy, yellow-orange"
   },
   "S169529": {
    "kind": "speech",
@@ -1706,13 +1434,13 @@
    "kind": "observation",
    "start_ms": 173000,
    "end_ms": 175500,
-   "text": "scrape; thick orange mixture; A person uses a metal spatula to scrape the thick orange mixture from the pot into a white ceramic bowl. | state: thick, orange, creamy"
+   "text": "scrape; thick orange mixture; A person uses a metal spatula to scrape the thick orange mixture from the pot and transfer it onto a white ceramic plate. | state: thick, orange, creamy"
   },
   "VD-175000-b038-0": {
    "kind": "observation",
    "start_ms": 175000,
    "end_ms": 180000,
-   "text": "scoop; orange paste; A person uses a spatula to scoop and transfer orange mixture from pan-1 onto plate-1, acting as a filter | state: thick orange paste"
+   "text": "add; orange paste; person uses a spatula to transfer orange mixture from pan-1 to plate-1 | state: thick, orange-colored paste"
   },
   "S179149": {
    "kind": "speech",
@@ -1724,25 +1452,19 @@
    "kind": "observation",
    "start_ms": 179500,
    "end_ms": 184500,
-   "text": "pour; thick yellow-orange paste; person pours thick yellow-orange mixture from a machine into a white bowl | state: thick, creamy, yellow-orange"
+   "text": "pour; thick yellow-orange paste; thick yellow-orange paste is poured from a metal pan into a white scalloped bowl | state: thick, chunky, yellow-orange"
   },
   "VD-184000-b040-0": {
    "kind": "observation",
    "start_ms": 184000,
    "end_ms": 185000,
-   "text": "add; orange paste; A hand transfers orange mixture from a white scalloped plate into a metal pan using a metal spatula. | state: thick, orange-colored paste"
-  },
-  "G-cut-185000": {
-   "kind": "gap",
-   "start_ms": 184933,
-   "end_ms": 185000,
-   "text": "cut: histogram distance 0.48; continuity not established"
+   "text": "add; orange paste; person transfers orange mixture from pan to plate using a white serving spoon"
   },
   "VD-185000-b040-1": {
    "kind": "observation",
    "start_ms": 185000,
    "end_ms": 193500,
-   "text": "hold_or_present; orange food; A person stands indoors holding a white plate with orange food, presenting it to the camera. | state: orange-colored food on a white plate"
+   "text": "hold_or_present; orange paste; person holds plate with orange mixture and speaks to camera"
   },
   "S185350": {
    "kind": "speech",
@@ -1761,12 +1483,6 @@
    "start_ms": 190850,
    "end_ms": 192160,
    "text": "तो बाई।"
-  },
-  "G-cut-193133": {
-   "kind": "gap",
-   "start_ms": 193067,
-   "end_ms": 193133,
-   "text": "cut: histogram distance 0.52; continuity not established"
   },
   "S193130": {
    "kind": "speech",
@@ -1798,12 +1514,6 @@
    "end_ms": 202350,
    "text": "फेसबुक, इंस्टाग्राम की इद को फॉलो करें।"
   },
-  "VD-202000-b044-0": {
-   "kind": "observation",
-   "start_ms": 202000,
-   "end_ms": 203569,
-   "text": "hold_or_present; orange paste; bowl of orange paste is held and presented"
-  },
   "S202789": {
    "kind": "speech",
    "start_ms": 202789,
@@ -1814,25 +1524,14 @@
  "diagnostics": [],
  "model_runs": [
   {
-   "stage": "discovery",
-   "model_id": "us.amazon.nova-2-lite-v1:0",
-   "prompt_version": "discovery.v1",
-   "calls": 45,
-   "retries": 0,
-   "input_tokens": 173668,
-   "output_tokens": 24424,
-   "latency_ms": 229442,
-   "failures": []
-  },
-  {
    "stage": "extraction",
    "model_id": "us.amazon.nova-2-lite-v1:0",
    "prompt_version": "extraction.v1",
-   "calls": 2,
+   "calls": 1,
    "retries": 0,
-   "input_tokens": 14679,
-   "output_tokens": 4308,
-   "latency_ms": 19811,
+   "input_tokens": 5734,
+   "output_tokens": 2603,
+   "latency_ms": 11243,
    "failures": []
   },
   {
@@ -1841,11 +1540,11 @@
    "prompt_version": "resolution.v1",
    "calls": 1,
    "retries": 0,
-   "input_tokens": 14506,
-   "output_tokens": 3829,
-   "latency_ms": 14404,
+   "input_tokens": 13678,
+   "output_tokens": 2472,
+   "latency_ms": 9385,
    "failures": []
   }
  ],
- "partial": false
+ "partial": true
 }

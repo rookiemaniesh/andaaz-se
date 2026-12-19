@@ -773,6 +773,7 @@ class CandidateAssociation(Strict):
     rank: int | None = None
     pruned: bool = False
     prune_reason: str | None = None
+    timing_uncertainty_ms: int | None = None  # combined speech + visual boundary uncertainty
 
 
 class SupportFact(Strict):
@@ -860,6 +861,123 @@ class UncertaintyRecord(Strict):
     constraints: list[str] = []
     resolvable_by: list[str] = []
     revision: int = 1
+
+
+# ---------------------------------------------------------------------------
+# Alignment context and results (sections 21.1, 21.2, 23.1, 29.2)
+# ---------------------------------------------------------------------------
+
+
+class ContextHypothesis(Strict):
+    """A revisable attribute of a claim or observation (stage, vessel or batch) used as a filter.
+
+    ``origin_ids`` name the roots this label was derived from, so two labels copied from the same
+    source are not counted as independent cues.
+    """
+
+    subject_id: Id
+    attribute: Literal["stage", "vessel", "batch"]
+    value: str
+    assumption_id: Id
+    origin_ids: list[Id] = []
+    status: Literal["provisional", "supported", "challenged", "retired"] = "provisional"
+
+
+class StageLandmark(Strict):
+    """An independently grounded observation that separates preparation stages in time."""
+
+    observation_id: Id
+    stages_before: list[str] = []
+    stages_after: list[str] = []
+    evidence_ids: list[Id] = []
+
+
+class TrackBinding(Strict):
+    """Evidence that a source track holds a named ingredient (label, earlier pointing...)."""
+
+    track: str
+    ingredient: str
+    evidence_ids: list[Id] = Field(min_length=1)
+    assumption_id: Id | None = None
+
+
+class ContextSnapshot(Strict):
+    """Versioned context used by retrieval: stage/vessel hypotheses, landmarks, tracks."""
+
+    id: Id
+    version: int = 1
+    parent_id: Id | None = None
+    hypotheses: list[ContextHypothesis] = []
+    landmarks: list[StageLandmark] = []
+    track_aliases: dict[str, str] = {}
+    track_bindings: list[TrackBinding] = []
+    mixtures: dict[str, list[str]] = {}
+    appearance_hints: dict[str, list[str]] = {}
+    assumptions: list[Assumption] = []
+    supported_order: list[tuple[Id, Id]] = []
+
+
+class PendingIntention(Strict):
+    claim_id: Id
+    proposed_action: str | None = None
+    ingredients: list[str] = []
+    expected_destination: str | None = None
+    status: Literal["open", "fulfilled", "superseded", "cancelled", "unresolved"] = "open"
+    candidate_association_ids: list[Id] = []
+    fulfilled_by: list[Id] = []
+    superseding_claim_ids: list[Id] = []
+    reason: str | None = None
+
+
+class RetrievalTrace(Strict):
+    """Both retrieval paths for one query, with filters, exclusions and pruning."""
+
+    query_id: Id
+    claim_ids: list[Id] = []
+    question: str
+    filters: list[str] = []
+    with_state_ids: list[Id] = []
+    without_disputed_ids: list[Id] | None = None
+    suppressed_assumption_ids: list[Id] = []
+    only_in_second_pass: list[Id] = []
+    excluded: dict[str, str] = {}
+    pruned_ids: list[Id] = []
+    top_changed: bool | None = None
+
+
+class OccurrenceProposal(Strict):
+    """A proposed physical occurrence; Pass 2 owns final action IDs (section 23.1)."""
+
+    id: Id
+    kind: Literal["single", "group", "visual_only", "speech_only"]
+    observation_ids: list[Id] = []
+    claim_ids: list[Id] = []
+    association_ids: list[Id] = []
+    child_ids: list[Id] = []
+    group_id: Id | None = None
+    replay_observation_ids: list[Id] = []
+    status: Literal["proposed", "shared", "needs_evidence", "unresolved"] = "proposed"
+    contributes_movement: bool = True
+    ingredients: list[str] = []
+    reasons: list[str] = []
+    alternatives: list[AlternativeExplanation] = []
+
+
+class AlignmentResult(Strict):
+    recording_id: Id
+    context_snapshot_id: Id | None = None
+    candidates: list[CandidateAssociation] = []
+    traces: list[RetrievalTrace] = []
+    associations: list[Association] = []
+    field_decisions: list[FieldDecision] = []
+    coverage: list[Coverage] = []
+    justifications: list[Justification] = []
+    assumptions: list[Assumption] = []
+    uncertainties: list[UncertaintyRecord] = []
+    intentions: list[PendingIntention] = []
+    occurrences: list[OccurrenceProposal] = []
+    review_requests: list[VisualRequest] = []
+    diagnostics: list[Diagnostic] = []
 
 
 # ---------------------------------------------------------------------------

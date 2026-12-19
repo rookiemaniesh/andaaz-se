@@ -512,8 +512,9 @@ def render_recipe(
         cl = set(a.claim_ids)
         obs = {e for e in a.evidence_ids if isinstance(evidence.get(e), ObservationEvidence)}
         for assoc in associations:
-            linked = assoc.association_id in a.association_ids or (
-                set(assoc.observation_ids) & obs and (not cl or set(assoc.claim_ids) & cl)
+            same_claims = not cl or not assoc.claim_ids or bool(set(assoc.claim_ids) & cl)
+            linked = same_claims and (
+                assoc.association_id in a.association_ids or bool(set(assoc.observation_ids) & obs)
             )
             if not linked:
                 continue
