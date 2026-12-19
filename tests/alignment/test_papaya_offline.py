@@ -43,3 +43,21 @@ def test_papaya_steps_get_supported_clips_offline(tmp_path):
     assert clips and all(assoc[c.association_id].status == LinkStatus.supported for c in clips)
     sugar = assoc[clips[0].association_id]
     assert sugar.observation_ids == ["VD-125500-b027-0"]
+
+
+def test_papaya_recipe_passes_the_output_guards():
+    from andaaz.render import grammar_issues
+
+    recipe = _load("recipe.json")
+    words = [s["beginner_wording"] for s in recipe["steps"]]
+    # 1. no vessel or tool is ever added as an ingredient
+    assert not any(w.startswith(("Add the pan", "Add pan", "Add the jar", "Add the spoon")) for w in words)
+    # 2. the spoken "1/2 कप के जैसा" reaches the milk step as an approximate amount
+    assert any(w.startswith("Add about 0.5 cups of milk") for w in words)
+    # 3. ingredients the cook names appear as ingredient lines, quantity-unresolved if need be
+    names = {i["name"] for i in recipe["ingredients"]}
+    assert {"papaya", "milk", "custard powder", "cardamom powder", "batasha"} <= names
+    assert not names & {"pan", "jar", "spoon", "water", "everything", "it all"}
+    # 4. imperative base forms, no template slips, one standing "do not add water"
+    assert not [w for w in words if grammar_issues(w)]
+    assert words.count("Do not add water.") == 1

@@ -218,9 +218,118 @@ def _cap(s: str) -> str:
     return s[:1].upper() + s[1:] if s else s
 
 
+_KEEP_ING = {"bring", "sing", "string", "ring", "swing", "spring", "sling", "wring"}
+_IRREGULAR = {
+    "put": "put",
+    "added": "add",
+    "made": "make",
+    "took": "take",
+    "gave": "give",
+    "fried": "fry",
+    "ground": "grind",
+    "kept": "keep",
+    "cut": "cut",
+    "mixed": "mix",
+    "poured": "pour",
+    "stirred": "stir",
+}
+TRANSFER_VERBS = {
+    "add",
+    "pour",
+    "put",
+    "transfer",
+    "drop",
+    "sprinkle",
+    "tip",
+    "mix in",
+    "fold in",
+    "daal",
+    "dalo",
+}
+
+
+def base_form(word: str) -> str:
+    """Imperative base form of an English verb: "adding" -> "add", "stirring" -> "stir"."""
+    w = word.strip()
+    low = w.lower()
+    if low in _IRREGULAR:
+        return _IRREGULAR[low]
+    if low.endswith("ing") and len(low) > 4 and low not in _KEEP_ING:
+        stem = low[:-3]
+        if len(stem) > 3 and stem[-1] == stem[-2] and stem[-1] in "bdgmnprt":
+            stem = stem[:-1]  # stirr -> stir, chopp -> chop (add stays add)
+        elif re.search(r"(^|[^aeiou])[aeiou][cksvz]$", stem) or stem.endswith(("dg", "rg", "ag")):
+            stem += "e"  # mak -> make, us -> use, slic -> slice, judg -> judge
+        return stem
+    if low.endswith("ed") and len(low) > 4:
+        stem = low[:-2]
+        if stem[-1] == stem[-2] and stem[-1] in "bdgmnprt" and not stem.endswith("dd"):
+            stem = stem[:-1]
+        return stem
+    return low
+
+
+def base_phrase(phrase: str) -> str:
+    """Base form of a phrase's leading verb: "adding water" -> "add water"."""
+    parts = phrase.strip().split(" ", 1)
+    if not parts[0]:
+        return phrase
+    head = base_form(parts[0])
+    return head if len(parts) == 1 else f"{head} {parts[1]}"
+
+
 def _verb(predicate: str) -> str:
-    p = predicate.strip().lower()
-    return {"take": "Take", "add": "Add", "pour": "Pour", "saute": "Sauté", "sauté": "Sauté"}.get(p, _cap(p))
+    p = base_phrase(predicate.strip().lower().replace("_", " "))
+    return {"saute": "Sauté", "sauté": "Sauté"}.get(p, _cap(p))
+
+
+def is_transfer(predicate: str) -> bool:
+    return base_phrase(predicate.strip().lower()) in TRANSFER_VERBS
+
+
+# Common template slips; a step that trips one is reported (render.grammar) so it never ships unseen.
+_GRAMMAR_CHECKS = [
+    (re.compile(r"\b(do not|don't|never)\s+\w+ing\b", re.I), "negated gerund"),
+    (re.compile(r"\b(\w+)\s+\1\b", re.I), "repeated word"),
+    (
+        re.compile(
+            r"\b(add|pour|put|transfer)\s+(the\s+)?(pan|pot|kadhai|kadai|wok|bowl|jar|spoon|vessel|plate|"
+            r"ladle|spatula|stirrer|container|tool|cooker|tawa)\b(?!\s+of)",
+            re.I,
+        ),
+        "vessel as ingredient",
+    ),
+    (re.compile(r"^(Add|Pour|Put|Transfer|Take|Remove|Grind|Crush)\s*\.", re.I), "verb without object"),
+    (re.compile(r"\bthe (everything|all|it|this|these|those)\b", re.I), "article before pronoun"),
+    (re.compile(r"\.\.|\s[,.]"), "punctuation"),
+]
+
+
+_NO_ARTICLE = (
+    "everything",
+    "all ",
+    "contents",
+    "it ",
+    "this ",
+    "these ",
+    "those ",
+    "some ",
+    "the ",
+    "a ",
+    "an ",
+)
+
+
+def noun_phrase(label: str) -> str:
+    """ "the sugar", but "everything in the jar" and "some milk" keep their own determiner."""
+    low = label.lower()
+    return (
+        label if low.startswith(_NO_ARTICLE) or low in {"it", "this", "everything", "all"} else f"the {label}"
+    )
+
+
+def grammar_issues(text: str) -> list[str]:
+    return [name for rx, name in _GRAMMAR_CHECKS if rx.search(text)]
 
 
 def _timing_phrase(claims: list[Claim]) -> str | None:
@@ -246,12 +355,12 @@ def _ingredient_word(c: Claim) -> str | None:
 def prohibition_sentence(c: Claim) -> str:
     """Wording for a prohibited action. Keeps the temporal and conditional scope of the negation."""
     ing = _ingredient_word(c)
-    pred = (c.predicate or "add").lower()
+    pred = base_phrase((c.predicate or "add").lower())
     now = c.scope.temporal == "now"
     if pred == "add" and ing:
         text = f"Keep {ing} out at this stage" if now else f"Do not add {ing}"
     else:
-        what = c.scope.negation_scope or " ".join(x for x in (pred, ing) if x)
+        what = base_phrase(c.scope.negation_scope or " ".join(x for x in (pred, ing) if x))
         text = f"Do not {what}" + (" at this stage" if now else "")
     if c.scope.condition:
         text += f" if {_strip_lead(c.scope.condition, 'if', 'only if')}"
@@ -623,6 +732,18 @@ def render_recipe(
                 QuantityRole.release,
             }:
                 continue
+            ent = entities.get(m.batch_ref)
+            if ent is not None and ent.kind.value in {"container", "tool"}:
+                diags.append(
+                    Diagnostic(
+                        code="render.vessel_movement_skipped",
+                        severity=Severity.warning,
+                        message="a vessel or tool is never rendered as an ingredient",
+                        ids=[m.id],
+                        stage=Stage.render,
+                    )
+                )
+                continue
             label = labels.get(m.batch_ref, "ingredient")
             disp = format_quantity(m.amount, labels, totals)
             evaluated = ledger.movement_amounts.get(m.id) if ledger is not None else None
@@ -630,8 +751,12 @@ def render_recipe(
                 disp += f" ({display_quantity(evaluated)}, derived)"
                 field_evidence[f"derived:{m.id}"] = list(m.amount.sources)
             if m.amount.kind == "unknown":
-                objects.append(label)
+                objects.append(noun_phrase(label))
                 unresolved.append(f"Amount of {label} not stated.")
+            elif m.amount.kind == "qualitative":
+                objects.append(
+                    f"the {label} ({t.protect('“' + m.amount.phrase + '”')}; amount not specified)"
+                )
             elif m.amount.kind == "relative":
                 objects.append(t.protect(disp))
             else:
@@ -658,21 +783,54 @@ def render_recipe(
                 )
             )
             field_evidence[f"quantity:{m.batch_ref}"] = list(m.amount.sources)
+        transfer = is_transfer(a.predicate)
+        vessel_in = None
         if not objects:
-            for eid in a.input_entity_ids:
-                ent = entities.get(eid)
-                if ent is not None:
-                    prep = f"{ent.preparation_state} " if ent.preparation_state else ""
-                    objects.append(f"the {prep}{ent.label}")
+            inputs = [entities[e] for e in a.input_entity_ids if e in entities]
+            food = [e for e in inputs if e.kind.value not in {"container", "tool"}]
+            for ent in food or ([] if transfer else inputs):
+                prep = f"{ent.preparation_state} " if ent.preparation_state else ""
+                objects.append(noun_phrase(f"{prep}{ent.label}"))
+            # a vessel is where things go, never what is added: "Roast the carrot in the pan"
+            vessel_in = next((e.label for e in inputs if e.kind.value == "container"), None) if food else None
+        if not objects and transfer:
+            objects += list(dict.fromkeys(noun_phrase(w) for c in mentions if (w := _ingredient_word(c))))
         if not objects and not mentions:
             objects += _visual_objects(a, evidence)
-        moved = bool(a.movements) or (not mentions and bool(objects))
-        if not objects and a.destination_id in entities:
+        if not objects and not transfer and any(x.role == "mixture" for c in mentions for x in c.arguments):
+            objects.append("the mixture")
+        if not objects and not transfer:
+            objects += list(
+                dict.fromkeys(
+                    noun_phrase(x.normalized)
+                    for c in mentions
+                    for x in c.arguments
+                    if x.role in {"container", "tool"}
+                    and x.normalized
+                    and x.normalized.isascii()
+                    and len(x.normalized.split()) <= 3
+                )
+            )[:1]
+        if (
+            not objects
+            and not transfer
+            and any(x.role == "ingredient" for c in mentions for x in c.arguments)
+        ):
+            objects.append("it")  # the cook pointed at it ("ये", "इसको") without naming it
+        moved = bool(a.movements) or transfer or (not mentions and bool(objects))
+        if not objects and transfer:
+            objects.append("the ingredient (not named)")
+            unresolved.append("The cook did not name what is added here.")
+        elif not objects and a.destination_id in entities:
             objects.append(f"the {entities[a.destination_id].label}")
             moved = False
         sentence = f"{verb} {' and '.join(objects)}" if objects else verb
+        if a.execution_status == ExecutionStatus.negated:
+            sentence = f"Do not {sentence[0].lower()}{sentence[1:]}"
         if a.destination_id and a.destination_id in entities and moved:
             sentence += f" into the {entities[a.destination_id].label}"
+        elif vessel_in and not transfer:
+            sentence += f" in the {vessel_in}"
         if cue is not None:
             cond = _strip_lead(cue.interpretation or cue.phrase, "until")
             sentence += f" until {cond}"
@@ -744,6 +902,7 @@ def render_recipe(
             if b in step_for_action and a.id in step_for_action:
                 step_for_action[b].prerequisites.append(step_for_action[a.id].id)
 
+    standing: dict[str, RecipeStep] = {}
     # ---- prohibitions -------------------------------------------------------------
     in_action = {c for a in actions for c in a.claim_ids}
     timed_steps = sorted(
@@ -766,8 +925,20 @@ def render_recipe(
             t0 = claim_time(c.id)
             prior = [aid for start, aid in timed_steps if start <= t0]
             host = step_for_action[prior[-1]] if prior else None
+        if host is None and sentence in standing:
+            prev = standing[sentence]  # a repeated standing prohibition is one step with both sources
+            prev.original_wording = _merge_wording(prev.original_wording, original_wording([c.id]), ev_time)
+            prev.field_evidence["prohibition"].extend(s.evidence_id for s in c.sources)
+            continue
         if host is not None:
-            step_templates[host.id].add(sentence)
+            ing = _ingredient_word(c)
+            restated = (
+                host.status == "prohibited"
+                and ing is not None
+                and ing.lower() in step_templates[host.id].fill().lower()
+            )
+            if sentence not in step_templates[host.id].parts and not restated:
+                step_templates[host.id].add(sentence)
             host.original_wording = _merge_wording(host.original_wording, original_wording([c.id]), ev_time)
             host.field_evidence.setdefault("prohibition", []).extend(s.evidence_id for s in c.sources)
             continue
@@ -776,16 +947,16 @@ def render_recipe(
         t = _Template()
         t.add(sentence)
         step_templates[sid] = t
-        steps.append(
-            RecipeStep(
-                id=sid,
-                order=order,
-                original_wording=original_wording([c.id]),
-                beginner_wording="",
-                status="prohibited",
-                field_evidence={"prohibition": [s.evidence_id for s in c.sources]},
-            )
+        step = RecipeStep(
+            id=sid,
+            order=order,
+            original_wording=original_wording([c.id]),
+            beginner_wording="",
+            status="prohibited",
+            field_evidence={"prohibition": [s.evidence_id for s in c.sources]},
         )
+        standing[sentence] = step
+        steps.append(step)
 
     templates.update(step_templates)
     rewritten: dict[str, str] = {}
@@ -794,6 +965,16 @@ def render_recipe(
         diags += d
     for s in steps:
         s.beginner_wording = rewritten.get(s.id) or templates[s.id].fill()
+        for issue in grammar_issues(s.beginner_wording):
+            diags.append(
+                Diagnostic(
+                    code="render.grammar",
+                    severity=Severity.warning,
+                    message=f"{issue} in beginner wording",
+                    ids=[s.id],
+                    stage=Stage.render,
+                )
+            )
 
     # ---- ingredient lines ---------------------------------------------------------
     ingredient_lines: list[IngredientLine] = []
@@ -859,6 +1040,25 @@ def render_recipe(
 
     # ---- open issues --------------------------------------------------------------
     issues: list[OpenIssue] = []
+    # a standing "do not add X" next to a step that adds X is surfaced, never left silently contradictory
+    for st in steps:
+        if st.status != "prohibited" or st.action_ids:
+            continue
+        said = st.beginner_wording.lower()
+        for other in steps:
+            if other.status == "prohibited" or not other.action_ids:
+                continue
+            for name in {labels.get(i.batch_id, "").lower() for i in other.ingredients} - {""}:
+                if f"do not add {name}" in said or f"keep {name} out" in said:
+                    issues.append(
+                        OpenIssue(
+                            id=f"render:contradiction:{st.order}:{other.order}",
+                            subject_id=other.id,
+                            field="execution_status",
+                            description=f"Step {st.order} says not to add {name}, but step "
+                            f"{other.order} adds it; check the clip before following either.",
+                        )
+                    )
     for u in graph.uncertainties:
         issues.append(
             OpenIssue(
@@ -986,7 +1186,9 @@ def _visual_objects(a: Action, evidence: dict) -> list[str]:
         if ob.ingredient_candidates:
             text += f" (possibly {' or '.join(ob.ingredient_candidates)})"
         out.append(text)
-    return out
+    if len(set(out)) > 1:
+        return ["the mixture"]  # several shifting descriptions: do not guess one of them
+    return [f"the {x}" for x in out[:1]]
 
 
 def _merge_wording(a: list[OriginalWording], b: list[OriginalWording], ev_time) -> list[OriginalWording]:

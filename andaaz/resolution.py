@@ -55,6 +55,7 @@ from andaaz.schemas import (
     Association,
     Claim,
     ClaimContext,
+    ClaimKind,
     ClaimSet,
     Diagnostic,
     Edge,
@@ -73,6 +74,7 @@ from andaaz.schemas import (
     Modality,
     Movement,
     ObservationEvidence,
+    QApprox,
     QHouseholdCount,
     QRelative,
     QuantityRole,
@@ -86,6 +88,7 @@ from andaaz.schemas import (
 )
 
 PROMPT_NAME = "resolution"
+PROMPT_VERSION = "v2"
 MOVEMENT_ROLES = Literal[
     "starting_stock", "declared_total", "use", "reserve", "release", "refill", "remaining", "total_used"
 ]
@@ -143,7 +146,10 @@ class ROccurrence(Strict):
     destination_local_id: str | None = None
     output_local_ids: list[str] = []
     movements: list[RMovement] = []
-    before_local_ids: list[str] = []
+    before_local_ids: list[str] = Field(
+        default=[],
+        description="occurrences that happen AFTER this one (its successors, not its predecessors)",
+    )
     intended_outcome: str | None = None
     reported_outcome: str | None = None
     observed_outcome: str | None = None
@@ -165,8 +171,10 @@ class RAlternative(Strict):
 
 class RUncertainty(Strict):
     kind: Literal["occurrence", "identity", "referent", "amount", "order", "other"] = Field(
-        "other", description="'occurrence' when the alternatives differ in which occurrences happened "
-        "(one pour vs two); each alternative then lists exactly the occurrences active under it.")
+        "other",
+        description="'occurrence' when the alternatives differ in which occurrences happened "
+        "(one pour vs two); each alternative then lists exactly the occurrences active under it.",
+    )
     description: str
     affected_occurrence_local_ids: list[str] = []
     affected_claim_ids: list[str] = []
@@ -186,16 +194,36 @@ class RGraph(Strict):
 # ---------------------------------------------------------------------------
 
 
-def _claim_row(c: Claim) -> dict:
-    row: dict = {"id": c.id, "evidence": [s.evidence_id for s in c.sources],
-                 "quote": c.original_text, "context": c.context, "kind": c.kind, "modality": c.modality}
+def _claim_row(c: Claim, compact: bool = False) -> dict:
+    row: dict = {
+        "id": c.id,
+        "evidence": [s.evidence_id for s in c.sources],
+        "quote": c.original_text,
+        "context": c.context,
+        "kind": c.kind,
+        "modality": c.modality,
+    }
+    if compact and c.translation_en:
+        # Pass 2 reasons over the English gloss; the quote stays in the claim set for rendering
+        del row["quote"]
     if c.translation_en:
         row["translation_en"] = c.translation_en
     if c.predicate:
         row["predicate"] = c.predicate
     if c.arguments:
-        row["arguments"] = [{"role": a.role, "text": a.text, "normalized": a.normalized,
-                             "candidates": a.candidates or None} for a in c.arguments]
+        row["arguments"] = [
+            {
+                k: v
+                for k, v in (
+                    ("role", a.role),
+                    ("text", None if compact and a.normalized else a.text),
+                    ("normalized", a.normalized),
+                    ("candidates", a.candidates or None),
+                )
+                if v
+            }
+            for a in c.arguments
+        ]
     if c.quantity is not None:
         row["quantity"] = c.quantity.model_dump(mode="json", exclude={"sources"}, exclude_none=True)
     if c.quantity_role:
@@ -204,8 +232,7 @@ def _claim_row(c: Claim) -> dict:
     if scope:
         row["scope"] = scope
     if c.cue:
-        row["cue"] = {"phrase": c.cue.phrase, "interpretation": c.cue.interpretation,
-                      "status": c.cue.status}
+        row["cue"] = {"phrase": c.cue.phrase, "interpretation": c.cue.interpretation, "status": c.cue.status}
     if c.corrects:
         row["corrects"] = c.corrects
     return json.loads(json.dumps(row, default=str))
@@ -215,9 +242,21 @@ def _evidence_row(ev) -> dict:
     if isinstance(ev, SpeechEvidence):
         return {"id": ev.id, "kind": "speech", "start_ms": ev.start_ms, "end_ms": ev.end_ms, "text": ev.text}
     if isinstance(ev, ObservationEvidence):
-        keys = ("action_hint", "source_track", "target_track", "tool_track", "material_description",
-                "ingredient_candidates", "count", "possible_count", "count_unit", "state_description",
-                "editorial_role", "visibility", "limitations")
+        keys = (
+            "action_hint",
+            "source_track",
+            "target_track",
+            "tool_track",
+            "material_description",
+            "ingredient_candidates",
+            "count",
+            "possible_count",
+            "count_unit",
+            "state_description",
+            "editorial_role",
+            "visibility",
+            "limitations",
+        )
         row = {"id": ev.id, "kind": "observation", "start_ms": ev.start_ms, "end_ms": ev.end_ms}
         for k in keys:
             v = getattr(ev, k)
@@ -231,25 +270,95 @@ def _evidence_row(ev) -> dict:
     return row
 
 
-def build_request(recording: RecordingInput, claims: ClaimSet,
-                  associations: list[Association]) -> ModelRequest:
-    prompt = load_prompt(PROMPT_NAME)
-    ev_lines = "\n".join(json.dumps(_evidence_row(ev), ensure_ascii=False) for ev in
-                         sorted(recording.evidence, key=lambda e: (e.start_ms, e.id)))
-    claim_lines = "\n".join(json.dumps(_claim_row(c), ensure_ascii=False) for c in claims.claims)
-    assoc_lines = "\n".join(json.dumps({
-        "id": a.association_id, "claim_ids": a.claim_ids, "observation_ids": a.observation_ids,
-        "relation": a.relation, "status": a.status, "unresolved": a.unresolved or None,
-    }, ensure_ascii=False) for a in associations) or "(none)"
-    user = "\n".join([
-        f"Recording: {recording.recording_id}.",
-        "<evidence>", ev_lines, "</evidence>",
-        "<claims>", claim_lines, "</claims>",
-        "<associations>", assoc_lines, "</associations>",
-        "Return the occurrence graph with the submit_result tool.",
-    ])
-    return ModelRequest(stage=Stage.resolution, prompt_version=prompt.id, system=prompt.text,
-                        user_text=user, role="reason", max_tokens=12000)
+_OBS_KEYS = (
+    "action_hint",
+    "source_track",
+    "target_track",
+    "tool_track",
+    "material_description",
+    "ingredient_candidates",
+    "count",
+    "possible_count",
+    "count_unit",
+    "state_description",
+    "visibility",
+)
+
+
+def _compact_evidence_row(ev) -> dict | None:
+    """Observations, displayed text and gaps only: speech reaches Pass 2 through the claims' quotes."""
+    if isinstance(ev, SpeechEvidence):
+        return None
+    if isinstance(ev, ObservationEvidence):
+        if ev.editorial_role == "unrelated":
+            return None
+        row = {"id": ev.id, "kind": "observation", "start_ms": ev.start_ms, "end_ms": ev.end_ms}
+        for k in _OBS_KEYS:
+            v = getattr(ev, k)
+            if v not in (None, [], ""):
+                row[k] = v[:160] if isinstance(v, str) else v
+        return json.loads(json.dumps(row, default=str))
+    return _evidence_row(ev)
+
+
+def build_request(
+    recording: RecordingInput, claims: ClaimSet, associations: list[Association]
+) -> ModelRequest:
+    prompt = load_prompt(PROMPT_NAME, PROMPT_VERSION)
+    starts = {e.id: e.start_ms for e in recording.evidence}
+    rows = [
+        r
+        for ev in sorted(recording.evidence, key=lambda e: (e.start_ms, e.id))
+        if (r := _compact_evidence_row(ev)) is not None
+    ]
+    ev_lines = "\n".join(json.dumps(r, ensure_ascii=False) for r in rows) or "(none)"
+    claim_lines = "\n".join(
+        json.dumps(
+            {"start_ms": starts.get(c.sources[0].evidence_id), **_claim_row(c, compact=True)},
+            ensure_ascii=False,
+        )
+        for c in claims.claims
+    )
+    live = [a for a in associations if a.status == LinkStatus.supported]  # only these can support "observed"
+    assoc_lines = (
+        "\n".join(
+            json.dumps(
+                {
+                    "id": a.association_id,
+                    "claim_ids": a.claim_ids,
+                    "observation_ids": a.observation_ids,
+                    "relation": a.relation,
+                    "status": a.status,
+                },
+                ensure_ascii=False,
+            )
+            for a in live
+        )
+        or "(none)"
+    )
+    user = "\n".join(
+        [
+            f"Recording: {recording.recording_id}. Speech is given as claims with their verbatim quotes.",
+            "<evidence>",
+            ev_lines,
+            "</evidence>",
+            "<claims>",
+            claim_lines,
+            "</claims>",
+            "<associations>",
+            assoc_lines,
+            "</associations>",
+            "Return the occurrence graph as one JSON object.",
+        ]
+    )
+    return ModelRequest(
+        stage=Stage.resolution,
+        prompt_version=prompt.id,
+        system=prompt.text,
+        user_text=user,
+        role="reason",
+        max_tokens=12000,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -269,8 +378,11 @@ def bind_relative(expr, batch_ref: str, action_id: str, version: str | None):
             return ExprRemainder(batch_ref=batch_ref, before_action=action_id)
         if expr.note.startswith(REFERENCE_NOTE):
             v = version or "before_action"
-            return ExprRef(batch_ref=batch_ref, version=v,
-                           action_ref=action_id if v in {"before_action", "after_action"} else None)
+            return ExprRef(
+                batch_ref=batch_ref,
+                version=v,
+                action_ref=action_id if v in {"before_action", "after_action"} else None,
+            )
         return expr
     if isinstance(expr, ExprScale):
         operand = bind_relative(expr.operand, batch_ref, action_id, version)
@@ -278,13 +390,16 @@ def bind_relative(expr, batch_ref: str, action_id: str, version: str | None):
     if isinstance(expr, ExprAdd):
         return ExprAdd(operands=[bind_relative(o, batch_ref, action_id, version) for o in expr.operands])
     if isinstance(expr, ExprSub):
-        return ExprSub(left=bind_relative(expr.left, batch_ref, action_id, version),
-                       right=bind_relative(expr.right, batch_ref, action_id, version))
+        return ExprSub(
+            left=bind_relative(expr.left, batch_ref, action_id, version),
+            right=bind_relative(expr.right, batch_ref, action_id, version),
+        )
     return expr
 
 
-def _effective_claims(claims: dict[str, Claim], corrections: dict[str, list[str]],
-                      diag) -> dict[str, str | None]:
+def _effective_claims(
+    claims: dict[str, Claim], corrections: dict[str, list[str]], diag
+) -> dict[str, str | None]:
     """Map each claim to the claim that finally supersedes it (None = competing/cyclic).
 
     ``corrections`` maps an old claim ID to the claim IDs that supersede it.
@@ -299,8 +414,12 @@ def _effective_claims(claims: dict[str, Claim], corrections: dict[str, list[str]
                 result[cid] = cur
                 break
             if len(set(nxt)) > 1:
-                diag("resolution.competing_corrections", "corrections compete without precedence",
-                     [cur, *sorted(set(nxt))], Severity.error)
+                diag(
+                    "resolution.competing_corrections",
+                    "corrections compete without precedence",
+                    [cur, *sorted(set(nxt))],
+                    Severity.error,
+                )
                 result[cid] = None
                 break
             cur = nxt[0]
@@ -312,8 +431,59 @@ def _effective_claims(claims: dict[str, Claim], corrections: dict[str, list[str]
     return result
 
 
-def _derive_status(proposed: ExecutionStatus, mention: list[Claim], has_obs_support: bool,
-                   visual_only: bool) -> tuple[ExecutionStatus, list[str]]:
+def _action_time(a: Action, claim_time) -> tuple[int | None, bool]:
+    """(start time, reliable). Executed or visually bounded actions have a reliable time."""
+    if a.event_bounds_ms is not None:
+        return a.event_bounds_ms[0], True
+    times = [claim_time(c) for c in a.claim_ids]
+    reliable = a.execution_status in {ExecutionStatus.reported_completed, ExecutionStatus.observed}
+    return (min(times) if times else None), reliable
+
+
+ORDER_TOLERANCE_MS = 2000
+
+
+def _check_order_against_time(actions: list[Action], claims, claim_time, diag) -> None:
+    """Order proposals are checked against the timeline. A proposal that is mostly backwards (a
+    known Nova slip: predecessors listed as successors) is reversed; any edge that still contradicts
+    two reliably timed actions is dropped."""
+    timing = {a.id: _action_time(a, claim_time) for a in actions}
+    pairs = [(a, b) for a in actions for b in a.before_ids if b in timing]
+
+    def contradicts(a_id: str, b_id: str) -> bool | None:
+        (ta, ra), (tb, rb) = timing[a_id], timing[b_id]
+        if ta is None or tb is None:
+            return None
+        return tb + ORDER_TOLERANCE_MS < ta if (ra and rb) else None
+
+    judged = [(a.id, b) for a, b in pairs if contradicts(a.id, b) is not None]
+    backwards = [p for p in judged if contradicts(*p)]
+    if judged and len(backwards) * 2 > len(judged):
+        by_id = {a.id: a for a in actions}
+        for a in actions:
+            a.before_ids = []
+        for a_id, b_id in [(a.id, b) for a, b in pairs]:
+            if a_id not in by_id[b_id].before_ids:
+                by_id[b_id].before_ids.append(a_id)
+        diag(
+            "resolution.order_reversed",
+            "proposed order ran against the timeline; reversed",
+            [p[0] for p in backwards],
+        )
+    for a in actions:
+        for b in list(a.before_ids):
+            if contradicts(a.id, b):
+                a.before_ids.remove(b)
+                diag("resolution.order_dropped", "order edge contradicts evidence times", [a.id, b])
+
+
+def _derive_status(
+    proposed: ExecutionStatus,
+    mention: list[Claim],
+    has_obs_support: bool,
+    visual_only: bool,
+    denial: bool = False,
+) -> tuple[ExecutionStatus, list[str]]:
     mods = {c.modality for c in mention}
     basis: list[str] = []
     if has_obs_support or visual_only:
@@ -336,7 +506,8 @@ def _derive_status(proposed: ExecutionStatus, mention: list[Claim], has_obs_supp
         ExecutionStatus.planned: bool(mods & {Modality.announced, Modality.intended}),
         ExecutionStatus.optional: Modality.optional in mods,
         ExecutionStatus.conditional: Modality.conditional in mods,
-        ExecutionStatus.negated: Modality.negated in mods,
+        # a plan later called off ("चीनी मैं नहीं एड कर रही हूँ") may be negated when nothing shows it done
+        ExecutionStatus.negated: Modality.negated in mods or (denial and not executed),
         ExecutionStatus.unknown: True,
         ExecutionStatus.disputed: True,
     }
@@ -348,24 +519,30 @@ def _derive_status(proposed: ExecutionStatus, mention: list[Claim], has_obs_supp
         return ExecutionStatus.observed, basis
     if "reported" in basis:
         return ExecutionStatus.reported_completed, basis
-    for mod, status in ((Modality.negated, ExecutionStatus.negated),
-                        (Modality.conditional, ExecutionStatus.conditional),
-                        (Modality.optional, ExecutionStatus.optional),
-                        (Modality.intended, ExecutionStatus.planned),
-                        (Modality.announced, ExecutionStatus.planned)):
+    for mod, status in (
+        (Modality.negated, ExecutionStatus.negated),
+        (Modality.conditional, ExecutionStatus.conditional),
+        (Modality.optional, ExecutionStatus.optional),
+        (Modality.intended, ExecutionStatus.planned),
+        (Modality.announced, ExecutionStatus.planned),
+    ):
         if mod in mods:
             return status, basis
     return ExecutionStatus.unknown, basis
 
 
-def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: list[Association],
-                proposal: RGraph) -> tuple[ActionGraph, list[Diagnostic]]:
+def build_graph(
+    recording: RecordingInput, claim_set: ClaimSet, associations: list[Association], proposal: RGraph
+) -> tuple[ActionGraph, list[Diagnostic]]:
     rid = recording.recording_id
     diags: list[Diagnostic] = []
 
     def diag(code: str, msg: str, ids: list[str], sev: Severity = Severity.warning) -> None:
-        diags.append(Diagnostic(code=code, severity=sev, message=msg, ids=[str(i) for i in ids],
-                                stage=Stage.resolution))
+        diags.append(
+            Diagnostic(
+                code=code, severity=sev, message=msg, ids=[str(i) for i in ids], stage=Stage.resolution
+            )
+        )
 
     claims = {c.id: c for c in claim_set.claims}
     evidence = {ev.id: ev for ev in recording.evidence}
@@ -401,8 +578,9 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
             diag("resolution.duplicate_local_id", "duplicate entity local ID ignored", [e.local_id])
             continue
         seen_local.add(e.local_id)
-        times = [claim_time(c) for c in e.claim_ids if c in claims] + \
-                [ev_start[x] for x in e.evidence_ids if x in ev_start]
+        times = [claim_time(c) for c in e.claim_ids if c in claims] + [
+            ev_start[x] for x in e.evidence_ids if x in ev_start
+        ]
         ent_first.append((min(times, default=10**12), i, e))
     ent_first.sort(key=lambda t: (t[0], t[1]))
     ent_map: dict[str, str] = {}
@@ -425,12 +603,18 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
         cl = known_claims(e.claim_ids, f"entity {e.local_id}")
         evs = known_evidence(e.evidence_ids, f"entity {e.local_id}")
         sources = list(dict.fromkeys([s.evidence_id for c in cl for s in claims[c].sources] + evs))
-        entities.append(Entity(
-            id=ent_map[e.local_id], kind=e.kind, label=e.label, raw_terms=e.raw_terms,
-            parent_ids=[p for x in e.parent_local_ids if (p := ent_ref(x, "entity parent"))],
-            container_ref=ent_ref(e.container_local_id, "entity container"),
-            preparation_state=e.preparation_state, sources=sources,
-        ))
+        entities.append(
+            Entity(
+                id=ent_map[e.local_id],
+                kind=e.kind,
+                label=e.label,
+                raw_terms=e.raw_terms,
+                parent_ids=[p for x in e.parent_local_ids if (p := ent_ref(x, "entity parent"))],
+                container_ref=ent_ref(e.container_local_id, "entity container"),
+                preparation_state=e.preparation_state,
+                sources=sources,
+            )
+        )
     entity_by_id = {e.id: e for e in entities}
 
     # ---- corrections ----------------------------------------------------
@@ -442,13 +626,17 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
             corr_pairs.append((c.id, c.corrects, [s.evidence_id for s in c.sources]))
     for rc in proposal.corrections:
         if rc.claim_id not in claims or rc.supersedes_claim_id not in claims:
-            diag("resolution.correction_unknown_claim", "correction references an unknown claim",
-                 [rc.claim_id, rc.supersedes_claim_id])
+            diag(
+                "resolution.correction_unknown_claim",
+                "correction references an unknown claim",
+                [rc.claim_id, rc.supersedes_claim_id],
+            )
             continue
         if rc.claim_id == rc.supersedes_claim_id:
             continue
-        corr_pairs.append((rc.claim_id, rc.supersedes_claim_id,
-                           [s.evidence_id for s in claims[rc.claim_id].sources]))
+        corr_pairs.append(
+            (rc.claim_id, rc.supersedes_claim_id, [s.evidence_id for s in claims[rc.claim_id].sources])
+        )
     for new, old, _srcs in dict.fromkeys((n, o, tuple(s)) for n, o, s in corr_pairs):
         if new not in superseded_by[old]:
             superseded_by[old].append(new)
@@ -472,22 +660,39 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
             else:
                 diag("resolution.not_an_observation", "observation_ids may only cite observations", [x])
         if not cl and not obs:
-            diag("resolution.unsupported_occurrence",
-                 "occurrence without known claims or observations dropped", [o.local_id])
+            diag(
+                "resolution.unsupported_occurrence",
+                "occurrence without known claims or observations dropped",
+                [o.local_id],
+            )
             continue
         mention = [claims[c] for c in cl if claims[c].kind not in QUALIFIER_KINDS]
         current = [c for c in mention if c.context == ClaimContext.current_batch]
         if mention and not current and not obs:
-            diag("resolution.non_current_context", "occurrence supported only by habitual, hypothetical or "
-                 "other-recipe claims dropped", [o.local_id, *cl])
+            diag(
+                "resolution.non_current_context",
+                "occurrence supported only by habitual, hypothetical or other-recipe claims dropped",
+                [o.local_id, *cl],
+            )
             continue
         if not mention and not obs:
-            diag("resolution.qualifier_only_occurrence", "conditions, prohibitions and outcomes qualify an "
-                 "occurrence; they are not one", [o.local_id, *cl], Severity.info)
+            diag(
+                "resolution.qualifier_only_occurrence",
+                "conditions, prohibitions and outcomes qualify an occurrence; they are not one",
+                [o.local_id, *cl],
+                Severity.info,
+            )
             continue
         times = [claim_time(c) for c in cl] + [ev_start[x] for x in obs]
         occ_first.append((min(times), i, o, cl, obs))
     occ_first.sort(key=lambda t: (t[0], t[1]))
+    occ_first = _dedupe_occurrences(
+        occ_first,
+        claims,
+        observations,
+        diag,
+        {e.id: e.text for e in recording.evidence if isinstance(e, SpeechEvidence)},
+    )
 
     act_map: dict[str, str] = {}
     counts = defaultdict(int)
@@ -502,17 +707,30 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
     field_decisions: list[FieldDecision] = []
     for order, (_, _, o, cl, obs) in enumerate(occ_first):
         aid = act_map[o.local_id]
-        mention = [claims[c] for c in cl if claims[c].kind not in QUALIFIER_KINDS
-                   and claims[c].context == ClaimContext.current_batch]
+        mention = [
+            claims[c]
+            for c in cl
+            if claims[c].kind not in QUALIFIER_KINDS and claims[c].context == ClaimContext.current_batch
+        ]
         cl_set = set(cl)
-        assoc_ids = [a.association_id for a in supported_assoc
-                     if set(a.observation_ids) & set(obs) and (not cl or set(a.claim_ids) & cl_set)]
+        assoc_ids = [
+            a.association_id
+            for a in supported_assoc
+            if set(a.observation_ids) & set(obs) and (not cl or set(a.claim_ids) & cl_set)
+        ]
         has_obs_support = bool(assoc_ids)
         visual_only = bool(obs) and not mention
-        status, basis = _derive_status(o.execution_status, mention, has_obs_support, visual_only)
+        denial = any(
+            claims[c].kind == ClaimKind.prohibition and claims[c].context == ClaimContext.current_batch
+            for c in cl
+        )
+        status, basis = _derive_status(o.execution_status, mention, has_obs_support, visual_only, denial)
         if status != o.execution_status:
-            diag("resolution.execution_status_adjusted",
-                 f"{o.execution_status} not supported by claims/associations; using {status}", [aid])
+            diag(
+                "resolution.execution_status_adjusted",
+                f"{o.execution_status} not supported by claims/associations; using {status}",
+                [aid],
+            )
         # movements
         movements: list[Movement] = []
         if o.is_summary and o.movements:
@@ -521,8 +739,20 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
             diag("resolution.negated_movement_dropped", "a negated action moves no stock", [aid])
         else:
             for n, m in enumerate(o.movements, 1):
-                mv = _build_movement(m, f"{aid}:m{n}", aid, cl, obs, claims, observations, effective,
-                                     ent_ref, known_claims, known_evidence, diag)
+                mv = _build_movement(
+                    m,
+                    f"{aid}:m{n}",
+                    aid,
+                    cl,
+                    obs,
+                    claims,
+                    observations,
+                    effective,
+                    ent_ref,
+                    known_claims,
+                    known_evidence,
+                    diag,
+                )
                 if mv is not None:
                     movements.append(mv)
                     fd = _field_decision(mv)
@@ -532,31 +762,64 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
         if obs:
             bounds = (min(observations[x].start_ms for x in obs), max(observations[x].end_ms for x in obs))
         evidence_ids = list(dict.fromkeys([s.evidence_id for c in cl for s in claims[c].sources] + obs))
-        actions.append(Action(
-            id=aid, predicate=o.predicate, claim_ids=cl, evidence_ids=evidence_ids, association_ids=assoc_ids,
-            execution_status=status, execution_basis=basis,
-            input_entity_ids=[x for loc in o.input_local_ids if (x := ent_ref(loc, f"{aid} input"))],
-            destination_id=ent_ref(o.destination_local_id, f"{aid} destination"),
-            output_entity_ids=[x for loc in o.output_local_ids if (x := ent_ref(loc, f"{aid} output"))],
-            movements=movements, is_summary=o.is_summary,
-            intended_outcome=o.intended_outcome, reported_outcome=o.reported_outcome,
-            observed_outcome=o.observed_outcome if (obs and has_obs_support or visual_only) else None,
-            event_bounds_ms=bounds, display_order=order,
-        ))
+        actions.append(
+            Action(
+                id=aid,
+                predicate=o.predicate,
+                claim_ids=cl,
+                evidence_ids=evidence_ids,
+                association_ids=assoc_ids,
+                execution_status=status,
+                execution_basis=basis,
+                input_entity_ids=[x for loc in o.input_local_ids if (x := ent_ref(loc, f"{aid} input"))],
+                destination_id=ent_ref(o.destination_local_id, f"{aid} destination"),
+                output_entity_ids=[x for loc in o.output_local_ids if (x := ent_ref(loc, f"{aid} output"))],
+                movements=movements,
+                is_summary=o.is_summary,
+                intended_outcome=o.intended_outcome,
+                reported_outcome=o.reported_outcome,
+                observed_outcome=o.observed_outcome if (obs and has_obs_support or visual_only) else None,
+                event_bounds_ms=bounds,
+                display_order=order,
+            )
+        )
         if o.observed_outcome and not (has_obs_support or visual_only):
-            diag("resolution.observed_outcome_dropped", "observed outcome without verified visual support",
-                 [aid])
+            diag(
+                "resolution.observed_outcome_dropped",
+                "observed outcome without verified visual support",
+                [aid],
+            )
         for c in cl:
-            edges.append(Edge(src=c, dst=aid, type=EdgeType.supports,
-                              sources=[s.evidence_id for s in claims[c].sources]))
+            edges.append(
+                Edge(
+                    src=c, dst=aid, type=EdgeType.supports, sources=[s.evidence_id for s in claims[c].sources]
+                )
+            )
+    entities, field_decisions = harden_graph(
+        rid,
+        actions,
+        entities,
+        claims,
+        effective,
+        diag,
+        claim_time,
+        {e.id: e.text for e in recording.evidence if isinstance(e, SpeechEvidence)},
+    )
+    entity_by_id = {e.id: e for e in entities}
     action_by_id = {a.id: a for a in actions}
     # a correction whose claims sit in different occurrences supersedes the older occurrence
     owner = {c: a.id for a in actions for c in a.claim_ids}
     for new, old in claim_pairs:
         a_new, a_old = owner.get(new), owner.get(old)
         if a_new and a_old and a_new != a_old:
-            edges.append(Edge(src=a_new, dst=a_old, type=EdgeType.supersedes,
-                              sources=[s.evidence_id for s in claims[new].sources]))
+            edges.append(
+                Edge(
+                    src=a_new,
+                    dst=a_old,
+                    type=EdgeType.supersedes,
+                    sources=[s.evidence_id for s in claims[new].sources],
+                )
+            )
 
     # ---- children, ordering ---------------------------------------------
     for _, _, o, _, _ in occ_first:
@@ -577,6 +840,7 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
                 continue
             if nxt not in act.before_ids:
                 act.before_ids.append(nxt)
+    _check_order_against_time(actions, claims, claim_time, diag)
     # opening stock precedes every use of the batch, even when disclosed later
     stock_actions: dict[str, list[Action]] = defaultdict(list)
     for a in actions:
@@ -615,9 +879,15 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
             alts.append(alt)
         if not alts:
             continue
-        uncertainties.append(UncertaintyRecord(id=uid, description=u.description, alternatives=alts,
-                                               dependent_ids=dep_actions + dep_claims,
-                                               resolvable_by=u.resolvable_by))
+        uncertainties.append(
+            UncertaintyRecord(
+                id=uid,
+                description=u.description,
+                alternatives=alts,
+                dependent_ids=dep_actions + dep_claims,
+                resolvable_by=u.resolvable_by,
+            )
+        )
         for a in dep_actions:
             action_by_id[a].uncertainty_ids.append(uid)
 
@@ -627,15 +897,31 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
             if m.batch_ref not in entity_by_id:
                 diag("resolution.unknown_entity", "movement batch missing", [m.id])
 
-    graph = ActionGraph(recording_id=rid, entities=entities, actions=actions, edges=edges,
-                        uncertainties=uncertainties, field_decisions=field_decisions)
+    graph = ActionGraph(
+        recording_id=rid,
+        entities=entities,
+        actions=actions,
+        edges=edges,
+        uncertainties=uncertainties,
+        field_decisions=field_decisions,
+    )
     return graph, diags
 
 
-def _build_movement(m: RMovement, mid: str, aid: str, action_claims: list[str], action_obs: list[str],
-                    claims: dict[str, Claim], observations: dict[str, ObservationEvidence],
-                    effective: dict[str, str | None], ent_ref, known_claims, known_evidence,
-                    diag) -> Movement | None:
+def _build_movement(
+    m: RMovement,
+    mid: str,
+    aid: str,
+    action_claims: list[str],
+    action_obs: list[str],
+    claims: dict[str, Claim],
+    observations: dict[str, ObservationEvidence],
+    effective: dict[str, str | None],
+    ent_ref,
+    known_claims,
+    known_evidence,
+    diag,
+) -> Movement | None:
     batch = ent_ref(m.batch_local_id, f"{mid} batch")
     if batch is None:
         diag("resolution.movement_dropped", "movement on an unknown batch dropped", [mid])
@@ -648,94 +934,766 @@ def _build_movement(m: RMovement, mid: str, aid: str, action_claims: list[str], 
     support_claims = list(dict.fromkeys(action_claims + m_claims))
     if a.basis in {"claim", "remainder", "fraction_of_batch"} and a.claim_id is not None:
         if a.claim_id not in claims:
-            diag("resolution.unknown_claim", "movement amount cites an unknown claim; movement dropped",
-                 [mid, a.claim_id])
+            diag(
+                "resolution.unknown_claim",
+                "movement amount cites an unknown claim; movement dropped",
+                [mid, a.claim_id],
+            )
             return None
         if a.claim_id not in support_claims:
-            diag("resolution.amount_claim_not_linked",
-                 "amount claim is not linked to this occurrence; movement dropped", [mid, a.claim_id])
+            diag(
+                "resolution.amount_claim_not_linked",
+                "amount claim is not linked to this occurrence; movement dropped",
+                [mid, a.claim_id],
+            )
             return None
         eff = effective.get(a.claim_id)
         if eff is None:
-            amount = QUnknown(reason="competing or cyclic corrections",
-                              sources=[s.evidence_id for s in claims[a.claim_id].sources])
+            amount = QUnknown(
+                reason="competing or cyclic corrections",
+                sources=[s.evidence_id for s in claims[a.claim_id].sources],
+            )
         else:
             if eff != a.claim_id:
-                diag("resolution.amount_from_correction", "amount taken from the correcting claim",
-                     [mid, a.claim_id, eff], Severity.info)
+                diag(
+                    "resolution.amount_from_correction",
+                    "amount taken from the correcting claim",
+                    [mid, a.claim_id, eff],
+                    Severity.info,
+                )
                 m_claims = list(dict.fromkeys(m_claims + [eff]))
             src = claims[eff]
             unit = (getattr(src.quantity, "unit", None) or "").strip().lower()
             if src.quantity_role == QuantityRole.other or unit in _CURRENCY or "/" in unit:
-                diag("resolution.not_an_amount", "a price, rate or other non-ingredient figure cannot be "
-                     "an ingredient amount", [mid, eff])
+                diag(
+                    "resolution.not_an_amount",
+                    "a price, rate or other non-ingredient figure cannot be an ingredient amount",
+                    [mid, eff],
+                )
                 return None
             if src.quantity_role == QuantityRole.habit or src.context == ClaimContext.habitual:
-                diag("resolution.habit_amount", "habitual amount kept with role habit (no ledger effect)",
-                     [mid, eff], Severity.info)
+                diag(
+                    "resolution.habit_amount",
+                    "habitual amount kept with role habit (no ledger effect)",
+                    [mid, eff],
+                    Severity.info,
+                )
                 role = QuantityRole.habit
             elif src.context != ClaimContext.current_batch:
-                diag("resolution.non_current_amount",
-                     "hypothetical or other-recipe amounts cannot move stock", [mid, eff])
+                diag(
+                    "resolution.non_current_amount",
+                    "hypothetical or other-recipe amounts cannot move stock",
+                    [mid, eff],
+                )
                 return None
             amount = src.quantity
             if amount is None:
-                amount = QUnknown(reason="claim states no amount",
-                                  sources=[s.evidence_id for s in src.sources])
+                amount = QUnknown(
+                    reason="claim states no amount", sources=[s.evidence_id for s in src.sources]
+                )
             if a.basis == "remainder" and not isinstance(amount, QRelative):
-                amount = QRelative(expr=ExprUnresolved(note=f"{REMAINDER_NOTE} {src.original_text}"),
-                                   sources=[s.evidence_id for s in src.sources])
+                amount = QRelative(
+                    expr=ExprUnresolved(note=f"{REMAINDER_NOTE} {src.original_text}"),
+                    sources=[s.evidence_id for s in src.sources],
+                )
             if isinstance(amount, QRelative):
                 ref_batch = ent_ref(a.batch_local_id, f"{mid} reference") if a.batch_local_id else batch
-                amount = QRelative(expr=bind_relative(amount.expr, ref_batch or batch, aid,
-                                                      a.reference_version), sources=amount.sources)
+                amount = QRelative(
+                    expr=bind_relative(amount.expr, ref_batch or batch, aid, a.reference_version),
+                    sources=amount.sources,
+                )
     elif a.basis == "remainder":
         ref_batch = ent_ref(a.batch_local_id, f"{mid} reference") if a.batch_local_id else batch
-        amount = QRelative(expr=ExprRemainder(batch_ref=ref_batch or batch, before_action=aid),
-                           sources=[s.evidence_id for c in m_claims for s in claims[c].sources])
+        amount = QRelative(
+            expr=ExprRemainder(batch_ref=ref_batch or batch, before_action=aid),
+            sources=[s.evidence_id for c in m_claims for s in claims[c].sources],
+        )
     elif a.basis == "observation_count" and a.observation_id is not None:
         ob = observations.get(a.observation_id)
         if ob is None or a.observation_id not in action_obs:
-            diag("resolution.amount_observation_not_linked",
-                 "count observation not linked to occurrence; movement dropped", [mid, a.observation_id])
+            diag(
+                "resolution.amount_observation_not_linked",
+                "count observation not linked to occurrence; movement dropped",
+                [mid, a.observation_id],
+            )
             return None
         if ob.count is None or not ob.count_unit:
             diag("resolution.observation_without_count", "observation has no count", [mid, ob.id])
         else:
-            amount = QHouseholdCount(value=ob.count, unit=ob.count_unit, tool_ref=ob.tool_track,
-                                     sources=[ob.id])
+            amount = QHouseholdCount(
+                value=ob.count, unit=ob.count_unit, tool_ref=ob.tool_track, sources=[ob.id]
+            )
     if amount is None:
-        amount = QUnknown(reason=a.reason or "amount not established",
-                          sources=[s.evidence_id for c in m_claims for s in claims[c].sources])
+        amount = QUnknown(
+            reason=a.reason or "amount not established",
+            sources=[s.evidence_id for c in m_claims for s in claims[c].sources],
+        )
     # an observed count that agrees with a spoken household count adds support
     if isinstance(amount, QHouseholdCount):
-        extra = [o for o in action_obs if observations[o].count is not None
-                 and observations[o].count == amount.value and o not in amount.sources]
+        extra = [
+            o
+            for o in action_obs
+            if observations[o].count is not None
+            and observations[o].count == amount.value
+            and o not in amount.sources
+        ]
         if extra:
-            tool = amount.tool_ref or next((observations[o].tool_track for o in extra
-                                            if observations[o].tool_track), None)
+            tool = amount.tool_ref or next(
+                (observations[o].tool_track for o in extra if observations[o].tool_track), None
+            )
             amount = amount.model_copy(update={"sources": amount.sources + extra, "tool_ref": tool})
     if isinstance(amount, QHouseholdCount) and amount.tool_ref is None:
         # name the utensil so the engine combines counts of the same tool and nothing else
-        tool_arg = next((arg.normalized or arg.text for c in support_claims for arg in claims[c].arguments
-                         if arg.role == "tool"), None)
+        tool_arg = next(
+            (
+                arg.normalized or arg.text
+                for c in support_claims
+                for arg in claims[c].arguments
+                if arg.role == "tool"
+            ),
+            None,
+        )
         unit = amount.unit.removesuffix("ful") if amount.unit.endswith("ful") else amount.unit
         amount = amount.model_copy(update={"tool_ref": f"cook-{_slug(tool_arg or unit)}"})
     ev_ids = list(dict.fromkeys(m_evidence + list(amount.sources)))
-    return Movement(id=mid, batch_ref=batch, source_ref=ent_ref(m.source_local_id, f"{mid} source"),
-                    destination_ref=ent_ref(m.destination_local_id, f"{mid} destination"), amount=amount,
-                    role=role, claim_ids=list(dict.fromkeys(m_claims or support_claims)), evidence_ids=ev_ids)
+    return Movement(
+        id=mid,
+        batch_ref=batch,
+        source_ref=ent_ref(m.source_local_id, f"{mid} source"),
+        destination_ref=ent_ref(m.destination_local_id, f"{mid} destination"),
+        amount=amount,
+        role=role,
+        claim_ids=list(dict.fromkeys(m_claims or support_claims)),
+        evidence_ids=ev_ids,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Deterministic guards (model-agnostic; tuned on Nova failure modes)
+# ---------------------------------------------------------------------------
+
+INGREDIENT_KINDS = {EntityKind.ingredient_batch, EntityKind.portion}
+VESSEL_KINDS = {EntityKind.container, EntityKind.tool}
+EXECUTION_EVIDENCE = {
+    ExecutionStatus.observed,
+    ExecutionStatus.reported_completed,
+    ExecutionStatus.disputed,
+    ExecutionStatus.unknown,
+    ExecutionStatus.planned,
+    ExecutionStatus.optional,
+    ExecutionStatus.conditional,
+}
+VISUAL_MERGE_GAP_MS = 3000
+REPEAT_MERGE_GAP_MS = 20000
+# "aur ghee daala": a second addition, never a restatement
+_REPEAT_CUE = re.compile(
+    r"(?<![\w\u0900-\u097F])(aur|phir|fir|dobara|again|more|another|और|फिर|दोबारा)"
+    r"(?![\w\u0900-\u097F])",
+    re.I,
+)
+# claims that can name what an occurrence moves (a price or a measurement aside cannot)
+MENTION_KINDS = {
+    ClaimKind.action_mention,
+    ClaimKind.instruction,
+    ClaimKind.inventory,
+    ClaimKind.initial_state,
+    ClaimKind.correction,
+}
+
+
+def _norm_name(text: str | None) -> str:
+    return re.sub(r"\s+", " ", (text or "").strip().lower())
+
+
+def _entity_names(e: Entity) -> set[str]:
+    return {n for n in (_norm_name(e.label), *(_norm_name(t) for t in e.raw_terms)) if n}
+
+
+# words that point at something rather than name it; never an ingredient line of their own
+PRONOUNS = {
+    "it",
+    "this",
+    "that",
+    "these",
+    "those",
+    "them",
+    "everything",
+    "all",
+    "all of it",
+    "contents",
+    "the rest",
+    "rest",
+    "mixture",
+    "this one",
+    "that one",
+    "something",
+    "(omitted)",
+    "ये",
+    "यह",
+    "इसे",
+    "इसको",
+    "उसे",
+    "उसको",
+    "सब",
+    "सबको",
+    "सारा",
+}
+
+
+_DETERMINERS = {
+    "it",
+    "this",
+    "these",
+    "those",
+    "that",
+    "everything",
+    "contents",
+    "ये",
+    "यह",
+    "इस",
+    "इसे",
+    "उस",
+    "उसे",
+    "सब",
+    "वो",
+    "वह",
+    "ye",
+    "yeh",
+    "isko",
+    "ise",
+    "usko",
+    "sab",
+    "sabko",
+    "woh",
+    "vo",
+}
+
+
+def _is_pronoun(text: str | None) -> bool:
+    t = _norm_name(text)
+    first = t.split(" ", 1)[0] if t else ""
+    return not t or t in PRONOUNS or first in _DETERMINERS or t.startswith(("the contents", "all of"))
+
+
+def _claim_ingredients(c: Claim) -> list[tuple[str, set[str]]]:
+    """(display label, names) for each ingredient argument of a claim; pronouns are skipped."""
+    out = []
+    for a in c.arguments:
+        if a.role != "ingredient" or (_is_pronoun(a.normalized) and _is_pronoun(a.text) and not a.candidates):
+            continue
+        names = {n for n in (_norm_name(a.normalized), _norm_name(a.text)) if n and not _is_pronoun(n)}
+        label = next((x for x in (a.normalized, a.text) if x and not _is_pronoun(x)), None)
+        if label and len(label.split()) > 4:
+            continue  # a clause, not a name ("जो भी हमारे जार में लगा हुआ है")
+        if not label and a.candidates:
+            label = a.candidates[0]
+            names |= {_norm_name(x) for x in a.candidates}
+        if label and names:
+            out.append((label, names))
+    return out
+
+
+def _dedupe_occurrences(
+    occ_first: list,
+    claims: dict[str, Claim],
+    observations: dict,
+    diag,
+    speech_text: dict[str, str] | None = None,
+) -> list:
+    """One physical occurrence, one action: a mention claim belongs to its first occurrence only, and
+    repeated visual-only proposals of the same action at the same place within seconds merge."""
+    owned: set[str] = set()
+    out: list = []
+    speech_text = speech_text or {}
+    for t0, i, o, cl, obs in occ_first:
+        mentions = [c for c in cl if claims[c].kind not in QUALIFIER_KINDS]
+        dup = [c for c in mentions if c in owned]
+        if dup:
+            diag(
+                "resolution.duplicate_mention",
+                "a claim already supports an earlier occurrence; link removed",
+                [o.local_id, *dup],
+                Severity.info,
+            )
+            cl = [c for c in cl if c not in dup]
+            if not [c for c in cl if claims[c].kind not in QUALIFIER_KINDS] and not obs:
+                diag(
+                    "resolution.duplicate_occurrence",
+                    "occurrence repeated an earlier one; merged",
+                    [o.local_id],
+                    Severity.info,
+                )
+                continue
+        owned.update(c for c in cl if claims[c].kind not in QUALIFIER_KINDS)
+        if not cl and obs:
+            prev = next(
+                (
+                    p
+                    for p in reversed(out)
+                    if not p[3]
+                    and _slug(p[2].predicate) == _slug(o.predicate)
+                    and p[2].destination_local_id == o.destination_local_id
+                ),
+                None,
+            )
+            if prev is not None:
+                prev_end = max(observations[x].end_ms for x in prev[4])
+                start = min(observations[x].start_ms for x in obs)
+                if start - prev_end <= VISUAL_MERGE_GAP_MS:
+                    prev[4].extend(x for x in obs if x not in prev[4])
+                    diag(
+                        "resolution.visual_occurrence_merged",
+                        "adjacent visual-only repeats merged",
+                        [prev[2].local_id, o.local_id],
+                        Severity.info,
+                    )
+                    continue
+        prev = out[-1] if out else None
+        if (
+            prev is not None
+            and cl
+            and prev[3]
+            and _slug(prev[2].predicate) == _slug(o.predicate)
+            and o.input_local_ids
+            and sorted(prev[2].input_local_ids) == sorted(o.input_local_ids)
+            and not any(
+                _REPEAT_CUE.search(speech_text.get(s.evidence_id, "")) for c in cl for s in claims[c].sources
+            )
+            and prev[2].execution_status == o.execution_status
+            and not any(m.amount.basis != "unknown" for m in o.movements)
+            and t0 - prev[0] <= REPEAT_MERGE_GAP_MS
+        ):
+            # the cook restating one action ("इलायची डाल रही हूँ … कूट के डाली हूँ") is one step
+            prev[3].extend(c for c in cl if c not in prev[3])
+            prev[4].extend(x for x in obs if x not in prev[4])
+            diag(
+                "resolution.repeat_merged",
+                "near-identical adjacent occurrence merged",
+                [prev[2].local_id, o.local_id],
+                Severity.info,
+            )
+            continue
+        out.append((t0, i, o, cl, list(obs)))
+    return out
+
+
+def _hedged(c: Claim, q):
+    """Exact or counted amounts said with a hedge ("1/2 कप के जैसा", "lagbhag") become approximate."""
+    from andaaz.extraction import hedge_word
+
+    word = hedge_word(c.original_text)
+    if word is None:
+        return q
+    if q.kind == "exact":
+        return QApprox(
+            value=q.value, unit=q.unit, qualifier=word if word.isascii() else "about", sources=q.sources
+        )
+    if q.kind == "household_count" and not q.qualifier:
+        return q.model_copy(update={"qualifier": word if word.isascii() else "about"})
+    return q
+
+
+def _bind_lone_remainder(a: Action, mentions: list[Claim], actions: list[Action], by_id, diag) -> None:
+    """ "Baaki aakhir mein" with no ingredient named: when exactly one batch has a declared stock, the
+    rest is the rest of that batch (anything else stays an open question)."""
+    rem = next(
+        (
+            c
+            for c in mentions
+            if isinstance(c.quantity, QRelative)
+            and isinstance(c.quantity.expr, ExprUnresolved)
+            and (c.quantity.expr.note or "").startswith(REMAINDER_NOTE)
+        ),
+        None,
+    )
+    if rem is None or _claim_ingredients(rem):
+        return
+    stocked = {m.batch_ref for x in actions for m in x.movements if m.role in STOCK_ROLES}
+    if len(stocked) != 1:
+        return
+    batch = next(iter(stocked))
+    if batch not in by_id:
+        return
+    a.movements.append(
+        Movement(
+            id=f"{a.id}:m1",
+            batch_ref=batch,
+            destination_ref=a.destination_id,
+            role=QuantityRole.use,
+            amount=QRelative(
+                expr=ExprRemainder(batch_ref=batch, before_action=a.id), sources=rem.quantity.sources
+            ),
+            claim_ids=[rem.id],
+            evidence_ids=list(rem.quantity.sources),
+        )
+    )
+    if batch not in a.input_entity_ids:
+        a.input_entity_ids.append(batch)
+    diag(
+        "resolution.remainder_bound",
+        "the rest refers to the only batch with a declared amount",
+        [a.id, batch],
+        Severity.info,
+    )
+
+
+def _call_off_plans(
+    actions: list[Action], claims: dict[str, Claim], by_id: dict[str, Entity], claim_time, diag
+) -> None:
+    """ "चीनी हम हल्का सा ही डालेंगे" then later "चीनी मैं नहीं एड कर रही हूँ": a plan to add X followed by
+    a statement that X is not being added is a plan called off, not a step plus a contradiction."""
+    order = {c.id: claim_time(c.id) for c in claims.values()}
+    for c in claims.values():
+        if c.kind != ClaimKind.prohibition and c.modality != Modality.negated:
+            continue
+        if c.context != ClaimContext.current_batch or (c.predicate and base_verb(c.predicate) != "add"):
+            continue
+        names = {n for _, ns in _claim_ingredients(c) for n in ns}
+        if not names:
+            continue
+        for a in actions:
+            if a.execution_status != ExecutionStatus.planned or not a.claim_ids:
+                continue
+            batches = {m.batch_ref for m in a.movements} | set(a.input_entity_ids)
+            if not any(_entity_names(by_id[b]) & names for b in batches if b in by_id):
+                continue
+            if max(order.get(x, -1) for x in a.claim_ids) >= order.get(c.id, -1):
+                continue  # only a later refusal calls a plan off
+            a.execution_status = ExecutionStatus.negated
+            a.execution_basis = [*a.execution_basis, "denied"]
+            a.movements = []
+            if c.id not in a.claim_ids:
+                a.claim_ids.append(c.id)
+                a.evidence_ids = list(dict.fromkeys(a.evidence_ids + [s.evidence_id for s in c.sources]))
+            diag("resolution.plan_called_off", "a later refusal calls off the planned addition", [a.id, c.id])
+
+
+REMOVAL_VERBS = {"remove", "discard", "throw", "throw away", "scoop out", "deseed", "peel off"}
+
+
+def _no_reuse_after_removal(actions: list[Action], by_id: dict[str, Entity], claim_time, diag) -> None:
+    """Seeds scooped out of a papaya are not added or ground later: a removed ingredient that a
+    later action uses again is a mis-link, so that later use is unlinked (and reported)."""
+
+    def start(a: Action) -> int:
+        if a.event_bounds_ms:
+            return a.event_bounds_ms[0]
+        return min((claim_time(c) for c in a.claim_ids), default=0)
+
+    removed: dict[str, int] = {}
+    for a in sorted(actions, key=start):
+        if base_verb(a.predicate) in REMOVAL_VERBS:
+            for e in a.input_entity_ids:
+                if e in by_id and by_id[e].kind in INGREDIENT_KINDS:
+                    removed.setdefault(e, start(a))
+            continue
+        hit = [
+            e
+            for e in a.input_entity_ids + [m.batch_ref for m in a.movements]
+            if e in removed and start(a) >= removed[e]
+        ]
+        if not hit:
+            continue
+        a.input_entity_ids = [e for e in a.input_entity_ids if e not in hit]
+        a.movements = [m for m in a.movements if m.batch_ref not in hit]
+        diag(
+            "resolution.removed_entity_reused",
+            "an ingredient removed earlier was linked to a later use; link dropped",
+            [a.id, *sorted(set(hit))],
+        )
+
+
+def base_verb(predicate: str) -> str:
+    from andaaz.render import base_phrase
+
+    return base_phrase(predicate.strip().lower().replace("_", " "))
+
+
+def harden_graph(
+    rid: str,
+    actions: list[Action],
+    entities: list[Entity],
+    claims: dict[str, Claim],
+    effective: dict[str, str | None],
+    diag,
+    claim_time=None,
+    speech_text: dict[str, str] | None = None,
+) -> tuple[list[Entity], list[FieldDecision]]:
+    """Guards applied to every proposal:
+
+    1. vessels and tools are never a movement's batch: reroute to the occurrence's ingredient, else drop;
+    2. a movement without an amount takes the amount its own claims state (hedges kept);
+       an executed addition with a stated amount but no movement gets one;
+    3. every ingredient named by a claim of an occurring action exists as an ingredient entity.
+    """
+    entities = list(entities)
+    by_id = {e.id: e for e in entities}
+    speech_text = speech_text or {}
+
+    def find_ingredient(names: set[str]) -> Entity | None:
+        for e in entities:
+            if e.kind in INGREDIENT_KINDS and _entity_names(e) & names:
+                return e
+        return None
+
+    def new_ingredient(label: str, names: set[str], sources: list[str]) -> Entity:
+        base = f"{rid}:{_slug(label)}"
+        n = 1
+        while f"{base}-{n}" in by_id:
+            n += 1
+        ent = Entity(
+            id=f"{base}-{n}",
+            kind=EntityKind.ingredient_batch,
+            label=label,
+            raw_terms=sorted(names - {_norm_name(label)}),
+            sources=sources,
+        )
+        entities.append(ent)
+        by_id[ent.id] = ent
+        return ent
+
+    def mention_claims(a: Action) -> list[Claim]:
+        out = []
+        for cid in a.claim_ids:
+            eff = effective.get(cid) or cid
+            c = claims.get(eff)
+            if (
+                c is not None
+                and c.kind in MENTION_KINDS
+                and c.context == ClaimContext.current_batch
+                and c.quantity_role not in {QuantityRole.other, QuantityRole.habit}
+            ):
+                out.append(c)
+        return out
+
+    for a in actions:
+        if a.execution_status not in EXECUTION_EVIDENCE:
+            continue
+        mentions = mention_claims(a)
+        # guard 3: ingredients named by the occurrence's claims exist as entities and inputs
+        for c in mentions:
+            for label, names in _claim_ingredients(c):
+                ent = find_ingredient(names)
+                if ent is None:
+                    ent = new_ingredient(label, names, [s.evidence_id for s in c.sources])
+                    diag(
+                        "resolution.ingredient_entity_added",
+                        "claimed ingredient had no entity",
+                        [a.id, ent.id],
+                        Severity.info,
+                    )
+                if ent.id not in a.input_entity_ids:
+                    a.input_entity_ids.append(ent.id)
+        ingredients_here = [
+            by_id[x] for x in a.input_entity_ids if x in by_id and by_id[x].kind in INGREDIENT_KINDS
+        ]
+
+        # guard 1: vessels and tools are places and utensils, not ingredients
+        kept: list[Movement] = []
+        for m in a.movements:
+            if m.role == QuantityRole.starting_stock and m.amount.kind == "unknown":
+                diag(
+                    "resolution.unknown_stock_dropped",
+                    "an opening stock with no amount says nothing",
+                    [m.id],
+                    Severity.info,
+                )
+                continue
+            ent = by_id.get(m.batch_ref)
+            if ent is not None and ent.kind in VESSEL_KINDS:
+                own = [
+                    e
+                    for c in mentions
+                    for _, names in _claim_ingredients(c)
+                    if c.id in m.claim_ids or not m.claim_ids
+                    for e in [find_ingredient(names)]
+                    if e is not None
+                ]
+                target = (own or ingredients_here or [None])[0]
+                if target is None:
+                    diag(
+                        "resolution.vessel_batch_dropped",
+                        f"movement on {ent.kind.value} '{ent.label}' "
+                        "with no ingredient to reroute to was dropped",
+                        [m.id, ent.id],
+                    )
+                    continue
+                m.destination_ref = m.destination_ref or (
+                    ent.id if ent.kind == EntityKind.container else None
+                )
+                if ent.kind == EntityKind.container and a.destination_id is None:
+                    a.destination_id = ent.id
+                m.batch_ref = target.id
+                diag(
+                    "resolution.vessel_batch_rerouted",
+                    f"movement on '{ent.label}' rerouted to '{target.label}'",
+                    [m.id, ent.id, target.id],
+                    Severity.info,
+                )
+            if (
+                any(k.batch_ref == m.batch_ref and k.role == m.role for k in kept)
+                and m.amount.kind == "unknown"
+            ):
+                diag(
+                    "resolution.duplicate_movement",
+                    "repeated movement of one batch merged",
+                    [m.id],
+                    Severity.info,
+                )
+                continue
+            kept.append(m)
+        a.movements = kept
+
+        # guard 2: carry a spoken amount into a movement that has none
+        def stated(c: Claim):
+            q = c.quantity
+            if q is None or q.kind in {"unknown", "relative", "condition"}:
+                return None
+            if c.quantity_role in {QuantityRole.habit, QuantityRole.other}:
+                return None
+            return q
+
+        for m in a.movements:
+            if m.amount.kind != "unknown" or m.role in STOCK_ROLES:
+                continue
+            if "correction" in (m.amount.reason or ""):
+                continue  # a conflict stays visible; never paper over it with an earlier claim
+            batch = by_id.get(m.batch_ref)
+            names = _entity_names(batch) if batch else set()
+            single = len({x.batch_ref for x in a.movements}) == 1
+            for c in mentions:
+                q = stated(c)
+                ings = _claim_ingredients(c)
+                if effective.get(c.id) != c.id:
+                    continue
+                if q is None or not (any(n & names for _, n in ings) or (not ings and single)):
+                    continue
+                m.amount = _hedged(c, q)
+                m.claim_ids = list(dict.fromkeys(m.claim_ids + [c.id]))
+                m.evidence_ids = list(dict.fromkeys(m.evidence_ids + list(q.sources)))
+                diag(
+                    "resolution.amount_from_claim",
+                    "movement took the amount its claim states",
+                    [m.id, c.id],
+                    Severity.info,
+                )
+                break
+        if not a.movements and not a.is_summary and a.execution_status != ExecutionStatus.negated:
+            _bind_lone_remainder(a, mentions, actions, by_id, diag)
+        if not a.movements and not a.is_summary and a.execution_status != ExecutionStatus.negated:
+            for c in mentions:
+                q = stated(c)
+                ings = _claim_ingredients(c)
+                if q is None or len(ings) != 1 or c.quantity_role not in {None, QuantityRole.use}:
+                    continue
+                ent = find_ingredient(ings[0][1])
+                if ent is None:
+                    continue
+                mid = f"{a.id}:m{len(a.movements) + 1}"
+                a.movements.append(
+                    Movement(
+                        id=mid,
+                        batch_ref=ent.id,
+                        destination_ref=a.destination_id,
+                        amount=_hedged(c, q),
+                        role=QuantityRole.use,
+                        claim_ids=[c.id],
+                        evidence_ids=list(q.sources),
+                    )
+                )
+                diag(
+                    "resolution.movement_from_claim",
+                    "stated amount of an occurring addition became a movement",
+                    [mid, c.id],
+                    Severity.info,
+                )
+                break
+
+    if claim_time is not None:
+        _call_off_plans(actions, claims, by_id, claim_time, diag)
+        _no_reuse_after_removal(actions, by_id, claim_time, diag)
+    live = [a for a in actions if a.execution_status != ExecutionStatus.negated]
+    used = {x for a in live for x in a.input_entity_ids + a.output_entity_ids} | {
+        m.batch_ref for a in live for m in a.movements
+    }
+    # evidence that supports something other than a prohibition or a refusal
+    called_off = {c for a in actions if a.execution_status == ExecutionStatus.negated for c in a.claim_ids}
+    positive_ev = {
+        s.evidence_id
+        for c in claims.values()
+        if c.kind in MENTION_KINDS
+        and c.modality != Modality.negated
+        and c.context == ClaimContext.current_batch
+        and c.id not in called_off
+        for s in c.sources
+    }
+    spoken_names = {
+        n
+        for c in claims.values()
+        if c.kind in MENTION_KINDS
+        and c.modality != Modality.negated
+        and c.id not in called_off
+        and c.context == ClaimContext.current_batch
+        for _, names in _claim_ingredients(c)
+        for n in names
+    }
+    moved = {m.batch_ref for a in live for m in a.movements}
+
+    def keep(e: Entity) -> bool:
+        if e.kind not in INGREDIENT_KINDS or e.id in moved:
+            return True
+        if _is_pronoun(e.label):
+            return False
+        if e.id in used:
+            return bool(_entity_names(e) & spoken_names)
+        # an unused entity is an ingredient line only when the cook names it outside a prohibition;
+        # a material the camera described ("yellow granules") is not an ingredient of its own
+        if _entity_names(e) & spoken_names:
+            return True
+        # the cook said the word inside an action mention the model summarised differently ("… ये हम घी")
+        said = [speech_text.get(x, "") for x in e.sources if x in positive_ev]
+        terms = [t for t in e.raw_terms if t and not t.isascii()]
+        return any(t in text for t in terms for text in said)
+
+    kept_entities = []
+    for e in entities:
+        if keep(e):
+            kept_entities.append(e)
+        else:
+            diag(
+                "resolution.ingredient_entity_dropped",
+                f"'{e.label}' is only refused, prohibited or a pronoun; not an ingredient line",
+                [e.id],
+                Severity.info,
+            )
+    gone = {e.id for e in entities} - {e.id for e in kept_entities}
+    for a in actions:
+        a.input_entity_ids = [x for x in a.input_entity_ids if x not in gone]
+        a.output_entity_ids = [x for x in a.output_entity_ids if x not in gone]
+        a.movements = [m for m in a.movements if m.batch_ref not in gone]
+    field_decisions = [fd for a in actions for m in a.movements if (fd := _field_decision(m)) is not None]
+    return kept_entities, field_decisions
 
 
 def _field_decision(mv: Movement) -> FieldDecision | None:
     q = mv.amount
     if q.kind == "household_count" and q.verified_capacity is None:
-        return FieldDecision(subject_id=mv.id, field="absolute_amount", status=LinkStatus.unresolved,
-                             value_origin="none", missing_evidence=[f"{q.unit} capacity"],
-                             stop_reason="household count without calibration")
+        return FieldDecision(
+            subject_id=mv.id,
+            field="absolute_amount",
+            status=LinkStatus.unresolved,
+            value_origin="none",
+            missing_evidence=[f"{q.unit} capacity"],
+            stop_reason="household count without calibration",
+        )
     if q.kind in {"qualitative", "unknown"}:
-        return FieldDecision(subject_id=mv.id, field="absolute_amount", status=LinkStatus.unresolved,
-                             value_origin="none", missing_evidence=["measurement"])
+        return FieldDecision(
+            subject_id=mv.id,
+            field="absolute_amount",
+            status=LinkStatus.unresolved,
+            value_origin="none",
+            missing_evidence=["measurement"],
+        )
     return None
 
 
@@ -755,14 +1713,20 @@ def _merge_repeated_declarations(stock_actions: dict[str, list[Action]], diag) -
                 other.movements = [m for m in other.movements if m is not mv]
                 first_mv.claim_ids = list(dict.fromkeys(first_mv.claim_ids + mv.claim_ids))
                 first_mv.evidence_ids = list(dict.fromkeys(first_mv.evidence_ids + mv.evidence_ids))
-                diag("resolution.repeated_declaration_merged",
-                     "a repeated stock declaration does not reset the batch", [first.id, other.id],
-                     Severity.info)
+                diag(
+                    "resolution.repeated_declaration_merged",
+                    "a repeated stock declaration does not reset the batch",
+                    [first.id, other.id],
+                    Severity.info,
+                )
             else:
-                diag("resolution.conflicting_stock_declarations", "different opening amounts for one batch",
-                     [batch, first.id, other.id], Severity.error)
-        stock_actions[batch] = [a for a in acts if any(m.role in STOCK_ROLES
-                                                       for m in a.movements)]
+                diag(
+                    "resolution.conflicting_stock_declarations",
+                    "different opening amounts for one batch",
+                    [batch, first.id, other.id],
+                    Severity.error,
+                )
+        stock_actions[batch] = [a for a in acts if any(m.role in STOCK_ROLES for m in a.movements)]
 
 
 def _break_order_cycles(actions: list[Action], diag) -> None:
@@ -787,7 +1751,7 @@ def _find_cycle(by_id: dict[str, Action]) -> list[str] | None:
             if m not in by_id:
                 continue
             if state.get(m) == 1:
-                return stack[stack.index(m):] + [m]
+                return stack[stack.index(m) :] + [m]
             if state.get(m) is None:
                 found = visit(m)
                 if found:
@@ -809,11 +1773,167 @@ def _find_cycle(by_id: dict[str, Action]) -> list[str] | None:
 # ---------------------------------------------------------------------------
 
 
-def resolve_graph(ctx: RunContext, recording: RecordingInput, claims: ClaimSet,
-                  associations: list[Association]) -> Artifact[ActionGraph]:
+_MODALITY_STATUS = {
+    Modality.reported_completed: ExecutionStatus.reported_completed,
+    Modality.observed: ExecutionStatus.observed,
+    Modality.announced: ExecutionStatus.planned,
+    Modality.intended: ExecutionStatus.planned,
+    Modality.optional: ExecutionStatus.optional,
+    Modality.conditional: ExecutionStatus.conditional,
+    Modality.negated: ExecutionStatus.negated,
+}
+
+
+def _is_stock_claim(c: Claim) -> bool:
+    return (
+        c.kind in {ClaimKind.inventory, ClaimKind.initial_state}
+        and c.context == ClaimContext.current_batch
+        and c.quantity_role in STOCK_ROLES
+        and c.quantity is not None
+        and c.quantity.kind in {"exact", "approximate", "range", "household_count"}
+        and len(_claim_ingredients(c)) == 1
+    )
+
+
+def _is_occurrence_claim(c: Claim) -> bool:
+    return (
+        c.kind in {ClaimKind.action_mention, ClaimKind.instruction}
+        and c.context == ClaimContext.current_batch
+        and bool(c.predicate)
+        and c.modality in _MODALITY_STATUS
+    )
+
+
+def fallback_proposal(claims: ClaimSet) -> RGraph:
+    """Conservative graph when the model returns nothing: one occurrence per action claim, one entity
+    per named ingredient, a use movement only for transfers whose claim names one ingredient."""
+    from andaaz.render import is_transfer
+
+    entities: dict[str, REntity] = {}
+    occurrences: list[ROccurrence] = []
+    for n, c in enumerate(claims.claims):
+        if _is_stock_claim(c):
+            label, _ = _claim_ingredients(c)[0]
+            key = _norm_name(label)
+            if key not in entities:
+                entities[key] = REntity(
+                    local_id=f"e{len(entities) + 1}",
+                    kind=EntityKind.ingredient_batch,
+                    label=label,
+                    claim_ids=[c.id],
+                )
+            occurrences.append(
+                ROccurrence(
+                    local_id=f"o{n}",
+                    predicate="take",
+                    claim_ids=[c.id],
+                    execution_status=ExecutionStatus.reported_completed,
+                    movements=[
+                        RMovement(
+                            batch_local_id=entities[key].local_id,
+                            role=c.quantity_role.value,
+                            amount=RAmount(basis="claim", claim_id=c.id),
+                        )
+                    ],
+                )
+            )
+            continue
+        if not _is_occurrence_claim(c):
+            continue
+        ings = _claim_ingredients(c)
+        locals_ = []
+        for label, _names in ings:
+            key = _norm_name(label)
+            if key not in entities:
+                entities[key] = REntity(
+                    local_id=f"e{len(entities) + 1}",
+                    kind=EntityKind.ingredient_batch,
+                    label=label,
+                    claim_ids=[c.id],
+                )
+            locals_.append(entities[key].local_id)
+        movements = []
+        if is_transfer(c.predicate or "") and len(locals_) == 1:
+            basis = "claim" if c.quantity is not None else "unknown"
+            movements.append(
+                RMovement(
+                    batch_local_id=locals_[0],
+                    role="use",
+                    amount=RAmount(
+                        basis=basis,
+                        claim_id=c.id if basis == "claim" else None,
+                        reason=None if basis == "claim" else "not stated",
+                    ),
+                )
+            )
+        occurrences.append(
+            ROccurrence(
+                local_id=f"o{n}",
+                predicate=c.predicate or "do",
+                claim_ids=[c.id],
+                execution_status=_MODALITY_STATUS[c.modality],
+                input_local_ids=locals_,
+                movements=movements,
+            )
+        )
+    return RGraph(entities=list(entities.values()), occurrences=occurrences)
+
+
+def cover_unplaced_claims(proposal: RGraph, claims: ClaimSet, diags: list[Diagnostic]) -> RGraph:
+    """An action claim the model placed nowhere still becomes an occurrence of its own (when the
+    model placed some): nothing the cook said they did disappears from the steps."""
+    if not proposal.occurrences:
+        return proposal
+    covered = {c for o in proposal.occurrences for c in o.claim_ids}
+    loose = [
+        c for c in claims.claims if (_is_occurrence_claim(c) or _is_stock_claim(c)) and c.id not in covered
+    ]
+    if not loose:
+        return proposal
+    extra = fallback_proposal(ClaimSet(claims=loose))
+    names = {}
+    for e in proposal.entities:
+        for n in {_norm_name(e.label), *(_norm_name(t) for t in e.raw_terms)}:
+            names.setdefault(n, e.local_id)
+    remap, entities = {}, list(proposal.entities)
+    for e in extra.entities:
+        hit = names.get(_norm_name(e.label))
+        if hit:
+            remap[e.local_id] = hit
+        else:
+            remap[e.local_id] = f"u-{e.local_id}"
+            entities.append(e.model_copy(update={"local_id": remap[e.local_id]}))
+    occs = list(proposal.occurrences)
+    for o in extra.occurrences:
+        occs.append(
+            o.model_copy(
+                update={
+                    "local_id": f"u-{o.local_id}",
+                    "input_local_ids": [remap[x] for x in o.input_local_ids],
+                    "movements": [
+                        m.model_copy(update={"batch_local_id": remap[m.batch_local_id]}) for m in o.movements
+                    ],
+                }
+            )
+        )
+    diags.append(
+        Diagnostic(
+            code="resolution.unplaced_claims_covered",
+            severity=Severity.info,
+            message=f"{len(loose)} action claim(s) the model left out became occurrences",
+            ids=[c.id for c in loose],
+            stage=Stage.resolution,
+        )
+    )
+    return proposal.model_copy(update={"entities": entities, "occurrences": occs})
+
+
+def resolve_graph(
+    ctx: RunContext, recording: RecordingInput, claims: ClaimSet, associations: list[Association]
+) -> Artifact[ActionGraph]:
     if ctx.model is None:
         raise ModelError("resolve_graph needs a model client (FixtureClient in offline mode)")
-    prompt = load_prompt(PROMPT_NAME)
+    prompt = load_prompt(PROMPT_NAME, PROMPT_VERSION)
     request = build_request(recording, claims, associations)
     diags: list[Diagnostic] = []
     model_id = None
@@ -821,9 +1941,26 @@ def resolve_graph(ctx: RunContext, recording: RecordingInput, claims: ClaimSet,
         proposal, resp = ctx.model.complete_json(request, RGraph)
         model_id = resp.model_id
     except ModelError as exc:
-        diags.append(Diagnostic(code="resolution.failed", severity=Severity.error,
-                                message=f"resolution call failed: {str(exc)[:200]}", stage=Stage.resolution))
+        diags.append(
+            Diagnostic(
+                code="resolution.failed",
+                severity=Severity.error,
+                message=f"resolution call failed: {str(exc)[:200]}",
+                stage=Stage.resolution,
+            )
+        )
         proposal = RGraph()
+    proposal = cover_unplaced_claims(proposal, claims, diags)
+    if not proposal.occurrences and any(_is_occurrence_claim(c) for c in claims.claims):
+        diags.append(
+            Diagnostic(
+                code="resolution.fallback_graph",
+                severity=Severity.warning,
+                message="model proposed no occurrences; built one per action claim in code",
+                stage=Stage.resolution,
+            )
+        )
+        proposal = fallback_proposal(claims)
     graph, d = build_graph(recording, claims, associations, proposal)
     env = ctx.envelope(Stage.resolution, model_id=model_id, prompt_version=prompt.id)
     return Artifact[ActionGraph](envelope=env, payload=graph, diagnostics=diags + d)

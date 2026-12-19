@@ -436,18 +436,23 @@ def test_order_cycles_are_broken():
         },
     )
     assert sum(len(x.before_ids) for x in graph.actions) == 1
-    assert "resolution.order_cycle" in codes
+    # the backwards edge goes: the timeline guard removes it before cycle breaking would
+    assert {"resolution.order_cycle", "resolution.order_dropped"} & set(codes)
 
 
-def test_failed_resolution_call_returns_empty_graph(tmp_path):
+def test_failed_resolution_call_falls_back_to_one_occurrence_per_action_claim(tmp_path):
     from andaaz.model import ModelError
 
     rec = speech_recording("ghee daala")
     client = CannedClient({"resolution": [ModelError("timeout")]})
-    art = resolve_graph(
-        make_ctx(tmp_path, client, RID), rec, ClaimSet(claims=[mk("S1:1", "S1", "ghee daala")]), []
-    )
-    assert art.payload.actions == [] and art.diagnostics[0].code == "resolution.failed"
+    arg = {"role": "ingredient", "text": "ghee", "normalized": "ghee"}
+    claim = mk("S1:1", "S1", "ghee daala", arguments=[arg])
+    art = resolve_graph(make_ctx(tmp_path, client, RID), rec, ClaimSet(claims=[claim]), [])
+    codes = [d.code for d in art.diagnostics]
+    assert codes[:2] == ["resolution.failed", "resolution.fallback_graph"]
+    [act] = art.payload.actions
+    assert act.claim_ids == [f"{RID}:c:S1:1"] and act.execution_status.value == "reported_completed"
+    assert [e.label for e in art.payload.entities] == ["ghee"]
 
 
 def test_pass1_placeholder_survives_when_no_batch_is_given():

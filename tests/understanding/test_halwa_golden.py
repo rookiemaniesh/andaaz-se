@@ -118,7 +118,7 @@ def test_worked_output(pipeline):
     # ordering: set aside -> first ghee -> sauté -> milk -> rest of ghee
     assert texts.index(aside.beginner_wording) < texts.index(first.beginner_wording) \
         < texts.index(saute.beginner_wording) < texts.index(rest.beginner_wording)
-    milk = _step(r, r"Pour milk")
+    milk = _step(r, r"Pour the milk")
     assert milk.replay == [] and "No verified clip for this step." in milk.unavailable_reasons
 
     ghee = next(i for i in r.ingredients if i.name == "ghee")
