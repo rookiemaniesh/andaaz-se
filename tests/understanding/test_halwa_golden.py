@@ -100,9 +100,9 @@ def test_worked_output(pipeline):
     assert any("no conversion to grams" in u for u in first.unresolved)
     assert first.replay and first.replay[0].association_id == "halwa-01:as:1"
 
-    saute = _step(r, r"Sauté the grated carrots until the rawness reduces")
+    saute = _step(r, r"Sauté the grated carrots (in the pan )?until the rawness reduces")
     assert saute.beginner_wording.startswith(
-        "Sauté the grated carrots until the rawness reduces. Keep sugar out at this stage.")
+        "Sauté the grated carrots in the pan until the rawness reduces. Keep sugar out at this stage.")
     assert saute.stop_condition is not None and saute.stop_condition.status == "desired"
     assert saute.beginner_checks == [
         "Suggested beginner check (not from the cook): notice whether the raw carrot smell has faded."]
