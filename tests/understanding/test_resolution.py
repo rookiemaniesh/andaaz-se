@@ -413,7 +413,7 @@ def test_correction_chain_is_followed_and_competition_flagged():
     }
     graph, codes = build(rec, [c1, c2, c3], proposal)
     assert graph.actions[0].movements[0].amount.value == 4
-    assert sum(1 for e in graph.edges if e.type == "supersedes") == 2
+    assert not [e for e in graph.edges if e.type == "supersedes"]  # all claims sit in one occurrence
     # two corrections of the same claim without precedence -> no exact amount
     c3b = mk("S3:1", "S3", "teen nahi chaar", kind="correction", quantity=hh(4, ev="S3"))
     proposal["corrections"] = [{"claim_id": c3b.id, "supersedes_claim_id": c1.id}]

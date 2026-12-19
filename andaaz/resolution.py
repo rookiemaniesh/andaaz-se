@@ -25,9 +25,13 @@ Graph encoding consumed by the replay engine (see ``andaaz/replay.py``):
 - "The rest" is ``QRelative(ExprRemainder(batch_ref, before_action=<this action>))``; "half of it"
   is ``QRelative(ExprScale(0.5, ExprRef(batch_ref, version=...)))``.
 - Movements on ``planned``/``optional``/``conditional`` actions describe the instruction plan; the
-  engine must not debit them. ``negated`` actions and summaries carry no movements.
-- Corrections are ``supersedes`` edges from the correcting claim to the corrected claim; movement
-  amounts already use the effective claim. Claims support actions through ``supports`` edges and
+  engine never debits them. Habitual amounts keep role ``habit``. Household counts carry a
+  ``tool_ref`` (observed track, else ``cook-<tool>``). Occurrence-level alternatives use
+  ``{"id": ..., "active": [action ids]}``. ``negated`` actions and summaries carry no movements.
+- Movement amounts already use the effective (latest valid) claim of a correction chain; Pass 1
+  links stay on ``Claim.corrects``. When the correcting and corrected claims sit in different
+  occurrences, ``Edge(type="supersedes", src=NEW_ACTION, dst=OLD_ACTION)`` retires the old one.
+  Claims support actions through ``supports`` edges and
   children point to summaries through ``part_of`` edges. Order is ``Action.before_ids``.
 """
 
@@ -37,6 +41,8 @@ import json
 import re
 from collections import defaultdict
 from typing import Literal
+
+from pydantic import Field
 
 from andaaz.extraction import QUALIFIER_KINDS, REFERENCE_NOTE, REMAINDER_NOTE
 from andaaz.model import ModelError, ModelRequest
@@ -80,9 +86,12 @@ from andaaz.schemas import (
 )
 
 PROMPT_NAME = "resolution"
-MOVEMENT_ROLES = Literal["starting_stock", "use", "reserve", "release", "refill", "remaining", "total_used"]
+MOVEMENT_ROLES = Literal[
+    "starting_stock", "declared_total", "use", "reserve", "release", "refill", "remaining", "total_used"
+]
 CHECK_ROLES = {QuantityRole.remaining, QuantityRole.total_used}
 NO_DEBIT_STATUSES = {ExecutionStatus.negated}
+STOCK_ROLES = {QuantityRole.starting_stock, QuantityRole.declared_total}
 _CURRENCY = {"rs", "rs.", "rupee", "rupees", "rupaye", "rupaya", "inr", "₹", "रुपये", "रुपए", "paisa", "paise"}
 
 
@@ -155,6 +164,9 @@ class RAlternative(Strict):
 
 
 class RUncertainty(Strict):
+    kind: Literal["occurrence", "identity", "referent", "amount", "order", "other"] = Field(
+        "other", description="'occurrence' when the alternatives differ in which occurrences happened "
+        "(one pour vs two); each alternative then lists exactly the occurrences active under it.")
     description: str
     affected_occurrence_local_ids: list[str] = []
     affected_claim_ids: list[str] = []
@@ -437,11 +449,11 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
             continue
         corr_pairs.append((rc.claim_id, rc.supersedes_claim_id,
                            [s.evidence_id for s in claims[rc.claim_id].sources]))
-    for new, old, srcs in dict.fromkeys((n, o, tuple(s)) for n, o, s in corr_pairs):
+    for new, old, _srcs in dict.fromkeys((n, o, tuple(s)) for n, o, s in corr_pairs):
         if new not in superseded_by[old]:
             superseded_by[old].append(new)
-            edges.append(Edge(src=new, dst=old, type=EdgeType.supersedes, sources=list(srcs)))
     effective = _effective_claims(claims, superseded_by, diag)
+    claim_pairs = [(new, old) for old, news in superseded_by.items() for new in news]
 
     # ---- occurrences ----------------------------------------------------
     supported_assoc = [a for a in associations if a.status == LinkStatus.supported]
@@ -538,6 +550,13 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
             edges.append(Edge(src=c, dst=aid, type=EdgeType.supports,
                               sources=[s.evidence_id for s in claims[c].sources]))
     action_by_id = {a.id: a for a in actions}
+    # a correction whose claims sit in different occurrences supersedes the older occurrence
+    owner = {c: a.id for a in actions for c in a.claim_ids}
+    for new, old in claim_pairs:
+        a_new, a_old = owner.get(new), owner.get(old)
+        if a_new and a_old and a_new != a_old:
+            edges.append(Edge(src=a_new, dst=a_old, type=EdgeType.supersedes,
+                              sources=[s.evidence_id for s in claims[new].sources]))
 
     # ---- children, ordering ---------------------------------------------
     for _, _, o, _, _ in occ_first:
@@ -562,12 +581,12 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
     stock_actions: dict[str, list[Action]] = defaultdict(list)
     for a in actions:
         for m in a.movements:
-            if m.role == QuantityRole.starting_stock:
+            if m.role in STOCK_ROLES:
                 stock_actions[m.batch_ref].append(a)
     _merge_repeated_declarations(stock_actions, diag)
     for a in actions:
         for m in a.movements:
-            if m.role == QuantityRole.starting_stock:
+            if m.role in STOCK_ROLES:
                 continue
             for s in stock_actions.get(m.batch_ref, []):
                 if s.id != a.id and a.id not in s.before_ids:
@@ -580,9 +599,20 @@ def build_graph(recording: RecordingInput, claim_set: ClaimSet, associations: li
         uid = f"{rid}:unc:{n}"
         dep_actions = [act_map[x] for x in u.affected_occurrence_local_ids if x in act_map]
         dep_claims = [c for c in u.affected_claim_ids if c in claims]
-        alts = [{"label": a.label, "description": a.description,
-                 "action_ids": [act_map[x] for x in a.occurrence_local_ids if x in act_map]}
-                for a in u.alternatives]
+        alts = []
+        used_ids: set[str] = set()
+        for a in u.alternatives:
+            alt_id = _slug(a.label).replace("-", "_")
+            while alt_id in used_ids:
+                alt_id += "_x"
+            used_ids.add(alt_id)
+            alt = {"id": alt_id, "label": a.label, "description": a.description}
+            ids = [act_map[x] for x in a.occurrence_local_ids if x in act_map]
+            if u.kind == "occurrence":
+                alt["active"] = ids  # replay applies an action only under alternatives naming it
+            elif ids:
+                alt["action_ids"] = ids
+            alts.append(alt)
         if not alts:
             continue
         uncertainties.append(UncertaintyRecord(id=uid, description=u.description, alternatives=alts,
@@ -640,9 +670,13 @@ def _build_movement(m: RMovement, mid: str, aid: str, action_claims: list[str], 
                 diag("resolution.not_an_amount", "a price, rate or other non-ingredient figure cannot be "
                      "an ingredient amount", [mid, eff])
                 return None
-            if src.context != ClaimContext.current_batch or src.quantity_role == QuantityRole.habit:
+            if src.quantity_role == QuantityRole.habit or src.context == ClaimContext.habitual:
+                diag("resolution.habit_amount", "habitual amount kept with role habit (no ledger effect)",
+                     [mid, eff], Severity.info)
+                role = QuantityRole.habit
+            elif src.context != ClaimContext.current_batch:
                 diag("resolution.non_current_amount",
-                     "habitual or hypothetical amounts cannot move stock", [mid, eff])
+                     "hypothetical or other-recipe amounts cannot move stock", [mid, eff])
                 return None
             amount = src.quantity
             if amount is None:
@@ -681,6 +715,12 @@ def _build_movement(m: RMovement, mid: str, aid: str, action_claims: list[str], 
             tool = amount.tool_ref or next((observations[o].tool_track for o in extra
                                             if observations[o].tool_track), None)
             amount = amount.model_copy(update={"sources": amount.sources + extra, "tool_ref": tool})
+    if isinstance(amount, QHouseholdCount) and amount.tool_ref is None:
+        # name the utensil so the engine combines counts of the same tool and nothing else
+        tool_arg = next((arg.normalized or arg.text for c in support_claims for arg in claims[c].arguments
+                         if arg.role == "tool"), None)
+        unit = amount.unit.removesuffix("ful") if amount.unit.endswith("ful") else amount.unit
+        amount = amount.model_copy(update={"tool_ref": f"cook-{_slug(tool_arg or unit)}"})
     ev_ids = list(dict.fromkeys(m_evidence + list(amount.sources)))
     return Movement(id=mid, batch_ref=batch, source_ref=ent_ref(m.source_local_id, f"{mid} source"),
                     destination_ref=ent_ref(m.destination_local_id, f"{mid} destination"), amount=amount,
@@ -708,9 +748,9 @@ def _merge_repeated_declarations(stock_actions: dict[str, list[Action]], diag) -
         if len(acts) < 2:
             continue
         first = acts[0]
-        first_mv = next(m for m in first.movements if m.role == QuantityRole.starting_stock)
+        first_mv = next(m for m in first.movements if m.role in STOCK_ROLES)
         for other in acts[1:]:
-            mv = next(m for m in other.movements if m.role == QuantityRole.starting_stock)
+            mv = next(m for m in other.movements if m.role in STOCK_ROLES)
             if _same_amount(first_mv.amount, mv.amount):
                 other.movements = [m for m in other.movements if m is not mv]
                 first_mv.claim_ids = list(dict.fromkeys(first_mv.claim_ids + mv.claim_ids))
@@ -721,7 +761,7 @@ def _merge_repeated_declarations(stock_actions: dict[str, list[Action]], diag) -
             else:
                 diag("resolution.conflicting_stock_declarations", "different opening amounts for one batch",
                      [batch, first.id, other.id], Severity.error)
-        stock_actions[batch] = [a for a in acts if any(m.role == QuantityRole.starting_stock
+        stock_actions[batch] = [a for a in acts if any(m.role in STOCK_ROLES
                                                        for m in a.movements)]
 
 
