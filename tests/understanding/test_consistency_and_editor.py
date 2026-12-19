@@ -131,7 +131,14 @@ def test_steps_follow_video_time_and_coating_follows_shaping():
 
 
 def _editor_case(
-    tmp_path, texts, step_claims, editor_reply, extra_claims=(), ingredients=("papaya",), statuses=None
+    tmp_path,
+    texts,
+    step_claims,
+    editor_reply,
+    extra_claims=(),
+    ingredients=("papaya",),
+    statuses=None,
+    raw_terms=None,
 ):
     rec = speech_recording(*[f"line {i}" for i in range(1, 8)])
     claims = [c for cs in step_claims for c in cs] + list(extra_claims)
@@ -161,7 +168,14 @@ def _editor_case(
         recording_id="t-01",
         steps=steps,
         ingredients=[
-            IngredientLine(batch_id=f"b{i}", name=n, total=QUnknown(), display="?", provenance="spoken")
+            IngredientLine(
+                batch_id=f"b{i}",
+                name=n,
+                raw_terms=(raw_terms or {}).get(n, []),
+                total=QUnknown(),
+                display="?",
+                provenance="spoken",
+            )
             for i, n in enumerate(ingredients)
         ],
     )
@@ -340,3 +354,90 @@ def test_a_place_phrase_is_not_a_step_object():
     from andaaz.render import _tidy_objects
 
     assert _tidy_objects(["the stuck in jar", "the sugar"]) == ["the sugar"]
+
+
+# ---- round 4: neighbours, pronouns, melting, empty amounts -------------------------------------------
+
+
+def test_neighbouring_same_verb_steps_merge_with_the_editor_off(tmp_path):
+    cs = [_claim(f"c{i}", f"S{i}", "cook", [("mixture", "mixture", "mixture")]) for i in range(1, 6)]
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        [
+            "Cook the mixture.",
+            "Cook down the mixture.",
+            "Cook the mixture until it thickens.",
+            "Add the coconut.",
+            "Add the coconut.",
+        ],
+        [[c] for c in cs],
+        None,
+        ingredients=("coconut",),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Cook down the mixture.",
+        "Cook the mixture until it thickens.",
+        "Add the coconut.",
+        "Add the coconut.",
+    ]
+    assert set(recipe.steps[0].action_ids) == {"a1", "a2"} and "editor.adjacent_merged" in codes
+
+
+def test_melt_it_reads_as_the_cited_ingredient(tmp_path):
+    add = _claim("c1", "S1", "add", [("ingredient", "gud", "jaggery"), ("ingredient", "nariyal", "coconut")])
+    reply = {"steps": [{"text": "Add the coconut to the jaggery and melt it.", "sources": ["D1"]}]}
+    recipe, codes, _ = _editor_case(
+        tmp_path, ["Add the coconut and the jaggery."], [[add]], reply, ingredients=("coconut", "jaggery")
+    )
+    assert recipe.steps[0].beginner_wording == "Add the coconut to the jaggery and melt the jaggery."
+    assert "editor.pronoun_resolved" in codes
+
+
+def test_a_melt_step_comes_from_the_cooks_words_only(tmp_path):
+    add = _claim("c1", "S1", "add", [("ingredient", "gud", "jaggery")])
+    melted = _claim("c9", "S2", "cook", [], text="गुड़ पिघल गया", kind=ClaimKind.outcome)
+    shape = _claim("c2", "S3", "shape", [("other", "laddoo", "balls")])
+    texts = ["Add the jaggery.", "Shape the mixture into balls."]
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        texts,
+        [[add], [shape]],
+        None,
+        extra_claims=[melted],
+        ingredients=("jaggery", "coconut"),
+        raw_terms={"jaggery": ["गुड़"]},
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Add the jaggery.",
+        "Melt the jaggery.",
+        "Shape the mixture into balls.",
+    ]
+    assert recipe.steps[1].field_evidence["editor_claim"] == ["S2"]
+    recipe, codes, _ = _editor_case(
+        tmp_path, texts, [[add], [shape]], None, ingredients=("jaggery", "coconut")
+    )
+    assert "Melt the jaggery." not in [s.beginner_wording for s in recipe.steps]
+
+
+def test_resolution_prefers_the_reading_that_places_more_real_claims():
+    from andaaz.resolution import RGraph, ROccurrence, choose_reading
+
+    def occ(lid, *cids):
+        return ROccurrence(
+            local_id=lid, predicate="x", claim_ids=list(cids), execution_status="reported_completed"
+        )
+
+    greedy = RGraph(occurrences=[occ("o1", "c1"), occ("o2", "c2", "ghost")])
+    other = RGraph(occurrences=[occ("o1", "c1"), occ("o2", "c2"), occ("o3", "c3")])
+    graph, agreed, total = choose_reading([greedy, other], {"c1", "c2", "c3"})
+    assert graph is other and (agreed, total) == (2, 3)
+    assert choose_reading([greedy, greedy.model_copy()], {"c1", "c2"})[0] is greedy  # tie: the greedy one
+
+
+def test_a_bracketed_note_stays_on_its_word(tmp_path):
+    c = _claim("c1", "S1", "add", [("ingredient", "chini", "sugar")])
+    reply = {"steps": [{"text": "Add [[Q1]] of sugar.", "sources": ["D1"]}]}
+    recipe, codes, _ = _editor_case(
+        tmp_path, ["Add the sugar (“हल्का सा”; amount not specified)."], [[c]], reply, ingredients=("sugar",)
+    )
+    assert recipe.steps[0].beginner_wording == "Add the sugar (“हल्का सा”; amount not specified)."
