@@ -111,10 +111,14 @@ class Verification:
         """Observation IDs of the claim's single supported specific link, else ``None``."""
         for fd in self.field_decisions:
             if (
-                fd.subject_id == claim_id
-                and fd.field.startswith("demonstration")
-                and (question is None or fd.field == f"demonstration:{question}")
-            ) and fd.status == S and fd.value:
+                (
+                    fd.subject_id == claim_id
+                    and fd.field.startswith("demonstration")
+                    and (question is None or fd.field == f"demonstration:{question}")
+                )
+                and fd.status == S
+                and fd.value
+            ):
                 return list(fd.value)
         return None
 
@@ -617,6 +621,9 @@ def _combine(fields: dict[str, FieldEval]) -> tuple[LinkStatus, list[str]]:
     return UN, issues
 
 
+TIMING_CUES = ("adjoins", "first compatible", "accompanies", "event-time")
+
+
 def _eval_occurrence(idx, cand, q, rec, cfg, stage_updates) -> CandidateEval:
     v = idx.visual[cand.observation_ids[0]]
     fields: dict[str, FieldEval] = {}
@@ -628,8 +635,14 @@ def _eval_occurrence(idx, cand, q, rec, cfg, stage_updates) -> CandidateEval:
         fields["ingredient"] = fe
     if rec:
         occ = _occurrence_field(idx, v, rec, cfg, stage_updates)
-        if not rec.ingredients and rec.family == "transfer" and occ.status == S and len(occ.support) < 2:
-            # nothing to check identity against: one timing cue cannot pick the event
+        timing_only = all(any(k in f.fact for k in TIMING_CUES) for f in occ.support)
+        if (
+            not rec.ingredients
+            and rec.family == "transfer"
+            and occ.status == S
+            and (len(occ.support) < 2 or timing_only)
+        ):
+            # nothing to check identity against: timing alone cannot pick the event
             occ = FieldEval(
                 "occurrence",
                 NR,
