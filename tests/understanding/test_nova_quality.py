@@ -368,7 +368,9 @@ def test_a_plan_and_its_execution_are_one_step():
 
 
 def test_a_second_addition_said_with_aur_stays():
-    kept = _merge(("reported_completed", "aata daala"), ("reported_completed", "aur aata daala"))
+    kept = _merge(
+        ("reported_completed", "chawal ka aata daala"), ("reported_completed", "aur chawal ka aata daala")
+    )
     assert len(kept) == 2
 
 
@@ -423,3 +425,11 @@ def test_pointing_word_without_an_object_becomes_a_referring_argument():
     resolve_referents([a, c], {"S1": 0, "S2": 4000}, set())
     arg = c.arguments[0]
     assert arg.referring and arg.normalized == "cardamom" and arg.referent.basis == "coreference"
+
+
+def test_combination_parts_and_the_dish_food_are_ingredients():
+    from andaaz.render import _dish_food, _food_parts
+
+    assert _food_parts("custard powder milk") == ["custard powder", "milk"]
+    assert _dish_food("Papaya ka halwa (papaya halwa)") == "papaya"
+    assert _dish_food("Untitled recipe") is None

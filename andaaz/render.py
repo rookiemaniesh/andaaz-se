@@ -504,7 +504,15 @@ def _spoken_ingredients(claims: list[Claim], superseded: set[str]):
             continue
         for x in c.arguments:
             n = (x.normalized or "").strip().lower()
-            if x.role != "ingredient" or argument_refers(x) or not n or not n.isascii() or len(n.split()) > 3:
+            if x.role not in {"ingredient", "mixture"} or argument_refers(x) or not n or not n.isascii():
+                continue
+            if x.role == "mixture" or re.search(r"\b(with|and)\b", n):
+                # "custard powder milk" / "milk with custard powder": its named parts are ingredients
+                for part in _food_parts(n):
+                    if part not in refused:
+                        out.setdefault(part, c)
+                continue
+            if len(n.split()) > 3:
                 continue
             toks = set(n.split())
             if (
@@ -519,6 +527,58 @@ def _spoken_ingredients(claims: list[Claim], superseded: set[str]):
                 continue  # combinations, "contents of the jar", and water are not ingredient lines here
             out.setdefault(n, c)
     return list(out.items())
+
+
+_KNOWN_FOODS = None
+
+
+def _food_parts(name: str) -> list[str]:
+    """Known food names inside a combination, longest first: "custard powder milk" → custard powder, milk."""
+    global _KNOWN_FOODS
+    if _KNOWN_FOODS is None:
+        from andaaz.lexicon import FOODS
+
+        _KNOWN_FOODS = sorted({en.lower() for _, en in FOODS.values()} | EXTRA_FOODS, key=len, reverse=True)
+    found, rest = [], f" {name.lower()} "
+    for f in _KNOWN_FOODS:
+        if f" {f} " in rest:
+            found.append(f)
+            rest = rest.replace(f" {f} ", " ")
+    return found
+
+
+EXTRA_FOODS = {
+    "custard powder",
+    "milk",
+    "sugar",
+    "ghee",
+    "jaggery",
+    "rice flour",
+    "cardamom",
+    "batasha",
+    "papaya",
+    "coconut",
+    "butter",
+    "water",
+    "salt",
+    "semolina",
+    "flour",
+    "condensed milk",
+    "milk powder",
+}
+
+
+def _dish_food(title: str | None) -> str | None:
+    """ "Papaya ka halwa (papaya halwa)": the food the dish is named after."""
+    from andaaz.lexicon import DISH_WORDS
+
+    m = re.search(r"\(([^()]+)\)\s*$", title or "")
+    if not m:
+        return None
+    dish = {w.lower() for w in DISH_WORDS} | {str(v).lower() for v in DISH_WORDS.values()}
+    words = [w for w in m.group(1).lower().split() if w not in dish]
+    parts = _food_parts(" ".join(words))
+    return parts[0] if parts else None
 
 
 def _listed(name: str, lines: list[IngredientLine]) -> bool:
@@ -1471,6 +1531,14 @@ def render_recipe(
             step_for_action[a.id] = prev
             order -= 1
             continue
+        earlier = next(
+            (x for x in steps if shaped and main_sentence.get(x.id, "").lower() == sentence.lower()), None
+        )
+        if earlier is not None:
+            _absorb(earlier, step)  # "balls bana liye … sab laddoo ready": shaping is one step
+            step_for_action[a.id] = earlier
+            order -= 1
+            continue
         main_sentence[sid] = sentence
         main_parts[sid] = (verb, list(objects))
         step_for_action[a.id] = step
@@ -1642,6 +1710,21 @@ def render_recipe(
                 ids=[c.id],
                 stage=Stage.render,
             )
+        )
+
+    # the food the dish is named after is an ingredient even when the cook only points at it
+    main = _dish_food(recipe_title(recording, [i.name for i in ingredient_lines], claims))
+    if main and main != "water" and not _listed(main, ingredient_lines):
+        ingredient_lines.insert(
+            0,
+            IngredientLine(
+                batch_id=f"{recording.recording_id}:dish:{re.sub(r'[^a-z0-9]+', '-', main)}",
+                name=main,
+                total=QUnknown(reason="total not stated"),
+                display="total not stated",
+                provenance="spoken",
+                notes=["named in the dish's name; the cook points to it without naming it in a step"],
+            ),
         )
 
     # ---- history ------------------------------------------------------------------

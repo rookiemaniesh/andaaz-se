@@ -1599,11 +1599,20 @@ def merge_restatements(actions, edges, uncertainties, entity_by_id, claims, evid
         }
 
     def says_again(a) -> bool:
-        return any(
-            _AGAIN.search(claims[c].original_text) or _REPEAT_CUE.search(claims[c].original_text)
-            for c in a.claim_ids
-            if c in claims
-        )
+        """ "dobara / more / phir se" anywhere, or "aur <ingredient>" ("aur ghee daala"); a sentence that
+        merely starts with "aur" is not a second addition."""
+        for cid in a.claim_ids:
+            c = claims.get(cid)
+            if c is None:
+                continue
+            if _AGAIN.search(c.original_text):
+                return True
+            for x in c.arguments:
+                if x.role in {"ingredient", "portion"} and x.text.strip():
+                    rx = rf"(?<![\w\u0900-\u097F])(aur|और)\s+(\S+\s+)?{re.escape(x.text.strip())}"
+                    if re.search(rx, c.original_text, re.I):
+                        return True
+        return False
 
     def special(a) -> bool:  # stock declarations, remainders and relative amounts are their own steps
         return any(m.role != QuantityRole.use or m.amount.kind == "relative" for m in a.movements)
@@ -1613,7 +1622,7 @@ def merge_restatements(actions, edges, uncertainties, entity_by_id, claims, evid
     for i, a in enumerate(order):
         if a.id in gone or a.is_summary or a.execution_status == ExecutionStatus.negated:
             continue
-        for b in order[i + 1 : i + 4]:
+        for b in order[i + 1 :]:
             if b.id in gone or b.is_summary or b.execution_status == ExecutionStatus.negated:
                 continue
             if base_verb(a.predicate) != base_verb(b.predicate) or start(b) - start(a) > RESTATE_GAP_MS:
