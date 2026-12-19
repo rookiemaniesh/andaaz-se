@@ -51,6 +51,13 @@ _OBJECT = re.compile(
 )
 
 
+# "yellow fruit, likely a mango": the appearance is evidence, the guess is not
+_GUESS = re.compile(
+    r"[,;(]?\s*\b(likely|possibly|probably|maybe|perhaps|appears to be|looks like|which looks|resembl\w*)\b",
+    re.I,
+)
+
+
 def _diag(code: str, message: str, ids: list[str] | None = None, sev: Severity = Severity.info) -> Diagnostic:
     return Diagnostic(code=code, severity=sev, message=message, ids=ids or [], stage=Stage.inspection)
 
@@ -84,7 +91,10 @@ def fill_step(step: RecipeStep, obs: ObservationEvidence, name: str | None) -> s
     if name:
         what = f"the {name}"
     elif obs.material_description:
-        what = f"the {obs.material_description.strip().rstrip('.').lower()} (not named by the cook)"
+        looks = _GUESS.split(obs.material_description.strip())[0].strip(" ,.;").lower()
+        if not looks:
+            return None
+        what = f"the {looks} (not named by the cook)"
     else:
         return None
     new, n = _OBJECT.subn(what, step.beginner_wording, count=1)
