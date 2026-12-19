@@ -31,12 +31,34 @@ export function setAuthToken(token: string | null): void {
   authToken = token
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+export interface AuthHandlers {
+  /** A current access token, refreshed if it is about to expire. */
+  getToken: () => Promise<string | null>
+  /** Forces a refresh after a 401; returns the new token or null. */
+  refresh: () => Promise<string | null>
+}
+
+let authHandlers: AuthHandlers | null = null
+export function setAuthHandlers(handlers: AuthHandlers | null): void {
+  authHandlers = handlers
+}
+
+async function send(path: string, init: RequestInit, token: string | null): Promise<Response> {
   const headers = new Headers(init.headers)
   headers.set('Accept', 'application/json')
   if (init.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
-  if (authToken) headers.set('Authorization', `Bearer ${authToken}`)
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers })
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  return fetch(`${API_BASE}${path}`, { ...init, headers })
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const token = authHandlers ? await authHandlers.getToken() : authToken
+  let res = await send(path, init, token)
+  if (res.status === 401 && authHandlers && token) {
+    // The token may have expired or been revoked: refresh once and retry.
+    const fresh = await authHandlers.refresh()
+    if (fresh) res = await send(path, init, fresh)
+  }
   if (!res.ok) {
     let detail = res.statusText
     try {
@@ -45,6 +67,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     } catch {
       // body was not JSON; keep the status text
     }
+    if (res.status === 401) detail = 'Please sign in to continue.'
     throw new ApiError(detail || `Request failed (${res.status})`, res.status)
   }
   return (await res.json()) as T

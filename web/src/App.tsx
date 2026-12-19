@@ -2,6 +2,8 @@ import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Landing } from './pages/Landing'
 import { DemoRecipePage, RunRecipePage, StaticRecipePage } from './pages/RecipePage'
+import { RequireAuth } from './auth/RequireAuth'
+import { SignInPage } from './pages/SignInPage'
 import { RunStatusPage, UploadPage } from './pages/UploadPage'
 
 function NotFound() {
@@ -24,7 +26,15 @@ const router = createBrowserRouter(
         { index: true, element: <Landing /> },
         { path: 'demo', element: <DemoRecipePage /> },
         { path: 'demo/:name', element: <StaticRecipePage /> },
-        { path: 'upload', element: <UploadPage /> },
+        {
+          path: 'upload',
+          element: (
+            <RequireAuth>
+              <UploadPage />
+            </RequireAuth>
+          ),
+        },
+        { path: 'signin', element: <SignInPage /> },
         { path: 'r/:recordingId/:runId', element: <RunRecipePage /> },
         { path: 'r/:recordingId/:runId/status', element: <RunStatusPage /> },
         { path: '*', element: <NotFound /> },
