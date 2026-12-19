@@ -364,3 +364,20 @@ def test_milestone_none_when_nothing_before(synth, make_ctx, anchor):
     m = ingest_recording(ctx, synth["cfr"]).payload
     ix = index_recording(ctx, m, rate_fps=2.0).payload
     assert retrieve_milestone(ctx, anchor, ix, m) is None
+
+
+def test_merge_recording_keeps_all_modalities():
+    from andaaz.media_pipeline import merge_recording
+    from andaaz.schemas import GapEvidence, SourceManifest
+
+    m = SourceManifest(recording_id="r", original_ref="k", content_sha256="0" * 64, duration_ms=9000,
+                       has_audio=True)
+    speech = RecordingInput(recording_id="r", evidence=[SpeechEvidence(id="S1", start_ms=10, end_ms=900,
+                                                                       text="x")])
+    disc = RecordingInput(recording_id="r", evidence=[ObservationEvidence(
+        id="VD-1", start_ms=5, end_ms=50, origin="visual_discovery")])
+    ix = FrameIndex(recording_id="r", rate_fps=2.0, frames=[],
+                    gaps=[GapEvidence(id="G-cut-1", start_ms=0, end_ms=2, gap_kind="cut")])
+    rec = merge_recording(m, speech, ix, disc)
+    assert [e.id for e in rec.evidence] == ["G-cut-1", "VD-1", "S1"]
+    assert rec.duration_ms == 9000

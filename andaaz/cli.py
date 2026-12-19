@@ -2,6 +2,8 @@
 
     andaaz run tests/fixtures/halwa-01/recording.json --fixtures tests/fixtures/model_responses
     andaaz run <recording.json> --fixtures <dir> --live --profile winterhacks3   # call and record
+    andaaz run-video <video> --recording-id papaya-01 --live --profile winterhacks3 \
+        --bucket <transcribe-bucket>                                         # media + text pipeline
 
 Artifacts are written through ``LocalStore`` under ``--out`` (default ``work``). Only IDs, counts,
 diagnostic codes and token usage are printed; transcript text stays in the artifacts.
@@ -59,6 +61,45 @@ def _run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_video(args: argparse.Namespace) -> int:
+    from andaaz.media_pipeline import run_media_pipeline
+    from andaaz.speech.transcribe import TranscribeConfig
+
+    raw = json.loads(Path(args.transcript_raw).read_text(encoding="utf-8")) if args.transcript_raw else None
+    session = None
+    if args.live:
+        import boto3
+
+        from andaaz.bedrock import BedrockClient
+
+        session = boto3.Session(profile_name=args.profile, region_name=args.region)
+        client = RecordingFixtureClient(Path(args.fixtures), live=BedrockClient(session=session),
+                                        record=True)
+    else:
+        client = FixtureClient(Path(args.fixtures))
+        if raw is None:
+            print("offline run-video needs --transcript-raw (recorded Transcribe JSON)", file=sys.stderr)
+            return 2
+    ctx = RunContext(recording_id=args.recording_id, run_id=args.run_id, store=LocalStore(Path(args.out)),
+                     model=client, offline=not args.live)
+    cfg = TranscribeConfig(bucket=args.bucket) if args.bucket else None
+    media = run_media_pipeline(ctx, Path(args.video), transcribe_cfg=cfg, session=session, raw_transcript=raw,
+                               rate_fps=args.rate_fps, title=args.title)
+    kinds: dict[str, int] = {}
+    for e in media.recording.evidence:
+        kinds[e.kind] = kinds.get(e.kind, 0) + 1
+    print("evidence:", json.dumps(kinds, sort_keys=True))
+    print(f"recording: {Path(args.out) / ctx.run_key('recording.json')}")
+    result = run_text_pipeline(ctx, media.recording, [], wording_pass=args.wording)
+    p = result.recipe.payload
+    print(f"recipe: {Path(args.out) / result.keys['recipe']}")
+    print(f"claims={len(result.claims.payload.claims)} actions={len(result.graph.payload.actions)} "
+          f"steps={len(p.steps)} open_issues={len(p.open_issues)} partial={p.partial}")
+    for run in client.usage():
+        print("usage:", run.model_dump_json())
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="andaaz")
     sub = ap.add_subparsers(dest="command", required=True)
@@ -73,7 +114,23 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--out", default="work")
     run.add_argument("--run-id", default="local")
     run.add_argument("--wording", action="store_true", help="optional verified wording pass")
+    rv = sub.add_parser("run-video", help="video -> transcribe + discovery -> text pipeline")
+    rv.add_argument("video")
+    rv.add_argument("--recording-id", required=True)
+    rv.add_argument("--title", default=None)
+    rv.add_argument("--live", action="store_true", help="call AWS and record responses")
+    rv.add_argument("--profile", default=None)
+    rv.add_argument("--region", default="us-east-1")
+    rv.add_argument("--bucket", default=None, help="private us-east-1 bucket for Transcribe input/output")
+    rv.add_argument("--transcript-raw", default=None, help="recorded Transcribe JSON (skips the live job)")
+    rv.add_argument("--fixtures", default="work/model_responses")
+    rv.add_argument("--rate-fps", type=float, default=2.0)
+    rv.add_argument("--out", default="work")
+    rv.add_argument("--run-id", default="local")
+    rv.add_argument("--wording", action="store_true")
     args = ap.parse_args(argv)
+    if args.command == "run-video":
+        return _run_video(args)
     return _run(args)
 
 
