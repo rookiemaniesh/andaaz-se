@@ -25,13 +25,13 @@ function Field({
   const id = useId()
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block font-semibold text-ink">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-ink">
         {label}
       </label>
       <input
         id={id}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="h-12 w-full rounded-2xl border-2 border-line bg-surface px-4 text-ink placeholder:text-muted focus:border-carrot focus:outline-none"
+        className="input"
         {...input}
       />
       {hint && (
@@ -45,7 +45,7 @@ function Field({
 
 function LinkButton({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="tap rounded-full px-1 font-bold text-carrot-ink underline decoration-2 underline-offset-4">
+    <button type="button" onClick={onClick} className="tap rounded-full px-1 font-semibold text-carrot-ink underline decoration-1 underline-offset-4">
       {children}
     </button>
   )
@@ -148,20 +148,21 @@ export function SignInPage() {
   const t = TITLES[mode]
 
   return (
-    <div className="mx-auto max-w-md px-4 py-10">
+    <div>
+    <div className="enter mx-auto max-w-md px-4 py-12 sm:py-16">
       <p className="eyebrow">Your account</p>
-      <h1 className="mt-1 text-[2.2rem]">{t.title}</h1>
+      <h1 className="mt-3 text-[1.75rem] sm:text-[2.9rem]">{t.title}</h1>
       <p className="mt-2 text-ink-2">{t.intro}</p>
 
       {(mode === 'signin' || mode === 'signup') && (
-        <div role="group" aria-label="Account" className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1">
+        <div role="group" aria-label="Account" className="mt-6 grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1 ring-1 ring-line">
           {(['signin', 'signup'] as const).map((m) => (
             <button
               key={m}
               type="button"
               aria-pressed={mode === m}
               onClick={() => go(m)}
-              className={`tap rounded-full font-bold ${mode === m ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-surface'}`}
+              className={`tap rounded-full text-[0.95rem] font-semibold transition-colors duration-200 ${mode === m ? 'bg-ink text-bg' : 'text-ink-2 hover:text-ink'}`}
             >
               {m === 'signin' ? 'Sign in' : 'Create account'}
             </button>
@@ -171,7 +172,7 @@ export function SignInPage() {
 
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
         {notice && (
-          <p role="status" className="rounded-2xl bg-turmeric-soft p-3 text-ink">
+          <p role="status" className="pop-in rounded-lg border border-turmeric/40 bg-turmeric-soft p-3 text-ink">
             {notice}
           </p>
         )}
@@ -209,7 +210,7 @@ export function SignInPage() {
           />
         )}
         {error && (
-          <p role="alert" className="rounded-2xl border-2 border-chili bg-chili-soft p-3 text-ink">
+          <p role="alert" className="rounded-lg border border-chili bg-chili-soft p-3 text-ink">
             {error}
           </p>
         )}
@@ -223,6 +224,7 @@ export function SignInPage() {
         {mode === 'confirm' && <LinkButton onClick={resend}>Send a new code</LinkButton>}
         {mode !== 'signin' && <LinkButton onClick={() => go('signin')}>Back to sign in</LinkButton>}
       </div>
+    </div>
     </div>
   )
 }

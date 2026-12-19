@@ -8,8 +8,9 @@ import { RunStatusPage, UploadPage } from './pages/UploadPage'
 
 function NotFound() {
   return (
-    <div className="mx-auto max-w-xl px-4 py-20">
-      <h1 className="text-4xl">This page isn’t in the recipe</h1>
+    <div className="enter mx-auto max-w-xl px-4 py-24">
+      <p className="eyebrow">404</p>
+      <h1 className="mt-3 text-[1.75rem]">This page isn’t in the recipe</h1>
       <p className="mt-2 text-ink-2">The link may be old or mistyped.</p>
       <Link to="/" className="btn btn-primary mt-6">
         Back to start

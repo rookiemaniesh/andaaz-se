@@ -75,7 +75,7 @@ export function VideoPlayer({ src, poster, title }: { src: string; poster?: stri
   }
 
   return (
-    <div className="bg-surface shadow-[0_8px_24px_-16px_rgba(0,0,0,0.45)] lg:overflow-hidden lg:rounded-3xl lg:border lg:border-line" onKeyDown={onKeyDown}>
+    <div className="bg-surface shadow-[0_8px_24px_-16px_rgba(0,0,0,0.45)] lg:overflow-hidden lg:rounded-lg lg:border lg:border-line" onKeyDown={onKeyDown}>
       <div className="relative bg-[#120f0d]">
         <video
           ref={attach}
@@ -110,15 +110,15 @@ export function VideoPlayer({ src, poster, title }: { src: string; poster?: stri
       </div>
 
       {loop && (
-        <div className="flex items-center gap-2 bg-turmeric px-3 py-1 text-[#1f1a17]">
+        <div className="flex items-center gap-2 bg-turmeric px-3 py-1 text-[#080a0a]">
           <LoopIcon size={16} className="shrink-0" />
-          <p className="min-w-0 flex-1 truncate text-sm font-bold">
+          <p className="min-w-0 flex-1 truncate text-sm font-semibold">
             Looping: {loop.label} <span className="font-semibold tabular-nums">({formatRange(loop.start_ms, loop.end_ms)})</span>
           </p>
           <button
             type="button"
             onClick={stopLoop}
-            className="tap -my-1 -mr-2 grid place-items-center rounded-full hover:bg-[#1f1a17]/10"
+            className="tap -my-1 -mr-2 grid place-items-center rounded-full hover:bg-[#14211c]/10"
             aria-label="Stop looping"
           >
             <CloseIcon size={18} />
@@ -134,11 +134,11 @@ export function VideoPlayer({ src, poster, title }: { src: string; poster?: stri
           </button>
           <button type="button" onClick={() => nudge(-STEP_MS)} className={`${ctrl} relative`} aria-label="Back 5 seconds">
             <BackIcon size={22} />
-            <span className="absolute text-[0.6rem] font-bold">5</span>
+            <span className="absolute text-[0.6rem] font-semibold">5</span>
           </button>
           <button type="button" onClick={() => nudge(STEP_MS)} className={`${ctrl} relative`} aria-label="Forward 5 seconds">
             <ForwardIcon size={22} />
-            <span className="absolute text-[0.6rem] font-bold">5</span>
+            <span className="absolute text-[0.6rem] font-semibold">5</span>
           </button>
           <div role="group" aria-label="Playback speed" className="ml-1 flex rounded-full bg-surface-2 p-0.5">
             {[0.5, 1].map((r) => (
@@ -147,7 +147,7 @@ export function VideoPlayer({ src, poster, title }: { src: string; poster?: stri
                 type="button"
                 aria-pressed={rate === r}
                 onClick={() => setRate(r)}
-                className={`h-10 min-w-11 rounded-full px-2 text-sm font-bold ${rate === r ? 'bg-ink text-bg' : 'text-ink-2'}`}
+                className={`h-10 min-w-11 rounded-full px-2 text-sm font-semibold ${rate === r ? 'bg-ink text-bg' : 'text-ink-2'}`}
               >
                 {r === 0.5 ? '0.5×' : '1×'}
               </button>

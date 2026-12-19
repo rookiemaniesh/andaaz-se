@@ -21,7 +21,7 @@ export function TimeButton({ ms, label, className = '' }: { ms: number; label?: 
     <button
       type="button"
       onClick={() => seek(ms, { play: true })}
-      className={`tap inline-flex items-center gap-1 rounded-full px-2.5 text-sm font-bold text-carrot-ink tabular-nums hover:bg-carrot-soft ${className}`}
+      className={`tap inline-flex items-center gap-1 rounded-full px-2.5 text-sm font-semibold text-carrot-ink tabular-nums transition-colors hover:bg-carrot-soft ${className}`}
       aria-label={`${label ?? 'Play from'} ${formatTime(ms)}`}
     >
       <PlayIcon size={12} />
@@ -55,7 +55,7 @@ export function EvidenceList({ ids, compact = false }: { ids: string[]; compact?
               <TimeButton ms={entry.start_ms} className="-my-1.5 shrink-0" />
               <div className="min-w-0 flex-1 pt-0.5">
                 <span
-                  className={`mr-1.5 inline-block rounded px-1.5 text-[0.72rem] font-bold tracking-wide uppercase ${KIND_STYLE[entry.kind]}`}
+                  className={`mr-1.5 inline-block rounded px-1.5 text-[0.72rem] font-semibold tracking-wide uppercase ${KIND_STYLE[entry.kind]}`}
                 >
                   {SOURCE_KIND[entry.kind]}
                 </span>
@@ -103,13 +103,13 @@ export function AmountRow({ name, display, provenance, quantity, evidenceIds = [
   const status = resolution?.instructional_status
   const neutral = provenance === 'unresolved'
   return (
-    <div className={`rounded-2xl ${open ? 'bg-surface-2' : ''}`}>
+    <div className={`rounded-lg transition-colors duration-200 ${open ? 'bg-surface-2' : ''}`}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="tap flex w-full items-center gap-x-2.5 rounded-2xl px-2.5 py-1.5 text-left hover:bg-surface-2"
+        className="tap flex w-full items-center gap-x-2.5 rounded-lg px-2.5 py-1.5 text-left transition-colors duration-150 hover:bg-surface-2"
       >
         <span className="min-w-0 flex-1">
           <span className={`block font-semibold text-ink ${size === 'lg' ? 'text-[1.05rem]' : ''}`}>{name}</span>
@@ -117,7 +117,7 @@ export function AmountRow({ name, display, provenance, quantity, evidenceIds = [
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
           <span
-            className={`rounded-lg px-2 py-0.5 text-right font-bold ${
+            className={`rounded-lg px-2 py-0.5 text-right text-[0.95rem] font-semibold ${
               neutral ? 'bg-surface text-muted italic' : 'bg-carrot-soft text-carrot-ink'
             }`}
             data-testid="amount"
@@ -126,7 +126,7 @@ export function AmountRow({ name, display, provenance, quantity, evidenceIds = [
           </span>
           <ProvenanceBadge provenance={provenance} />
         </span>
-        <ChevronIcon size={18} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronIcon size={18} className={`shrink-0 text-muted transition-transform duration-200 ease-out ${open ? 'rotate-180' : ''}`} />
       </button>
       <div id={panelId} role="region" aria-label={`Evidence for ${name}`} hidden={!open} className="px-3 pt-1 pb-3">
         <p className="text-sm text-ink-2">

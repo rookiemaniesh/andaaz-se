@@ -27,7 +27,7 @@ export function ProvenanceBadge({ provenance, className = '' }: { provenance: Pr
   const meta = PROVENANCE[provenance] ?? PROVENANCE.unresolved
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border-[1.5px] px-2 py-0.5 text-[0.78rem] leading-tight font-bold ${TONE[meta.tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[0.74rem] leading-tight font-semibold ${TONE[meta.tone]} ${className}`}
       title={meta.description}
       data-provenance={provenance}
     >
@@ -39,7 +39,7 @@ export function ProvenanceBadge({ provenance, className = '' }: { provenance: Pr
 
 export function SuggestionTag({ children = 'Suggested' }: { children?: ReactNode }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border-[1.5px] border-dashed border-steel px-2 py-0.5 text-[0.75rem] leading-tight font-bold text-ink-2">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-steel px-2 py-0.5 text-[0.74rem] leading-tight font-semibold text-ink-2">
       <span className="text-[0.85rem] leading-none font-bold">~</span>
       {children}
     </span>

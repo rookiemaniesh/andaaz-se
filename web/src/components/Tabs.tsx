@@ -15,7 +15,6 @@ interface Props<K extends string> {
   label: string
 }
 
-
 /** WAI-ARIA tabs with roving focus (arrow keys, Home, End). */
 export function Tabs<K extends string>({ tabs, active, onChange, idBase, label }: Props<K>) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({})
@@ -34,13 +33,7 @@ export function Tabs<K extends string>({ tabs, active, onChange, idBase, label }
     }
   }
   return (
-    <div
-      role="tablist"
-      aria-label={label}
-      onKeyDown={onKeyDown}
-      className="grid gap-1 rounded-full bg-surface-2 p-1"
-      style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
-    >
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-1 border-b border-line">
       {tabs.map((t) => {
         const selected = t.key === active
         return (
@@ -56,19 +49,13 @@ export function Tabs<K extends string>({ tabs, active, onChange, idBase, label }
             aria-controls={panelId(idBase, t.key)}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.key)}
-            className={`tap flex min-w-0 items-center justify-center gap-1.5 rounded-full px-2 text-[0.95rem] font-bold ${
-              selected ? 'bg-ink text-bg' : 'text-ink-2 hover:bg-surface'
+            className={`tap -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 text-[0.9rem] font-medium transition-colors duration-100 ${
+              selected ? 'border-carrot text-ink' : 'border-transparent text-muted hover:text-ink'
             }`}
           >
-            <span className="truncate">{t.label}</span>
+            {t.label}
             {t.count !== undefined && t.count > 0 && (
-              <span
-                className={`grid h-5 min-w-5 place-items-center rounded-full px-1 text-xs ${
-                  selected ? 'bg-turmeric text-[#1f1a17]' : 'bg-surface text-ink-2'
-                }`}
-              >
-                {t.count}
-              </span>
+              <span className="rounded bg-surface-2 px-1.5 text-xs text-ink-2 tabular-nums">{t.count}</span>
             )}
           </button>
         )

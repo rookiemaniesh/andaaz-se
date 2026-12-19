@@ -1,30 +1,19 @@
-export function LogoMark({ size = 36 }: { size?: number }) {
+export function LogoMark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect width="64" height="64" rx="16" fill="var(--carrot)" />
-      <path d="M12 31h40a20 20 0 0 1-40 0z" fill="var(--bg)" />
-      <path d="M8 31h48" stroke="var(--bg)" strokeWidth="4" strokeLinecap="round" />
-      <path
-        d="M27 11c4 4-4 8 0 12M37 11c4 4-4 8 0 12"
-        stroke="var(--turmeric)"
-        strokeWidth="4"
-        fill="none"
-        strokeLinecap="round"
-      />
+      <rect width="64" height="64" rx="14" fill="var(--carrot)" />
+      <path d="M14 33h36a18 18 0 0 1-36 0z" fill="#fff" />
+      <path d="M11 33h42" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+      <path d="M26 13c4 4-4 8 0 12M38 13c4 4-4 8 0 12" stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.7" />
     </svg>
   )
 }
 
 export function Logo() {
   return (
-    <span className="inline-flex items-center gap-2.5">
+    <span className="inline-flex items-center gap-2">
       <LogoMark />
-      <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.35rem] font-bold tracking-tight text-ink">Andaaz Se</span>
-        <span lang="hi" className="font-display text-[0.8rem] font-semibold text-carrot-ink">
-          अंदाज़ से
-        </span>
-      </span>
+      <span className="text-[0.95rem] font-semibold text-ink">Andaaz Se</span>
     </span>
   )
 }
