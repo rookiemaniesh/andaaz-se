@@ -617,3 +617,82 @@ def test_an_unnamed_step_is_named_from_the_video(monkeypatch):
     # "mango" was never said: described, not named
     assert recipe.steps[1].beginner_wording == "Add the yellow chunks (not named by the cook)."
     assert diags[-1].message.startswith("asked 2, named 1, appearance 1, unresolved 0")
+
+
+# ---- round 6: spoken names for looks, folded additions, steady step counts ------------------------------
+
+
+def _frame_answers(monkeypatch, *answers):
+    import andaaz.video.ingest as ingest
+    import andaaz.video.inspect as inspect
+    from andaaz.schemas import FrameSupport, ObservationEvidence
+
+    obs = [
+        [
+            ObservationEvidence(
+                id=f"O-{n}",
+                start_ms=4000,
+                end_ms=5000,
+                origin="inspection",
+                material_description=desc,
+                ingredient_candidates=cands,
+                phase="transfer",
+                visibility="clear",
+                support=[FrameSupport(frame_id="F004500", pts_ms=4500, claim="pouring")],
+            )
+        ]
+        for n, (desc, cands) in enumerate(answers)
+    ]
+    it = iter(obs)
+    monkeypatch.setattr(inspect, "inspect_interval", lambda *a, **k: next(it))
+    monkeypatch.setattr(ingest, "source_path", lambda *a, **k: "/dev/null")
+
+
+def _look_case(monkeypatch, ingredients, others, answer, vague="Put the yellow fruit (unnamed in narration) into the jar."):
+    """``others``: (wording, evidence id) of the steps around the unnamed one, which cites S5."""
+    from andaaz.visual_steps import resolve_vague_steps
+
+    _frame_answers(monkeypatch, answer)
+    rec = speech_recording(*[f"line {i}" for i in range(1, 31)])
+    steps = [
+        RecipeStep(
+            id=f"t-01:step:{i}", order=i, beginner_wording=w, original_wording=[{"evidence_id": ev, "text": "x"}]
+        )
+        for i, (w, ev) in enumerate([*others, (vague, "S5")], 1)
+    ]
+    recipe = RecipeOutput(
+        recording_id="t-01",
+        steps=steps,
+        ingredients=[
+            IngredientLine(batch_id=n, name=n, total=QUnknown(), display="", provenance="spoken")
+            for n in ingredients
+        ],
+    )
+    diags = resolve_vague_steps(
+        SimpleNamespace(offline=False, model=object()),
+        rec,
+        recipe,
+        manifest=SimpleNamespace(duration_ms=120000),
+        index=SimpleNamespace(frames=[1]),
+    )
+    return recipe.steps[-1], diags
+
+
+def test_a_look_that_fits_the_one_ingredient_handled_here_gets_the_spoken_name(monkeypatch):
+    step, diags = _look_case(
+        monkeypatch, ["papaya", "milk"], [("Take the papaya.", "S4")], ("yellow fruit, likely a mango", [])
+    )
+    assert step.beginner_wording == "Put the papaya into the jar."  # said by the cook, seen in the frame
+    assert step.field_evidence["object"] == ["O-0"] and step.milestones[0].label == "Seen: the papaya"
+    assert diags[-1].message.startswith("asked 1, named 1, appearance 0")
+
+
+def test_a_look_stays_a_look_when_it_is_ambiguous_far_away_or_does_not_fit(monkeypatch):
+    look = "Put the yellow fruit (not named by the cook) into the jar."
+    both = [("Take the papaya.", "S4"), ("Take the mango.", "S6")]
+    step, _ = _look_case(monkeypatch, ["papaya", "mango"], both, ("yellow fruit", []))
+    assert step.beginner_wording == look  # two fruits fit: no guess
+    step, _ = _look_case(monkeypatch, ["papaya"], [("Take the papaya.", "S25")], ("yellow fruit", []))
+    assert step.beginner_wording == look  # the papaya is handled a minute later
+    step, _ = _look_case(monkeypatch, ["papaya", "milk"], [("Take the papaya.", "S4")], ("white powder", []))
+    assert "papaya" not in step.beginner_wording  # a white powder is not the papaya
