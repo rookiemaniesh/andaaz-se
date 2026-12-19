@@ -134,7 +134,7 @@
      "translation_en": "I have brought papaya"
     }
    ],
-   "beginner_wording": "Take the papaya. The cook reported doing this.",
+   "beginner_wording": "Take the papaya.",
    "action_ids": [
     "papaya-01:act:S012000:take"
    ],
@@ -142,6 +142,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "reported_completed",
+   "execution_basis": [
+    "reported"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -172,7 +176,7 @@
      "translation_en": "I am removing the whole middle part where the seed is visible"
     }
    ],
-   "beginner_wording": "Remove the middle part and the seed. The cook reported doing this.",
+   "beginner_wording": "Remove the middle part and the seed.",
    "action_ids": [
     "papaya-01:act:S024229:remove"
    ],
@@ -180,6 +184,11 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "reported_completed",
+   "execution_basis": [
+    "reported",
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -210,7 +219,7 @@
      "translation_en": "I have taken a jar and I will put everything in it"
     }
    ],
-   "beginner_wording": "Put everything. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Put everything.",
    "action_ids": [
     "papaya-01:act:S040360:put"
    ],
@@ -218,6 +227,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -252,7 +265,7 @@
      "translation_en": "Do not add water, not a single drop, I will grind it like this"
     }
    ],
-   "beginner_wording": "Grind the mixture. Keep water out at this stage. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Grind the mixture. Keep water out at this stage.",
    "action_ids": [
     "papaya-01:act:S051310:grind"
    ],
@@ -260,6 +273,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -288,7 +305,7 @@
      "translation_en": "Now let's move towards the stove."
     }
    ],
-   "beginner_wording": "Move the mixture. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Move the mixture.",
    "action_ids": [
     "papaya-01:act:S062900:move"
    ],
@@ -296,6 +313,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -321,7 +342,7 @@
      "translation_en": "So look, I took out the cardamom powder and crushed it, these are cardamom pieces, we have ghee I crushed it"
     }
    ],
-   "beginner_wording": "Crush the cardamom powder. The cook reported doing this.",
+   "beginner_wording": "Crush the cardamom powder.",
    "action_ids": [
     "papaya-01:act:S066110:crush"
    ],
@@ -329,6 +350,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "reported_completed",
+   "execution_basis": [
+    "reported"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -359,7 +384,7 @@
      "translation_en": "I will add it"
     }
    ],
-   "beginner_wording": "Add the cardamom powder. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add the cardamom powder.",
    "action_ids": [
     "papaya-01:act:S073699:add"
    ],
@@ -387,6 +412,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -429,7 +458,7 @@
      "translation_en": "And in this, I am adding cardamom powder to get the cardamom flavor, I have added it crushed."
     }
    ],
-   "beginner_wording": "Add the cardamom powder. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add the cardamom powder.",
    "action_ids": [
     "papaya-01:act:S081250:add"
    ],
@@ -457,6 +486,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -490,7 +523,7 @@
      "translation_en": "Do not add water."
     }
    ],
-   "beginner_wording": "Add contents of the jar. Keep water out at this stage. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add contents of the jar. Keep water out at this stage.",
    "action_ids": [
     "papaya-01:act:S087610:add"
    ],
@@ -498,6 +531,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -526,7 +563,7 @@
      "translation_en": "So we will add a little sugar."
     }
    ],
-   "beginner_wording": "Add 1 load of sugar (load size unknown). No weight is given. Shown in the recording.",
+   "beginner_wording": "Add 1 load of sugar (load size unknown).",
    "action_ids": [
     "papaya-01:act:S105019:add"
    ],
@@ -563,6 +600,11 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "observed",
+   "execution_basis": [
+    "observed",
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -606,7 +648,7 @@
      "translation_en": "Now I am adding a little bit of milk to it, about half a cup."
     }
    ],
-   "beginner_wording": "Add 1 load of milk (load size unknown). No weight is given. Shown in the recording.",
+   "beginner_wording": "Add 1 load of milk (load size unknown).",
    "action_ids": [
     "papaya-01:act:S114690:add"
    ],
@@ -643,6 +685,11 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "observed",
+   "execution_basis": [
+    "observed",
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -691,7 +738,7 @@
      "translation_en": "I have added the custard powder milk to it."
     }
    ],
-   "beginner_wording": "Add the custard powder. The cook reported doing this.",
+   "beginner_wording": "Add the custard powder.",
    "action_ids": [
     "papaya-01:act:S126739:add"
    ],
@@ -719,6 +766,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "reported_completed",
+   "execution_basis": [
+    "reported"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -748,7 +799,7 @@
      "translation_en": "I am adding these batasha pieces that are crumbling by hand into it."
     }
    ],
-   "beginner_wording": "Add the batasha. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Add the batasha.",
    "action_ids": [
     "papaya-01:act:S145770:add"
    ],
@@ -776,6 +827,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -807,7 +862,7 @@
      "translation_en": "We still need to dry it further."
     }
    ],
-   "beginner_wording": "Cook down the mixture. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Cook down the mixture.",
    "action_ids": [
     "papaya-01:act:S158699:dry"
    ],
@@ -815,6 +870,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -840,7 +899,7 @@
      "translation_en": "Make it in a thick-bottomed kadhai."
     }
    ],
-   "beginner_wording": "Cook the mixture. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "beginner_wording": "Cook the mixture.",
    "action_ids": [
     "papaya-01:act:S162020:cook"
    ],
@@ -848,6 +907,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "planned",
+   "execution_basis": [
+    "planned"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -867,7 +930,7 @@
    "order": 16,
    "branch_group_id": null,
    "original_wording": [],
-   "beginner_wording": "Add the mixture. Seen in the recording; the cook did not describe it.",
+   "beginner_wording": "Add the mixture.",
    "action_ids": [
     "papaya-01:act:VD-175000-b038-0:add"
    ],
@@ -875,6 +938,10 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "required",
+   "execution_status": "observed",
+   "execution_basis": [
+    "observed"
+   ],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -919,6 +986,8 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "prohibited",
+   "execution_status": null,
+   "execution_basis": [],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -950,6 +1019,8 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "prohibited",
+   "execution_status": null,
+   "execution_basis": [],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,
@@ -981,6 +1052,8 @@
    "prerequisites": [],
    "stop_condition": null,
    "status": "prohibited",
+   "execution_status": null,
+   "execution_basis": [],
    "intended_outcome": null,
    "reported_outcome": null,
    "observed_outcome": null,

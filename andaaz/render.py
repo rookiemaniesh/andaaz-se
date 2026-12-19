@@ -567,32 +567,6 @@ def _is_stock_only(a: Action) -> bool:
     return bool(a.movements) and all(m.role == QuantityRole.starting_stock for m in a.movements)
 
 
-def _status_sentence(a: Action) -> str | None:
-    s = a.execution_status
-    basis = set(a.execution_basis)
-    if s == ExecutionStatus.observed:
-        if "reported" in basis:
-            return "The cook reported doing this, and the recording shows it."
-        if "planned" in basis:
-            return "Shown in the recording."
-        return "Seen in the recording; the cook did not describe it."
-    if s == ExecutionStatus.reported_completed:
-        return "The cook reported doing this."
-    if s == ExecutionStatus.planned:
-        return "The cook described this as a plan; the recording excerpt does not show it being done."
-    if s == ExecutionStatus.optional:
-        return "Optional."
-    if s == ExecutionStatus.conditional:
-        return None  # condition sentence is added separately
-    if s == ExecutionStatus.negated:
-        return "The cook said this was not done."
-    if s == ExecutionStatus.disputed:
-        return "Whether this happened is disputed; see open issues."
-    if s == ExecutionStatus.unknown:
-        return "Whether this happened is not established."
-    return None
-
-
 # ---------------------------------------------------------------------------
 # Names come from words, never from appearance
 # ---------------------------------------------------------------------------
@@ -993,7 +967,6 @@ def render_recipe(
                 objects.append(f"{t.protect(main)} of {label}{paren}")
             if m.amount.kind == "household_count" and m.amount.verified_capacity is None:
                 unit = m.amount.unit
-                caveats.append("No weight is given")
                 unresolved.append(f"{_cap(unit)} capacity unknown; no conversion to grams or millilitres.")
             if m.amount.kind == "qualitative":
                 unresolved.append(f"Amount of {label} given only as {disp}.")
@@ -1163,7 +1136,8 @@ def render_recipe(
         t.add(sentence)
         for caveat in dict.fromkeys(caveats):
             t.add(caveat)
-        status_text = _status_sentence(a)
+        # did / planned / seen is the step's execution_status badge, never a sentence
+        status_text = None
         if a.execution_status == ExecutionStatus.conditional:
             conds = [c.scope.condition for c in mentions if c.scope.condition]
             status_text = (
@@ -1197,6 +1171,8 @@ def render_recipe(
             ingredients=ingredients,
             stop_condition=cue,
             status=status,
+            execution_status=a.execution_status,
+            execution_basis=list(a.execution_basis),
             intended_outcome=a.intended_outcome,
             reported_outcome=a.reported_outcome,
             observed_outcome=a.observed_outcome,

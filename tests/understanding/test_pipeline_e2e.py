@@ -70,7 +70,7 @@ def test_text_pipeline_renders_worked_output(tmp_path):
     )
     rest = texts[-1]
     assert rest.startswith("Add the rest of the original 100 g of ghee into the pan at the end.")
-    assert "plan" in rest and "does not show it being done" in rest
+    assert "plan" not in rest and r.steps[-1].execution_status == "planned"
     assert r.steps[2].beginner_checks[0].startswith("Suggested beginner check (not from the cook)")
 
     # persisted through LocalStore and reloadable

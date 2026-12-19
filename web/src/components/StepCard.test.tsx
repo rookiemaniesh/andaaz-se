@@ -102,4 +102,16 @@ describe('StepCard', () => {
     expect(screen.getByText('Don’t do this yet')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Two spoonfuls of ghee/ })).toBeDisabled()
   })
+
+  it('shows how we know a step happened as icon badges, not text', () => {
+    renderStep({ ...step, execution_status: 'observed', execution_basis: ['observed', 'reported'] })
+    expect(screen.getByRole('img', { name: 'Dadi says she did this' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Seen in the video' })).toBeInTheDocument()
+    expect(screen.queryByText(/reported doing this/i)).toBeNull()
+  })
+
+  it('marks a planned step with a dashed badge', () => {
+    renderStep({ ...step, execution_status: 'planned' })
+    expect(screen.getByTestId('how-plan')).toHaveAccessibleName(/will do this/)
+  })
 })
