@@ -19,45 +19,13 @@ import json
 from pathlib import Path
 
 from andaaz.extraction import extract_claims
-from andaaz.model import FixtureClient, ModelRequest
+from andaaz.pipeline import RecordingFixtureClient
 from andaaz.render import render_recipe
 from andaaz.resolution import resolve_graph
 from andaaz.runtime import LocalStore, RunContext
 from andaaz.schemas import Association, RecordingInput
 
 RESPONSES = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "model_responses"
-
-
-class RecordingJsonClient(FixtureClient):
-    """FixtureClient whose live path goes through ``live.complete_json`` (forced tool + schema).
-
-    ``FixtureClient`` in record mode calls ``live.complete`` and so never sends the JSON schema.
-    This wrapper records the validated tool payload as the response text, in the same file format,
-    so a plain ``FixtureClient`` replays it offline.
-    """
-
-    def complete_json(self, request: ModelRequest, schema):
-        path = self._path(request)
-        if path.exists() or self.live is None:
-            return super().complete_json(request, schema)
-        parsed, resp = self.live.complete_json(request, schema)
-        payload = None
-        for block in (resp.raw or {}).get("output", {}).get("message", {}).get("content", []):
-            if "toolUse" in block:
-                payload = block["toolUse"].get("input")
-        text = json.dumps(payload, ensure_ascii=False) if payload is not None else resp.text
-        self.directory.mkdir(parents=True, exist_ok=True)
-        record = {
-            "text": text,
-            "model_id": resp.model_id,
-            "input_tokens": resp.input_tokens,
-            "output_tokens": resp.output_tokens,
-            "latency_ms": resp.latency_ms,
-            "stop_reason": resp.stop_reason,
-        }
-        path.write_text(json.dumps(record, ensure_ascii=False, indent=1))
-        self._track(request, resp)
-        return parsed, resp
 
 
 def main() -> None:
@@ -76,7 +44,7 @@ def main() -> None:
         from andaaz.bedrock import BedrockClient
 
         live = BedrockClient(profile=args.profile)
-    client = RecordingJsonClient(RESPONSES, live=live, record=live is not None)
+    client = RecordingFixtureClient(RESPONSES, live=live, record=live is not None)
     out = Path(args.out)
     ctx = RunContext(
         recording_id=recording.recording_id,
