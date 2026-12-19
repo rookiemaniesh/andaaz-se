@@ -16,7 +16,7 @@ from andaaz_infra.config import REPO_ROOT
 WEB_DIST = REPO_ROOT / "web" / "dist"
 # Local demo media is not ours to redistribute; the live demo streams from the data bucket via
 # /api/demo + /api/recordings/{rid}/media (see infra/scripts/publish-demo.sh).
-DIST_EXCLUDES = ["demo/*.mp4", "demo/frames/*", "demo/frames", "**/*.mp4"]
+DIST_EXCLUDES = ["demo/*.mp4", "demo/*.jpg", "demo/*.jpeg", "demo/*.png", "demo/frames/*", "demo/frames", "**/*.mp4"]
 
 # SPA fallback on the default (S3) behaviour only, so /api/* errors stay JSON.
 SPA_REWRITE = """
