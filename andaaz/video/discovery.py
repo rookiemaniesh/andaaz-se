@@ -200,8 +200,11 @@ def _normalize_frame_ids(out: DiscoveryOut, by_id: dict[str, FrameRef]) -> None:
     def fix(fid: str) -> str:
         if fid in by_id:
             return fid
-        cand = "F" + fid.strip().lstrip("Ff")
-        return cand if cand in by_id else fid
+        bare = fid.strip().lstrip("Ff")
+        for cand in ("F" + bare, f"F{int(bare):06d}" if bare.isdigit() else None):
+            if cand and cand in by_id:
+                return cand
+        return fid
 
     for ev in out.events:
         ev.start_frame, ev.end_frame = fix(ev.start_frame), fix(ev.end_frame)
