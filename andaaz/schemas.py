@@ -929,6 +929,7 @@ class Movement(Strict):
     destination_ref: Id | None = None
     amount: Quantity
     role: QuantityRole
+    portion: Literal["free", "reserved"] = "free"  # which part of the batch the movement draws on
     claim_ids: list[Id] = []
     evidence_ids: list[Id] = []
     output_version: int | None = None
@@ -995,6 +996,7 @@ class LedgerResult(Strict):
     recording_id: Id
     states: list[BatchState] = []
     applied_movement_ids: list[Id] = []
+    movement_amounts: dict[str, Quantity] = {}  # evaluated amount per applied movement
     skipped_action_ids: dict[str, str] = {}
     unresolved_fields: list[str] = []
     conflicts: list[Diagnostic] = []
@@ -1142,6 +1144,7 @@ for _model in (
     Claim,
     Movement,
     BatchState,
+    LedgerResult,
     IngredientUse,
     IngredientLine,
 ):
