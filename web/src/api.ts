@@ -137,9 +137,17 @@ export function listRecordings(): Promise<RecordingSummary[]> {
   return request<RecordingSummary[]>('/api/recordings')
 }
 
-export function createRecording(input: { title: string; filename: string; content_type: string }): Promise<CreatedRecording> {
+export function createRecording(input: {
+  title: string
+  filename: string
+  content_type: string
+  size_bytes?: number
+}): Promise<CreatedRecording> {
   return request<CreatedRecording>('/api/recordings', { method: 'POST', body: JSON.stringify(input) })
 }
+
+/** Largest upload the backend accepts (kept in step with MAX_UPLOAD_BYTES). */
+export const MAX_UPLOAD_BYTES = 500 * 1024 * 1024
 
 /** PUTs the file to the presigned URL, reporting progress as a 0..1 fraction. */
 export function uploadToPresignedUrl(

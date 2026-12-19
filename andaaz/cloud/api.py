@@ -271,6 +271,14 @@ def list_recordings(event: dict[str, Any], **_: str) -> dict[str, Any]:
                         "status": i.get("status", "created")} for i in out.get("Items", [])])
 
 
+def _max_upload_bytes() -> int:
+    return int(os.environ.get("MAX_UPLOAD_BYTES", str(500 * 1024 * 1024)))
+
+
+def _too_large_message() -> str:
+    return f"videos up to {_max_upload_bytes() // (1024 * 1024)} MB are supported"
+
+
 def create_recording(event: dict[str, Any], **_: str) -> dict[str, Any]:
     sub = _require_user(event)
     data = _body(event)
@@ -282,6 +290,11 @@ def create_recording(event: dict[str, Any], **_: str) -> dict[str, Any]:
         raise HttpError(400, "invalid_content_type", "content_type must be a video/* type")
     if not isinstance(title, str) or len(title) > 200:
         raise HttpError(400, "invalid_title")
+    size = data.get("size_bytes")
+    if size is not None and (isinstance(size, bool) or not isinstance(size, int) or size <= 0):
+        raise HttpError(400, "invalid_size", "size_bytes must be a positive integer")
+    if size is not None and size > _max_upload_bytes():
+        raise HttpError(413, "too_large", _too_large_message())
     ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
     if ext not in VIDEO_EXTENSIONS:
         ext = CONTENT_TYPE_EXT.get(content_type.split(";")[0].strip().lower(), "")
@@ -295,8 +308,10 @@ def create_recording(event: dict[str, Any], **_: str) -> dict[str, Any]:
         "content_type": content_type, "original_key": key, "created_at": now_iso(), "status": "created",
     }, ConditionExpression="attribute_not_exists(recording_id)")
     ttl = int(os.environ.get("UPLOAD_URL_TTL_SECONDS", "900"))
-    url = _s3_presign().generate_presigned_url(
-        "put_object", Params={"Bucket": _bucket(), "Key": key, "ContentType": content_type}, ExpiresIn=ttl)
+    params: dict[str, Any] = {"Bucket": _bucket(), "Key": key, "ContentType": content_type}
+    if size is not None:
+        params["ContentLength"] = size  # signed: S3 rejects a body of any other size
+    url = _s3_presign().generate_presigned_url("put_object", Params=params, ExpiresIn=ttl)
     log.info("recording.created", extra={"recording_id": rid})
     return _json(201, {"recording_id": rid,
                        "upload": {"url": url, "method": "PUT", "headers": {"Content-Type": content_type}}})
@@ -317,6 +332,9 @@ def start_run(event: dict[str, Any], *, rid: str) -> dict[str, Any]:
     key = item.get("original_key") or ""
     if not key or not _exists(key):
         raise HttpError(409, "upload_missing", "upload the video before starting a run")
+    stored = _s3().head_object(Bucket=_bucket(), Key=key).get("ContentLength", 0)
+    if stored > _max_upload_bytes():
+        raise HttpError(413, "too_large", _too_large_message())
     latest = item.get("latest_run_id")
     if latest and item.get("status") in ACTIVE:
         run_item = _runs().get_item(Key={"recording_id": rid, "run_id": latest}).get("Item") or {}
