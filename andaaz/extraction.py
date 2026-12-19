@@ -1063,6 +1063,9 @@ def _majority(values: list, default):
     return best[0] if len(best) >= 2 else default
 
 
+_MELT_QUOTE = re.compile(r"पिघ|pighl|pighal|\bmelt|मेल्ट", re.I)
+
+
 def vote_claims(samples: list[list[_Built]]) -> tuple[list[_Built], list[Diagnostic]]:
     """Keep what independent readings agree on: a claim found by at least 2 of 3 readings (by span
     overlap plus kind and verb or object), with object, quantity and status voted across them. A claim
@@ -1110,7 +1113,10 @@ def vote_claims(samples: list[list[_Built]]) -> tuple[list[_Built], list[Diagnos
         offered = c.modality in {Modality.optional, Modality.conditional} and any(
             x.role == "ingredient" for x in c.arguments
         )
-        if numeric or c.kind == ClaimKind.prohibition or offered:
+        melts = bool(_MELT_QUOTE.search(f"{c.original_text} {c.predicate or ''}")) and any(
+            x.role in {"ingredient", "mixture"} for x in c.arguments
+        )
+        if numeric or c.kind == ClaimKind.prohibition or offered or melts:
             kept.append(rep_b)
             diags.append(
                 _diag(

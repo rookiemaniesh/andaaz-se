@@ -1908,6 +1908,13 @@
  },
  "diagnostics": [
   {
+   "code": "pointing.post_render",
+   "severity": "info",
+   "message": "asked 0, named 0, appearance 0, unresolved 1 (no video for this run)",
+   "ids": [],
+   "stage": "inspection"
+  },
+  {
    "code": "editor.pronoun_resolved",
    "severity": "info",
    "message": "'it' read as 'cardamom powder' from the cited claims",

@@ -136,6 +136,11 @@ def run_text_pipeline(
         ctx, recording, claims.payload, graph.payload, ledger_payload, associations, wording_pass=wording_pass
     )
     from andaaz.editor import run_editor
+    from andaaz.visual_steps import resolve_vague_steps
+
+    recipe.payload.diagnostics = recipe.payload.diagnostics + resolve_vague_steps(
+        ctx, recording, recipe.payload, manifest=manifest, index=frame_index
+    )
 
     recipe.payload.diagnostics = recipe.payload.diagnostics + run_editor(
         ctx, recording, claims.payload, graph.payload, recipe.payload

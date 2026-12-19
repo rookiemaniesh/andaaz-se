@@ -555,3 +555,65 @@ def test_melted_as_an_adjective_still_gets_the_melt_step(tmp_path):
     assert [s.beginner_wording for s in recipe.steps] == [
         "Melt the jaggery, then add the coconut to the melted jaggery."
     ]
+
+
+def test_a_melt_claim_from_one_reading_is_kept():
+    melt = _claim("m", "S3", "melt", [("ingredient", "gud", "jaggery")], text="गुड़ पिघल गया")
+    kept, _ = vote_claims([[_built(melt)], [], []])
+    assert [b.claim.id for b in kept] == ["m"]
+
+
+def test_an_unnamed_step_is_named_from_the_video(monkeypatch):
+    import andaaz.video.ingest as ingest
+    import andaaz.video.inspect as inspect
+    from andaaz.schemas import FrameSupport, ObservationEvidence
+    from andaaz.visual_steps import resolve_vague_steps
+
+    def seen(desc, cands):
+        return ObservationEvidence(
+            id=f"O-{len(desc)}",
+            start_ms=4000,
+            end_ms=5000,
+            origin="inspection",
+            material_description=desc,
+            ingredient_candidates=cands,
+            phase="transfer",
+            visibility="clear",
+            support=[FrameSupport(frame_id="F004500", pts_ms=4500, claim="pouring")],
+        )
+
+    answers = iter([[seen("white powder", ["cardamom powder"])], [seen("yellow chunks", ["mango"])]])
+    monkeypatch.setattr(inspect, "inspect_interval", lambda *a, **k: next(answers))
+    monkeypatch.setattr(ingest, "source_path", lambda *a, **k: "/dev/null")
+    rec = speech_recording("a", "b", "c")
+    recipe = RecipeOutput(
+        recording_id="t-01",
+        ingredients=[
+            IngredientLine(
+                batch_id="b", name="cardamom powder", total=QUnknown(), display="", provenance="spoken"
+            )
+        ],
+        steps=[
+            RecipeStep(
+                id="t-01:step:1",
+                order=1,
+                beginner_wording="Add the ingredient (not named).",
+                original_wording=[{"evidence_id": "S2", "text": "x"}],
+            ),
+            RecipeStep(
+                id="t-01:step:2",
+                order=2,
+                beginner_wording="Add the yellow chunks (unnamed in narration).",
+                original_wording=[{"evidence_id": "S3", "text": "x"}],
+            ),
+        ],
+    )
+    ctx = SimpleNamespace(offline=False, model=object())
+    diags = resolve_vague_steps(
+        ctx, rec, recipe, manifest=SimpleNamespace(duration_ms=60000), index=SimpleNamespace(frames=[1])
+    )
+    assert recipe.steps[0].beginner_wording == "Add the cardamom powder."  # spoken and seen
+    assert recipe.steps[0].milestones[0].frame_id == "F004500"
+    # "mango" was never said: described, not named
+    assert recipe.steps[1].beginner_wording == "Add the yellow chunks (not named by the cook)."
+    assert diags[-1].message.startswith("asked 2, named 1, appearance 1, unresolved 0")
