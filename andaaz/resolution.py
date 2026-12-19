@@ -40,6 +40,7 @@ from __future__ import annotations
 import json
 import re
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from typing import Literal
 
 from pydantic import Field
@@ -47,6 +48,7 @@ from pydantic import Field
 from andaaz.extraction import QUALIFIER_KINDS, REFERENCE_NOTE, REMAINDER_NOTE
 from andaaz.model import ModelError, ModelRequest
 from andaaz.prompts import load_prompt
+from andaaz.referring import argument_refers
 from andaaz.runtime import RunContext
 from andaaz.schemas import (
     Action,
@@ -88,7 +90,7 @@ from andaaz.schemas import (
 )
 
 PROMPT_NAME = "resolution"
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 MOVEMENT_ROLES = Literal[
     "starting_stock", "declared_total", "use", "reserve", "release", "refill", "remaining", "total_used"
 ]
@@ -351,13 +353,18 @@ def build_request(
             "Return the occurrence graph as one JSON object.",
         ]
     )
-    return ModelRequest(
-        stage=Stage.resolution,
-        prompt_version=prompt.id,
-        system=prompt.text,
-        user_text=user,
-        role="reason",
-        max_tokens=12000,
+    from andaaz.structured_items import with_schema
+
+    return with_schema(
+        ModelRequest(
+            stage=Stage.resolution,
+            prompt_version=prompt.id,
+            system=prompt.text,
+            user_text=user,
+            role="reason",
+            max_tokens=8000,
+        ),
+        RGraph,
     )
 
 
@@ -693,6 +700,7 @@ def build_graph(
         diag,
         {e.id: e.text for e in recording.evidence if isinstance(e, SpeechEvidence)},
     )
+    occ_first = _trim_visual(occ_first, claims, observations, diag)
 
     act_map: dict[str, str] = {}
     counts = defaultdict(int)
@@ -805,6 +813,11 @@ def build_graph(
         claim_time,
         {e.id: e.text for e in recording.evidence if isinstance(e, SpeechEvidence)},
     )
+    from andaaz.curation import curate
+    from andaaz.lexicon import DISH_WORDS
+
+    dish_words = set(DISH_WORDS) | set(DISH_WORDS.values())
+    entities = curate(actions, entities, dish_words, diag, claims)
     entity_by_id = {e.id: e for e in entities}
     action_by_id = {a.id: a for a in actions}
     # a correction whose claims sit in different occurrences supersedes the older occurrence
@@ -1085,6 +1098,7 @@ EXECUTION_EVIDENCE = {
 }
 VISUAL_MERGE_GAP_MS = 3000
 REPEAT_MERGE_GAP_MS = 20000
+DONE = {ExecutionStatus.reported_completed, ExecutionStatus.observed}
 # "aur ghee daala": a second addition, never a restatement
 _REPEAT_CUE = re.compile(
     r"(?<![\w\u0900-\u097F])(aur|phir|fir|dobara|again|more|another|और|फिर|दोबारा)"
@@ -1193,6 +1207,87 @@ def _claim_ingredients(c: Claim) -> list[tuple[str, set[str]]]:
     return out
 
 
+VISUAL_NEAR_SPEECH_MS = 20_000
+VISUAL_TRANSFER_OVERLAP_MS = 10_000
+TRANSFER_PREDICATES = {"add", "pour", "put", "sprinkle", "transfer", "drop", "tip", "mix in", "fold in"}
+
+
+def _trim_visual(occ_first: list, claims: dict[str, Claim], observations: dict, diag) -> list:
+    """Camera-only occurrences complete the narration; they do not multiply it. A camera-only
+    manipulation (stir, scrape, scoop, hold) near narrated steps is a detail of those steps, and a
+    camera-only addition that overlaps a narrated addition is that addition seen."""
+
+    def span(item):
+        _, _, _, cl, obs = item
+        if obs:
+            return min(observations[x].start_ms for x in obs), max(observations[x].end_ms for x in obs)
+        return item[0], item[0]
+
+    spoken = [x for x in occ_first if [c for c in x[3] if claims[c].kind not in QUALIFIER_KINDS]]
+    out: list = []
+    for item in occ_first:
+        t0, _, o, cl, obs = item
+        if cl or not obs:
+            out.append(item)
+            continue
+        lo, hi = span(item)
+        pred = _slug(o.predicate).replace("-", " ")
+        if pred in TRANSFER_PREDICATES:
+            host = next(
+                (
+                    x
+                    for x in spoken
+                    if _slug(x[2].predicate).replace("-", " ") in TRANSFER_PREDICATES
+                    and span(x)[0] - VISUAL_TRANSFER_OVERLAP_MS <= hi
+                    and lo <= span(x)[1] + VISUAL_TRANSFER_OVERLAP_MS
+                ),
+                None,
+            )
+            if host is None:
+                # one pour seen as several shots: consecutive camera-only additions within 30 s
+                last = out[-1] if out else None
+                if (
+                    last is not None
+                    and not last[3]
+                    and _slug(last[2].predicate).replace("-", " ") in TRANSFER_PREDICATES
+                    and lo - span(last)[1] <= 30_000
+                ):
+                    host = last
+            if host is not None:
+                host[4].extend(x for x in obs if x not in host[4])
+                diag(
+                    "resolution.visual_merged_into_spoken",
+                    "a seen addition is the narrated one",
+                    [o.local_id, host[2].local_id],
+                    Severity.info,
+                )
+                continue
+            out.append(item)
+            continue
+        if spoken:  # the camera cannot tell why a hand stirs or holds: a detail, never a step
+            diag(
+                "resolution.visual_detail_dropped",
+                f"camera-only '{o.predicate}' is a detail of nearby narrated steps",
+                [o.local_id],
+                Severity.info,
+            )
+            continue
+        prev = next(
+            (x for x in reversed(out) if not x[3] and _slug(x[2].predicate) == _slug(o.predicate)), None
+        )
+        if prev is not None and lo - span(prev)[1] <= 30_000:  # only reached when nothing is narrated
+            prev[4].extend(x for x in obs if x not in prev[4])
+            diag(
+                "resolution.visual_occurrence_merged",
+                "repeated camera-only action merged",
+                [prev[2].local_id, o.local_id],
+                Severity.info,
+            )
+            continue
+        out.append(item)
+    return out
+
+
 def _dedupe_occurrences(
     occ_first: list,
     claims: dict[str, Claim],
@@ -1259,13 +1354,30 @@ def _dedupe_occurrences(
             and not any(
                 _REPEAT_CUE.search(speech_text.get(s.evidence_id, "")) for c in cl for s in claims[c].sources
             )
-            and prev[2].execution_status == o.execution_status
-            and not any(m.amount.basis != "unknown" for m in o.movements)
+            and (
+                prev[2].execution_status == o.execution_status
+                or (prev[2].execution_status == ExecutionStatus.planned and o.execution_status in DONE)
+            )
+            and not (
+                any(m.amount.basis != "unknown" for m in o.movements)
+                and any(m.amount.basis != "unknown" for m in prev[2].movements)
+            )
             and t0 - prev[0] <= REPEAT_MERGE_GAP_MS
         ):
-            # the cook restating one action ("इलायची डाल रही हूँ … कूट के डाली हूँ") is one step
+            # the cook restating one action ("इलायची डाल रही हूँ … कूट के डाली हूँ"), or announcing it and
+            # then doing it, is one step; the later, done one keeps its status and its amount
             prev[3].extend(c for c in cl if c not in prev[3])
             prev[4].extend(x for x in obs if x not in prev[4])
+            if o.execution_status != prev[2].execution_status or (
+                o.movements and not any(m.amount.basis != "unknown" for m in prev[2].movements)
+            ):
+                merged = prev[2].model_copy(
+                    update={
+                        "execution_status": o.execution_status,
+                        "movements": o.movements or prev[2].movements,
+                    }
+                )
+                out[-1] = (prev[0], prev[1], merged, prev[3], prev[4])
             diag(
                 "resolution.repeat_merged",
                 "near-identical adjacent occurrence merged",
@@ -1383,9 +1495,25 @@ def _no_reuse_after_removal(actions: list[Action], by_id: dict[str, Entity], cla
     removed: dict[str, int] = {}
     for a in sorted(actions, key=start):
         if base_verb(a.predicate) in REMOVAL_VERBS:
-            for e in a.input_entity_ids:
-                if e in by_id and by_id[e].kind in INGREDIENT_KINDS:
-                    removed.setdefault(e, start(a))
+            from andaaz.curation import PART_LABELS
+
+            if a.movements:  # what is scooped out is not used in the dish
+                diag(
+                    "resolution.removal_movement_dropped",
+                    "a removal moves nothing into the dish",
+                    [m.id for m in a.movements],
+                    Severity.info,
+                )
+                for m in a.movements:
+                    if m.batch_ref not in a.input_entity_ids:
+                        a.input_entity_ids.append(m.batch_ref)
+                a.movements = []
+
+            ins = [e for e in a.input_entity_ids if e in by_id and by_id[e].kind in INGREDIENT_KINDS]
+            # "remove the seeds from the papaya": the part goes, the fruit stays
+            parts = [e for e in ins if _norm_name(by_id[e].label) in PART_LABELS]
+            for e in parts or (ins if len(ins) == 1 else []):
+                removed.setdefault(e, start(a))
             continue
         hit = [
             e
@@ -1627,15 +1755,18 @@ def harden_graph(
         and c.id not in called_off
         for s in c.sources
     }
+    # any claim that names it outside a refusal or prohibition ("थोड़ा सा घी" as a measurement,
+    # jaggery given the mixture role) makes it a spoken ingredient
     spoken_names = {
         n
         for c in claims.values()
-        if c.kind in MENTION_KINDS
+        if c.kind not in {ClaimKind.prohibition, ClaimKind.summary}
         and c.modality != Modality.negated
         and c.id not in called_off
         and c.context == ClaimContext.current_batch
-        for _, names in _claim_ingredients(c)
-        for n in names
+        for x in c.arguments
+        if x.role in {"ingredient", "mixture", "portion"} and not argument_refers(x)
+        for n in {_norm_name(x.normalized), _norm_name(x.text)} - {""}
     }
     moved = {m.batch_ref for a in live for m in a.movements}
 
@@ -1928,28 +2059,203 @@ def cover_unplaced_claims(proposal: RGraph, claims: ClaimSet, diags: list[Diagno
     return proposal.model_copy(update={"entities": entities, "occurrences": occs})
 
 
+BATCH_CLAIMS = 10
+MAX_PARALLEL = 8
+
+
+def batch_claims(recording: RecordingInput, claims: ClaimSet, size: int | None = None) -> list[list[Claim]]:
+    """Claims in time order, cut into windows of about ``size`` at the widest pauses."""
+    size = size or BATCH_CLAIMS
+    start = {e.id: e.start_ms for e in recording.evidence}
+    ordered = sorted(claims.claims, key=lambda c: (min(start.get(s.evidence_id, 0) for s in c.sources), c.id))
+    if len(ordered) <= size + size // 2:
+        return [ordered] if ordered else []
+    t = [min(start.get(s.evidence_id, 0) for s in c.sources) for c in ordered]
+    out, lo = [], 0
+    while lo < len(ordered):
+        hi = min(lo + size, len(ordered))
+        if len(ordered) - hi < size // 2:
+            hi = len(ordered)  # no tiny tail batch
+        elif hi < len(ordered):
+            cands = range(lo + (2 * size) // 3, min(lo + size + size // 3, len(ordered)) + 1)
+            hi = max(
+                cands, key=lambda i: (t[i] - t[i - 1] if 0 < i < len(ordered) else 0, -abs(i - lo - size))
+            )
+        # a correction stays with the claim it corrects
+        ids = {c.id for c in ordered[lo:hi]}
+        while hi < len(ordered) and ordered[hi].corrects in ids:
+            hi += 1
+        out.append(ordered[lo:hi])
+        lo = hi
+    return out
+
+
+def _batch_recording(recording: RecordingInput, batches: list[list[Claim]], n: int) -> RecordingInput:
+    """The evidence a batch sees: its time window, cut halfway between neighbouring batches."""
+    start = {e.id: e.start_ms for e in recording.evidence}
+    first = [min(start.get(s.evidence_id, 0) for c in b for s in c.sources) for b in batches]
+    last = [max(start.get(s.evidence_id, 0) for c in b for s in c.sources) for b in batches]
+    lo = -1 if n == 0 else (last[n - 1] + first[n]) // 2
+    hi = 10**12 if n == len(batches) - 1 else (last[n] + first[n + 1]) // 2
+    cited = {s.evidence_id for c in batches[n] for s in c.sources}
+    keep = [e for e in recording.evidence if e.id in cited or lo < e.start_ms <= hi]
+    return recording.model_copy(update={"evidence": keep})
+
+
+def merge_proposals(parts: list[RGraph]) -> RGraph:
+    """Merge batch proposals: local IDs are namespaced per batch, same-label entities are unified."""
+    entities: list[REntity] = []
+    by_label: dict[tuple[str, str], str] = {}
+    occurrences, corrections, uncertainties = [], [], []
+    for n, g in enumerate(parts):
+        ent_map: dict[str, str] = {}
+        for e in g.entities:
+            key = (e.kind.value, _norm_name(e.label))
+            if key in by_label:
+                ent_map[e.local_id] = by_label[key]
+                continue
+            new = f"b{n}.{e.local_id}"
+            ent_map[e.local_id] = by_label[key] = new
+            entities.append(e.model_copy(update={"local_id": new}))
+        for e in entities:  # parents and containers inside this batch
+            if e.local_id.startswith(f"b{n}."):
+                e.parent_local_ids = [ent_map.get(x, f"b{n}.{x}") for x in e.parent_local_ids]
+                if e.container_local_id:
+                    e.container_local_id = ent_map.get(e.container_local_id, f"b{n}.{e.container_local_id}")
+        occ = {o.local_id: f"b{n}.{o.local_id}" for o in g.occurrences}
+
+        def ent(x, m=ent_map, n=n):
+            return None if x is None else m.get(x, f"b{n}.{x}")
+
+        for o in g.occurrences:
+            occurrences.append(
+                o.model_copy(
+                    update={
+                        "local_id": occ[o.local_id],
+                        "child_local_ids": [occ.get(x, f"b{n}.{x}") for x in o.child_local_ids],
+                        "before_local_ids": [occ.get(x, f"b{n}.{x}") for x in o.before_local_ids],
+                        "input_local_ids": [ent(x) for x in o.input_local_ids],
+                        "output_local_ids": [ent(x) for x in o.output_local_ids],
+                        "destination_local_id": ent(o.destination_local_id),
+                        "movements": [
+                            m.model_copy(
+                                update={
+                                    "batch_local_id": ent(m.batch_local_id),
+                                    "source_local_id": ent(m.source_local_id),
+                                    "destination_local_id": ent(m.destination_local_id),
+                                    "amount": m.amount.model_copy(
+                                        update={"batch_local_id": ent(m.amount.batch_local_id)}
+                                    ),
+                                }
+                            )
+                            for m in o.movements
+                        ],
+                    }
+                )
+            )
+        corrections += g.corrections
+        for u in g.uncertainties:
+            uncertainties.append(
+                u.model_copy(
+                    update={
+                        "affected_occurrence_local_ids": [
+                            occ.get(x, f"b{n}.{x}") for x in u.affected_occurrence_local_ids
+                        ],
+                        "alternatives": [
+                            a.model_copy(
+                                update={
+                                    "occurrence_local_ids": [
+                                        occ.get(x, f"b{n}.{x}") for x in a.occurrence_local_ids
+                                    ]
+                                }
+                            )
+                            for a in u.alternatives
+                        ],
+                    }
+                )
+            )
+    return RGraph(
+        entities=entities, occurrences=occurrences, corrections=corrections, uncertainties=uncertainties
+    )
+
+
+def _resolve_batch(
+    ctx: RunContext,
+    recording: RecordingInput,
+    claims: list[Claim],
+    associations: list[Association],
+    label: str,
+):
+    from andaaz.structured_items import complete_items
+
+    ids = {c.id for c in claims}
+    assoc = [a for a in associations if set(a.claim_ids) & ids]
+    request = build_request(recording, ClaimSet(claims=claims), assoc)
+    diags: list[Diagnostic] = []
+    try:
+        res = complete_items(ctx.model, request, RGraph)
+    except ModelError as exc:
+        diags.append(
+            Diagnostic(
+                code="resolution.failed",
+                severity=Severity.error,
+                message=f"resolution {label} failed: {str(exc)[:200]}",
+                ids=sorted(ids),
+                stage=Stage.resolution,
+            )
+        )
+        return RGraph(), diags, None
+    for x in res.dropped:
+        diags.append(
+            Diagnostic(
+                code="resolution.item_dropped",
+                severity=Severity.warning,
+                message=f"{label} {x.path}: {x.error[:160]}",
+                stage=Stage.resolution,
+            )
+        )
+    if res.repaired:
+        diags.append(
+            Diagnostic(
+                code="resolution.items_repaired",
+                severity=Severity.info,
+                message=f"{label}: {res.repaired} item(s) repaired",
+                stage=Stage.resolution,
+            )
+        )
+    if res.truncated:
+        diags.append(
+            Diagnostic(
+                code="resolution.truncated",
+                severity=Severity.warning,
+                message=f"{label}: output was cut off; complete items kept",
+                stage=Stage.resolution,
+            )
+        )
+    return res.value, diags, res.model_id
+
+
 def resolve_graph(
     ctx: RunContext, recording: RecordingInput, claims: ClaimSet, associations: list[Association]
 ) -> Artifact[ActionGraph]:
     if ctx.model is None:
         raise ModelError("resolve_graph needs a model client (FixtureClient in offline mode)")
     prompt = load_prompt(PROMPT_NAME, PROMPT_VERSION)
-    request = build_request(recording, claims, associations)
-    diags: list[Diagnostic] = []
-    model_id = None
-    try:
-        proposal, resp = ctx.model.complete_json(request, RGraph)
-        model_id = resp.model_id
-    except ModelError as exc:
-        diags.append(
-            Diagnostic(
-                code="resolution.failed",
-                severity=Severity.error,
-                message=f"resolution call failed: {str(exc)[:200]}",
-                stage=Stage.resolution,
-            )
-        )
-        proposal = RGraph()
+    batches = batch_claims(recording, claims)
+    jobs = [
+        (_batch_recording(recording, batches, n) if len(batches) > 1 else recording, b, f"batch {n}")
+        for n, b in enumerate(batches)
+    ]
+    workers = min(MAX_PARALLEL, max(1, len(jobs))) if getattr(ctx.model, "parallel_safe", True) else 1
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(lambda j: _resolve_batch(ctx, j[0], j[1], associations, j[2]), jobs))
+    diags: list[Diagnostic] = [d for _, ds, _ in results for d in ds]
+    model_id = next((m for _, _, m in results if m), None)
+    proposal = (
+        merge_proposals([g for g, _, _ in results])
+        if len(results) > 1
+        else (results[0][0] if results else RGraph())
+    )
     proposal = cover_unplaced_claims(proposal, claims, diags)
     if not proposal.occurrences and any(_is_occurrence_claim(c) for c in claims.claims):
         diags.append(

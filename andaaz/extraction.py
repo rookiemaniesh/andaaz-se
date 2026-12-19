@@ -21,11 +21,13 @@ from __future__ import annotations
 import json
 import re
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from decimal import Decimal
+from difflib import SequenceMatcher
 from typing import Literal
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 
 from andaaz import numwords
 from andaaz.model import ModelError, ModelRequest
@@ -70,8 +72,8 @@ from andaaz.schemas import (
 from andaaz.schemas import Claim as _Claim
 
 PROMPT_NAME = "extraction"
-PROMPT_VERSION = "v2"
-MAX_FOCUS_SPANS = 28
+PROMPT_VERSION = "v3"
+MAX_FOCUS_SPANS = 14  # small chunks: Nova drifts from the schema on long answers
 CONTEXT_OVERLAP = 3
 SILENCE_BOUNDARY_MS = 4000
 
@@ -125,6 +127,11 @@ class XArgument(Strict):
     text: str
     normalized: str | None = None
     candidates: list[str] = []
+    referring: bool = Field(
+        False,
+        description="true when the words only point at something (ussi, ye, isko, wo, sab, it, this, "
+        "everything) instead of naming it; then leave normalized empty",
+    )
 
     @field_validator("role", mode="before")
     @classmethod
@@ -169,6 +176,17 @@ class XCue(Strict):
     beginner_check: str | None = None
 
 
+class XAsrSuggestion(Strict):
+    heard: str = Field(description="the words exactly as transcribed (must appear in the quoted span)")
+    likely: str = Field(description="what the cook most likely said")
+    meaning: str | None = Field(None, description="English meaning of the likely words")
+
+
+ASR_PREFIX = "Possibly misheard: "
+LOW_ASR_CONFIDENCE = 0.75
+LOW_WORD_CONFIDENCE = 0.5
+
+
 class XClaim(Strict):
     local_id: str
     quotes: list[XQuote]
@@ -190,6 +208,10 @@ class XClaim(Strict):
     competing_meanings: list[str] = []
     unsupported_conversions: list[str] = []
     notes: str | None = None
+    asr_correction: XAsrSuggestion | None = Field(
+        None,
+        description="only for spans marked low_confidence: a likely transcription error",
+    )
 
 
 class XVisualQuestion(Strict):
@@ -245,10 +267,11 @@ class Chunk:
 def chunk_evidence(
     items: list[TextEvidence],
     recording: RecordingInput,
-    max_focus: int = MAX_FOCUS_SPANS,
+    max_focus: int | None = None,
     overlap: int = CONTEXT_OVERLAP,
 ) -> list[Chunk]:
     """Split on semantic boundaries: prefer cuts, missing audio and long silences near the size limit."""
+    max_focus = max_focus or MAX_FOCUS_SPANS
     if len(items) <= max_focus:
         return [Chunk(0, list(items))]
     cuts = [
@@ -298,6 +321,11 @@ def evidence_block(items: list[TextEvidence], role: str) -> str:
                 row["asr_alternatives"] = [a.text for a in ev.asr_alternatives[:3]]
             if ev.translation_en:
                 row["translation_en"] = ev.translation_en
+            low = [
+                w.text for w in ev.words if w.confidence is not None and w.confidence < LOW_WORD_CONFIDENCE
+            ]
+            if (ev.confidence is not None and ev.confidence < LOW_ASR_CONFIDENCE) or low:
+                row["low_confidence"] = low[:6] or True
         else:
             row["text_kind"] = ev.text_kind
             if ev.heading:
@@ -320,13 +348,18 @@ def build_request(recording: RecordingInput, chunk: Chunk, n_chunks: int) -> Mod
     parts.append(evidence_block(chunk.focus, "focus"))
     parts.append("</evidence>")
     parts.append("Return the result with the submit_result tool.")
-    return ModelRequest(
-        stage=Stage.extraction,
-        prompt_version=prompt.id,
-        system=prompt.text,
-        user_text="\n".join(parts),
-        role="reason",
-        max_tokens=12000,
+    from andaaz.structured_items import with_schema
+
+    return with_schema(
+        ModelRequest(
+            stage=Stage.extraction,
+            prompt_version=prompt.id,
+            system=prompt.text,
+            user_text="\n".join(parts),
+            role="reason",
+            max_tokens=12000,
+        ),
+        XClaimSet,
     )
 
 
@@ -465,6 +498,33 @@ def hedge_word(text: str) -> str | None:
         if re.search(rf"(?<![\w\u0900-\u097F]){re.escape(w)}(?![\w\u0900-\u097F])", lowered):
             return w
     return None
+
+
+def _asr_note(xc: XClaim, quoted: str, spans, recording: RecordingInput, diag) -> list[str]:
+    """A suggested correction of the transcript, kept as a visible note with its source span."""
+    a = xc.asr_correction
+    if a is None or not a.heard.strip() or not a.likely.strip() or a.heard.strip() == a.likely.strip():
+        return []
+    ids = [s.evidence_id for s in spans]
+    span_ev = [e for e in recording.evidence if e.id in ids and isinstance(e, SpeechEvidence)]
+    texts = " ".join(e.text for e in span_ev)
+    unsure = any(
+        (e.confidence is not None and e.confidence < LOW_ASR_CONFIDENCE)
+        or any(
+            w.confidence is not None and w.confidence < LOW_WORD_CONFIDENCE and w.text in a.heard
+            for w in e.words
+        )
+        for e in span_ev
+    )
+    heard, likely = a.heard.strip(), a.likely.strip()
+    similar = SequenceMatcher(None, heard, likely).ratio()
+    # a mishearing sounds alike but is not a spelling variant or another inflection of the same word
+    plausible = 0.4 <= similar < 0.8 and not (likely.startswith(heard) or heard.startswith(likely))
+    if heard not in texts or not unsure or not plausible:
+        diag("extraction.asr_suggestion_dropped", "suggested mishearing does not match the transcript", ids)
+        return []
+    meaning = f" ({a.meaning.strip()})" if a.meaning and a.meaning.strip() else ""
+    return [f"{ASR_PREFIX}“{a.heard.strip()}” → probably “{a.likely.strip()}”{meaning} [{', '.join(ids)}]"]
 
 
 def _numbers_in(q: XQuantity) -> list[Decimal]:
@@ -705,7 +765,13 @@ def _convert_chunk(
             modality=xc.modality,
             predicate=xc.predicate,
             arguments=[
-                _Argument(role=a.role, text=a.text, normalized=a.normalized, candidates=a.candidates)
+                _Argument(
+                    role=a.role,
+                    text=a.text,
+                    normalized=a.normalized,
+                    candidates=a.candidates,
+                    referring=a.referring,
+                )
                 for a in xc.arguments
             ],
             quantity=quantity,
@@ -717,7 +783,7 @@ def _convert_chunk(
             correction_field=xc.correction_field,
             uncertainty=ClaimUncertainty(
                 missing_arguments=xc.missing_arguments,
-                competing_meanings=xc.competing_meanings,
+                competing_meanings=xc.competing_meanings + _asr_note(xc, quoted, spans, recording, diag),
                 unsupported_conversions=unc_notes,
                 notes=xc.notes,
             ),
@@ -761,6 +827,69 @@ def _content_key(c: _Claim) -> str:
 # ---------------------------------------------------------------------------
 
 
+MAX_PARALLEL = 8
+
+
+def _diag(code: str, sev: Severity, msg: str, ids: list[str]) -> Diagnostic:
+    return Diagnostic(code=code, severity=sev, message=msg, ids=ids, stage=Stage.extraction)
+
+
+def _run_chunk(ctx: RunContext, recording: RecordingInput, chunk: Chunk, n_chunks: int, depth: int = 0):
+    """One chunk, salvaging valid claims; a failed or truncated chunk is split in half once."""
+    from andaaz.structured_items import complete_items
+
+    ids = [ev.id for ev in chunk.focus]
+    request = build_request(recording, chunk, n_chunks)
+    try:
+        res = complete_items(ctx.model, request, XClaimSet)
+    except ModelError as exc:
+        res, error = None, str(exc)[:200]
+    if res is not None and not (res.truncated and len(chunk.focus) > 2 and depth == 0):
+        d = [
+            _diag("extraction.item_dropped", Severity.warning, f"{x.path}: {x.error[:160]}", ids)
+            for x in res.dropped
+        ]
+        if res.repaired:
+            d.append(
+                _diag("extraction.items_repaired", Severity.info, f"{res.repaired} item(s) repaired", ids)
+            )
+        return [(chunk, res.value)], d, {res.model_id} if res.model_id else set(), []
+    if depth == 0 and len(chunk.focus) > 1:
+        half = len(chunk.focus) // 2
+        first = Chunk(chunk.index, chunk.focus[:half], chunk.context)
+        second = Chunk(
+            chunk.index, chunk.focus[half:], (chunk.context + chunk.focus[:half])[-CONTEXT_OVERLAP:]
+        )
+        note = "truncated" if res is not None else error
+        parts, d, model_ids, failed = (
+            [],
+            [
+                _diag(
+                    "extraction.chunk_split",
+                    Severity.info,
+                    f"chunk {chunk.index} retried in halves ({note})",
+                    ids,
+                )
+            ],
+            set(),
+            [],
+        )
+        for sub in (first, second):
+            p, d2, m2, f2 = _run_chunk(ctx, recording, sub, n_chunks, depth + 1)
+            parts += p
+            d += d2
+            model_ids |= m2
+            failed += f2
+        return parts, d, model_ids, failed
+    msg = "truncated output" if res is not None else error
+    return (
+        [],
+        [_diag("extraction.chunk_failed", Severity.error, f"chunk {chunk.index} failed: {msg}", ids)],
+        set(),
+        ids,
+    )
+
+
 def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[ClaimSet]:
     if ctx.model is None:
         raise ModelError("extract_claims needs a model client (FixtureClient in offline mode)")
@@ -772,29 +901,20 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
     failed: list[str] = []
     model_ids: set[str] = set()
 
-    for chunk in chunks:
-        if not chunk.focus:
-            continue
-        request = build_request(recording, chunk, len(chunks))
-        try:
-            parsed, resp = ctx.model.complete_json(request, XClaimSet)
-            model_ids.add(resp.model_id)
-        except ModelError as exc:
-            failed += [ev.id for ev in chunk.focus]
-            diags.append(
-                Diagnostic(
-                    code="extraction.chunk_failed",
-                    severity=Severity.error,
-                    message=f"chunk {chunk.index} failed: {str(exc)[:200]}",
-                    ids=[ev.id for ev in chunk.focus],
-                    stage=Stage.extraction,
-                )
-            )
-            continue
-        built, questions, d = _convert_chunk(recording, chunk, parsed)
+    work = [c for c in chunks if c.focus]
+    # clients answering from an ordered queue (tests) declare parallel_safe = False
+    workers = min(MAX_PARALLEL, max(1, len(work))) if getattr(ctx.model, "parallel_safe", True) else 1
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        outcomes = list(pool.map(lambda c: _run_chunk(ctx, recording, c, len(chunks)), work))
+    for chunk, (parts, d, ids, failed_ids) in zip(work, outcomes, strict=True):
         diags += d
-        all_built += [(chunk.index, b) for b in built]
-        raw_questions += [(chunk.index, q) for q in questions]
+        model_ids |= ids
+        failed += failed_ids
+        for part, parsed in parts:
+            built, questions, d2 = _convert_chunk(recording, part, parsed)
+            diags += d2
+            all_built += [(chunk.index, b) for b in built]
+            raw_questions += [(chunk.index, q) for q in questions]
 
     # Stable IDs and cross-chunk deduplication (same span + same content = same claim).
     builts = [b for _, b in all_built]
@@ -817,6 +937,13 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
         unique.append((idx, b))
     builts = [b for _, b in unique]
     _assign_ids(recording.recording_id, builts)
+    from andaaz.lexicon import DISH_WORDS
+    from andaaz.referring import resolve_referents
+
+    for cid, how in resolve_referents(
+        [b.claim for b in builts], start_ms, set(DISH_WORDS) | set(DISH_WORDS.values())
+    ):
+        diags.append(_diag("extraction.referent", Severity.info, f"referring words: {how}", [cid]))
 
     local_map: dict[tuple[int, str], str] = {(idx, b.local_id): b.claim.id for idx, b in unique}
     by_id = {b.claim.id: b.claim for b in builts}

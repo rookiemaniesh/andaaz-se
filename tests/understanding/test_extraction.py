@@ -291,6 +291,14 @@ def test_failed_chunk_becomes_failed_spans(tmp_path):
 def test_invalid_model_output_never_invents_claims(tmp_path):
     rec = speech_recording("Ghee daalo")
     art, _ = run(tmp_path, rec, '{"claims": [{"local_id": "c1"}]}')
+    # the invalid claim is dropped and reported; nothing is invented in its place
+    assert art.payload.claims == []
+    assert "extraction.item_dropped" in [d.code for d in art.diagnostics]
+
+
+def test_unparseable_output_fails_the_span_after_a_split_retry(tmp_path):
+    rec = speech_recording("Ghee daalo")
+    art, _ = run(tmp_path, rec, "no json here")
     assert art.payload.claims == [] and art.payload.failed_spans == ["S1"]
 
 
