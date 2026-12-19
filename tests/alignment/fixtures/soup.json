@@ -1,0 +1,39 @@
+{
+ "recording_id": "soup-01",
+ "duration_ms": 80000,
+ "note": "Tomato soup (plan 22.2, 24.2, 31.2). Cooker loading mentioned twice; salt ~14 s after speech.",
+ "speech": [
+  ["S-a", 35000, 36500, "Tamatar, pyaz, adrak, lahsun sab cooker mein daal diye"],
+  ["S-salt", 36600, 38900, "Namak bhi daal diya"],
+  ["S-b", 51200, 53000, "Sab cheezein cooker mein daal di hain"],
+  ["S-strain1", 59000, 60500, "Ab isko chhaan lenge"],
+  ["S-strain2", 65000, 66500, "Achhe se daba ke chhaan lo"],
+  ["S-season", 70000, 71800, "Ab thoda namak daalenge"]
+ ],
+ "observations": [
+  {"id": "V-tom", "start_ms": 43900, "end_ms": 44600, "action_hint": "add", "source_track": "board-1", "target_track": "cooker", "material_description": "red chopped tomato pieces", "count": 1, "visibility": "clear", "phase": "cooker_loading", "support": [{"frame_id": "F44000", "pts_ms": 44000, "claim": "tomato in"}]},
+  {"id": "V-oni", "start_ms": 44700, "end_ms": 45400, "action_hint": "add", "source_track": "board-1", "target_track": "cooker", "material_description": "purple sliced onion pieces", "count": 1, "visibility": "clear", "phase": "cooker_loading", "support": [{"frame_id": "F44800", "pts_ms": 44800, "claim": "onion in"}]},
+  {"id": "V-gin", "start_ms": 45500, "end_ms": 46200, "action_hint": "add", "source_track": "board-1", "target_track": "cooker", "material_description": "beige chopped ginger pieces", "count": 1, "visibility": "clear", "phase": "cooker_loading", "support": [{"frame_id": "F45600", "pts_ms": 45600, "claim": "ginger in"}]},
+  {"id": "V-gar", "start_ms": 46300, "end_ms": 47000, "action_hint": "add", "source_track": "board-1", "target_track": "cooker", "material_description": "white garlic cloves", "count": 1, "visibility": "clear", "phase": "cooker_loading", "support": [{"frame_id": "F46400", "pts_ms": 46400, "claim": "garlic in"}]},
+  {"id": "V-tom2", "start_ms": 47100, "end_ms": 47800, "action_hint": "add", "source_track": "board-1", "target_track": "cooker", "material_description": "red chopped tomato pieces", "count": 1, "visibility": "clear", "phase": "cooker_loading", "support": [{"frame_id": "F47200", "pts_ms": 47200, "claim": "more tomato"}]},
+  {"id": "V-water", "start_ms": 48700, "end_ms": 49700, "action_hint": "pour", "source_track": "jug-1", "target_track": "cooker", "material_description": "clear liquid", "count": 1, "visibility": "clear", "phase": "cooker_loading", "support": [{"frame_id": "F49000", "pts_ms": 49000, "claim": "stream into cooker"}]},
+  {"id": "V-salt", "start_ms": 50500, "end_ms": 51100, "action_hint": "add", "source_track": "salt-box", "target_track": "cooker", "tool_track": "spoon-1", "material_description": "white granules", "count": 1, "count_unit": "spoonful", "visibility": "clear", "phase": "cooker_loading", "support": [{"frame_id": "F50600", "pts_ms": 50600, "claim": "white spoon load"}, {"frame_id": "F51000", "pts_ms": 51000, "claim": "spoon empty"}]},
+  {"id": "V-lid", "start_ms": 51500, "end_ms": 52500, "action_hint": "cover", "target_track": "cooker", "visibility": "clear", "phase": "cooker_loading"},
+  {"id": "V-strain", "start_ms": 62000, "end_ms": 71000, "action_hint": "press", "source_track": "strainer", "target_track": "soup-pan", "state_description": "pulp pressed through strainer", "visibility": "clear", "phase": "straining", "support": [{"frame_id": "F63000", "pts_ms": 63000, "claim": "pressing"}]},
+  {"id": "V-season", "start_ms": 72000, "end_ms": 72600, "action_hint": "add", "source_track": "salt-box", "target_track": "soup-pan", "material_description": "white powder", "count": 1, "visibility": "clear", "phase": "seasoning", "support": [{"frame_id": "F72200", "pts_ms": 72200, "claim": "white powder into soup"}]},
+  {"id": "V-pepper", "start_ms": 72800, "end_ms": 73300, "action_hint": "add", "source_track": "pepper-box", "target_track": "soup-pan", "material_description": "black powder", "count": 1, "visibility": "clear", "phase": "seasoning", "support": [{"frame_id": "F73000", "pts_ms": 73000, "claim": "black powder into soup"}]}
+ ],
+ "claims": [
+  {"id": "C-load1", "src": ["S-a"], "kind": "summary", "predicate": "daal", "ingredient": ["tamatar", "pyaz", "adrak", "lahsun"], "dest": "cooker", "interactions": ["repetition_or_summary"]},
+  {"id": "C-salt", "src": ["S-salt"], "predicate": "daal", "ingredient": "namak", "dest": "cooker", "stage": "cooker_loading", "interactions": ["edited_narration"]},
+  {"id": "C-load2", "src": ["S-b"], "kind": "summary", "predicate": "daal", "ingredient": ["tamatar", "pyaz", "adrak", "lahsun"], "dest": "cooker", "interactions": ["repetition_or_summary"]},
+  {"id": "C-strain1", "src": ["S-strain1"], "modality": "announced", "predicate": "chhaan", "interactions": ["future_intention"]},
+  {"id": "C-strain2", "src": ["S-strain2"], "kind": "instruction", "modality": "unclear", "predicate": "chhaan", "interactions": ["current_action"]},
+  {"id": "C-season", "src": ["S-season"], "modality": "announced", "predicate": "daal", "ingredient": "namak", "dest": "soup-pan", "stage": "seasoning", "quantity": {"kind": "qualitative", "phrase": "thoda"}}
+ ],
+ "context": {"landmarks": [{"observation_id": "V-strain", "stages_before": ["cooker_loading"], "stages_after": ["seasoning"]}]},
+ "expected": {
+  "links": {"C-salt": "V-salt", "C-season": "V-season", "C-strain1": "V-strain", "C-strain2": "V-strain"},
+  "group": ["V-tom", "V-oni", "V-gin", "V-gar", "V-tom2"]
+ }
+}

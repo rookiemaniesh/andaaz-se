@@ -1,0 +1,995 @@
+"""Render a beginner recipe from claims, the occurrence graph, the ledger and verified associations.
+
+Wording is template-based. Protected values (quantities, timing) are inserted from structured
+fields through placeholders, so no number is ever written by a model. An optional wording pass may
+rephrase the templates; it is accepted only if every placeholder, negation, condition, sequence word
+and number survives unchanged, otherwise the template is kept (plan sections 8 and 15).
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections import defaultdict
+from decimal import Decimal
+
+from andaaz.extraction import QUALIFIER_KINDS
+from andaaz.model import ModelError, ModelRequest
+from andaaz.prompts import load_prompt
+from andaaz.quantities import display_quantity, is_exact
+from andaaz.runtime import RunContext
+from andaaz.schemas import (
+    Action,
+    ActionGraph,
+    Artifact,
+    Association,
+    AssociationRelation,
+    Claim,
+    ClaimContext,
+    ClaimKind,
+    ClaimSet,
+    ClipRef,
+    Diagnostic,
+    DisplayedTextEvidence,
+    EdgeType,
+    Entity,
+    ExecutionStatus,
+    ExprAdd,
+    ExprQuantity,
+    ExprRef,
+    ExprRemainder,
+    ExprScale,
+    ExprSub,
+    ExprUnresolved,
+    GapEvidence,
+    HistoryEntry,
+    IngredientLine,
+    IngredientUse,
+    LedgerResult,
+    LinkStatus,
+    Modality,
+    Movement,
+    ObservationEvidence,
+    OpenIssue,
+    OriginalWording,
+    QuantityResolution,
+    QuantityRole,
+    QUnknown,
+    RecipeOutput,
+    RecipeStep,
+    RecordingInput,
+    SensoryCue,
+    Severity,
+    SourceIndexEntry,
+    SpeechEvidence,
+    Stage,
+    Strict,
+)
+
+WORDING_PROMPT = "wording"
+_METRIC = {"g", "kg", "mg", "ml", "l"}
+_FRACTION_WORDS = {
+    Decimal("0.5"): "half",
+    Decimal("0.25"): "a quarter",
+    Decimal("0.75"): "three quarters",
+    Decimal("2"): "twice",
+    Decimal("1"): "all",
+}
+
+
+# ---------------------------------------------------------------------------
+# Quantities: the engine's ``display_quantity`` renders values; batch references get names here
+# ---------------------------------------------------------------------------
+
+
+def _num(d: Decimal) -> str:
+    return format(d.normalize(), "f")
+
+
+def format_quantity(q, labels: dict[str, str] | None = None, totals: dict[str, str] | None = None) -> str:
+    """``display_quantity`` with batch IDs replaced by names (``totals`` = opening amount text)."""
+    labels = labels or {}
+    totals = totals or {}
+    if q.kind == "relative":
+        return _format_expr(q.expr, labels, totals)
+    text = display_quantity(q)
+    qualifier = getattr(q, "qualifier", None)
+    if qualifier and qualifier.lower() not in text.lower():
+        text += f", “{qualifier}”"  # keep the cook's own hedge word (lagbhag)
+    return text
+
+
+def _batch_phrase(batch_ref: str, labels: dict[str, str], totals: dict[str, str]) -> str:
+    label = labels.get(batch_ref, "batch")
+    total = totals.get(batch_ref)
+    return f"the original {total} of {label}" if total else f"the {label}"
+
+
+def _format_expr(expr, labels: dict[str, str], totals: dict[str, str]) -> str:
+    if isinstance(expr, ExprRemainder):
+        return f"the rest of {_batch_phrase(expr.batch_ref, labels, totals)}"
+    if isinstance(expr, ExprRef):
+        if expr.version in {"before_action", "current"}:
+            return f"what remains of the {labels.get(expr.batch_ref, 'batch')}"
+        if expr.version == "after_action":
+            return f"what is left of the {labels.get(expr.batch_ref, 'batch')} afterwards"
+        return _batch_phrase(expr.batch_ref, labels, totals)
+    if isinstance(expr, ExprScale):
+        word = _FRACTION_WORDS.get(expr.factor.normalize())
+        inner = _format_expr(expr.operand, labels, totals)
+        if word == "twice":
+            return f"twice {inner}"
+        if word:
+            return f"{word} of {inner}"
+        return f"{_num(expr.factor)} × {inner}"
+    if isinstance(expr, ExprQuantity):
+        return display_quantity(expr.quantity)
+    if isinstance(expr, ExprAdd):
+        return " plus ".join(_format_expr(o, labels, totals) for o in expr.operands)
+    if isinstance(expr, ExprSub):
+        return f"{_format_expr(expr.left, labels, totals)} minus {_format_expr(expr.right, labels, totals)}"
+    if isinstance(expr, ExprUnresolved):
+        note = (expr.note or "").split(":", 1)[-1].strip()
+        return f"an amount relative to {note}" if note else "an amount relative to an unstated reference"
+    return "amount not stated"
+
+
+def _resolution(q, has_clip: bool, has_cue: bool) -> QuantityResolution:
+    k = q.kind
+    absolute = "unresolved"
+    household = "not_applicable"
+    if k in {"exact", "approximate", "interval", "lower_bound", "upper_bound"} and q.unit.lower() in _METRIC:
+        absolute = "resolved"
+    if k == "household_count":
+        household = "resolved"
+        if q.verified_capacity is not None:
+            absolute = "resolved"
+    if k in {"exact", "approximate", "household_count", "interval"} or k == "relative":
+        status = "actionable"
+    elif k in {"qualitative", "condition"}:
+        status = "usable_with_reference" if (has_clip or has_cue or k == "condition") else "partial"
+    else:
+        status = "unresolved"
+    return QuantityResolution(
+        absolute_measurement=absolute,
+        household_measurement=household,
+        visual_reference="available" if has_clip else "unavailable",
+        target_condition="stated" if has_cue else "not_stated",
+        instructional_status=status,
+    )
+
+
+def _provenance(q, evidence: dict) -> str:
+    if q.kind == "unknown":
+        return "unresolved"
+    if q.kind == "relative":
+        return "derived"
+    kinds = {getattr(evidence.get(s), "kind", None) for s in q.sources}
+    if "speech" in kinds:
+        return "spoken"
+    if "displayed_text" in kinds:
+        return "printed"
+    if "observation" in kinds:
+        return "observed"
+    return "unresolved"
+
+
+# ---------------------------------------------------------------------------
+# Templates
+# ---------------------------------------------------------------------------
+
+
+class _Template:
+    """Beginner wording with protected values held behind ``[[Qn]]`` placeholders."""
+
+    def __init__(self) -> None:
+        self.parts: list[str] = []
+        self.tail: list[str] = []
+        self.values: dict[str, str] = {}
+
+    def protect(self, value: str) -> str:
+        key = f"[[Q{len(self.values) + 1}]]"
+        self.values[key] = value
+        return key
+
+    def add(self, sentence: str, *, tail: bool = False) -> None:
+        s = sentence.strip()
+        if s:
+            (self.tail if tail else self.parts).append(s if s.endswith((".", "!", "?")) else s + ".")
+
+    @property
+    def masked(self) -> str:
+        return " ".join(self.parts + self.tail)
+
+    def fill(self, text: str | None = None) -> str:
+        out = self.masked if text is None else text
+        for k, v in self.values.items():
+            out = out.replace(k, v)
+        return out
+
+
+def _strip_lead(text: str, *words: str) -> str:
+    """Drop a leading connective the template already supplies ("if", "until", "when")."""
+    pattern = r"^\s*(?:" + "|".join(words) + r")\s+"
+    return re.sub(pattern, "", text, flags=re.I).strip()
+
+
+def _cap(s: str) -> str:
+    return s[:1].upper() + s[1:] if s else s
+
+
+def _verb(predicate: str) -> str:
+    p = predicate.strip().lower()
+    return {"take": "Take", "add": "Add", "pour": "Pour", "saute": "Sauté", "sauté": "Sauté"}.get(p, _cap(p))
+
+
+def _timing_phrase(claims: list[Claim]) -> str | None:
+    for c in claims:
+        target = (c.scope.relation_target or "").strip()
+        if target:
+            lowered = target.lower()
+            if lowered.startswith(
+                ("at ", "after ", "before ", "when ", "once ", "during ", "towards ", "in ", "by ")
+            ):
+                return target
+            return f"(timing: {target})"
+    return None
+
+
+def _ingredient_word(c: Claim) -> str | None:
+    for a in c.arguments:
+        if a.role == "ingredient":
+            return a.normalized or a.text
+    return None
+
+
+def prohibition_sentence(c: Claim) -> str:
+    """Wording for a prohibited action. Keeps the temporal and conditional scope of the negation."""
+    ing = _ingredient_word(c)
+    pred = (c.predicate or "add").lower()
+    now = c.scope.temporal == "now"
+    if pred == "add" and ing:
+        text = f"Keep {ing} out at this stage" if now else f"Do not add {ing}"
+    else:
+        what = c.scope.negation_scope or " ".join(x for x in (pred, ing) if x)
+        text = f"Do not {what}" + (" at this stage" if now else "")
+    if c.scope.condition:
+        text += f" if {_strip_lead(c.scope.condition, 'if', 'only if')}"
+    if c.scope.applies_to:
+        text += f" (applies to {c.scope.applies_to} only)"
+    return text + "."
+
+
+# ---------------------------------------------------------------------------
+# Wording pass (optional, model-assisted, verified)
+# ---------------------------------------------------------------------------
+
+_NEGATIONS = re.compile(r"\b(not|no|never|don't|do not|without|avoid|out|nor|n't)\b", re.I)
+_CONDITIONS = re.compile(r"\b(until|if|unless|when|once|only)\b", re.I)
+_SEQUENCE = re.compile(
+    r"\b(first|then|next|after|before|later|end|finally|stage|start|while|during|"
+    r"rest|remaining)\b",
+    re.I,
+)
+_NUMBER_WORDS = re.compile(
+    r"\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|"
+    r"thirty|forty|fifty|hundred|thousand|half|quarter|dozen|couple|double|twice|"
+    r"single|few|several)\b",
+    re.I,
+)
+_TIME_TEMP = re.compile(
+    r"(minute|min\b|second|hour|°|degree|celsius|fahrenheit|low heat|medium heat|"
+    r"high heat|low flame|medium flame|high flame|golden|brown)",
+    re.I,
+)
+
+
+def wording_ok(template: str, candidate: str) -> tuple[bool, str]:
+    """True if ``candidate`` keeps placeholders, numbers, negations, conditions and sequence."""
+    ph = re.compile(r"\[\[Q\d+\]\]")
+    if ph.findall(template) != ph.findall(candidate):
+        return False, "placeholders changed"
+    t_rest, c_rest = ph.sub(" ", template), ph.sub(" ", candidate)
+    if sorted(re.findall(r"\d+(?:[.,]\d+)?", t_rest)) != sorted(re.findall(r"\d+(?:[.,]\d+)?", c_rest)):
+        return False, "digits changed"
+    for name, rx in (
+        ("negation", _NEGATIONS),
+        ("condition", _CONDITIONS),
+        ("sequence", _SEQUENCE),
+        ("number word", _NUMBER_WORDS),
+        ("time/temperature/colour", _TIME_TEMP),
+    ):
+        t = sorted(m.lower() for m in rx.findall(t_rest))
+        c = sorted(m.lower() for m in rx.findall(c_rest))
+        if t != c:
+            return False, f"{name} words changed"
+    if not candidate.strip():
+        return False, "empty"
+    return True, "ok"
+
+
+class WordingItem(Strict):
+    step_id: str
+    text: str
+
+
+class WordingResult(Strict):
+    steps: list[WordingItem]
+
+
+def apply_wording_pass(
+    ctx: RunContext, templates: dict[str, _Template]
+) -> tuple[dict[str, str], list[Diagnostic]]:
+    """Ask the fast model to smooth the templates; keep only verified rewrites."""
+    diags: list[Diagnostic] = []
+    out: dict[str, str] = {}
+    if ctx.model is None or not templates:
+        return out, diags
+    prompt = load_prompt(WORDING_PROMPT)
+    payload = [{"step_id": sid, "text": t.masked} for sid, t in templates.items()]
+    req = ModelRequest(
+        stage=Stage.render,
+        prompt_version=prompt.id,
+        system=prompt.text,
+        user_text="<steps>\n"
+        + json.dumps(payload, ensure_ascii=False, indent=1)
+        + "\n</steps>\nReturn the rewritten steps with the submit_result tool.",
+        role="fast",
+        max_tokens=4000,
+    )
+    try:
+        result, _ = ctx.model.complete_json(req, WordingResult)
+    except ModelError as exc:
+        diags.append(
+            Diagnostic(
+                code="render.wording_failed",
+                severity=Severity.warning,
+                message=f"wording pass failed: {str(exc)[:200]}",
+                stage=Stage.render,
+            )
+        )
+        return out, diags
+    for item in result.steps:
+        t = templates.get(item.step_id)
+        if t is None:
+            continue
+        ok, why = wording_ok(t.masked, item.text)
+        if ok:
+            out[item.step_id] = t.fill(item.text)
+        else:
+            diags.append(
+                Diagnostic(
+                    code="render.wording_rejected",
+                    severity=Severity.info,
+                    message=f"rewrite rejected ({why}); template kept",
+                    ids=[item.step_id],
+                    stage=Stage.render,
+                )
+            )
+    return out, diags
+
+
+# ---------------------------------------------------------------------------
+# Renderer
+# ---------------------------------------------------------------------------
+
+_CLIP_KIND = {
+    AssociationRelation.demonstrates: "demonstration",
+    AssociationRelation.demonstrates_transfer: "demonstration",
+    AssociationRelation.points_to: "pointing",
+    AssociationRelation.shows_state_before: "state_before",
+    AssociationRelation.shows_state_after: "state_after",
+    AssociationRelation.summarizes: "group",
+    AssociationRelation.part_of: "group",
+    AssociationRelation.same_occurrence: "demonstration",
+}
+
+
+def _topo_order(actions: list[Action]) -> list[Action]:
+    by_id = {a.id: a for a in actions}
+    indeg = {a.id: 0 for a in actions}
+    for a in actions:
+        for b in a.before_ids:
+            if b in indeg:
+                indeg[b] += 1
+
+    def key(aid: str) -> tuple:
+        a = by_id[aid]
+        # opening-stock declarations are preparation: they come first among ready actions
+        return (0 if _is_stock_only(a) else 1, a.display_order if a.display_order is not None else 10**9, aid)
+
+    ready = sorted([k for k, v in indeg.items() if v == 0], key=key)
+    out: list[Action] = []
+    while ready:
+        aid = ready.pop(0)
+        out.append(by_id[aid])
+        for b in by_id[aid].before_ids:
+            if b in indeg:
+                indeg[b] -= 1
+                if indeg[b] == 0:
+                    ready.append(b)
+                    ready.sort(key=key)
+    # cycles (should have been removed by resolution): append the rest deterministically
+    out += sorted((a for a in actions if a not in out), key=lambda a: key(a.id))
+    return out
+
+
+def _is_stock_only(a: Action) -> bool:
+    return bool(a.movements) and all(m.role == QuantityRole.starting_stock for m in a.movements)
+
+
+def _status_sentence(a: Action) -> str | None:
+    s = a.execution_status
+    basis = set(a.execution_basis)
+    if s == ExecutionStatus.observed:
+        if "reported" in basis:
+            return "The cook reported doing this, and the recording shows it."
+        if "planned" in basis:
+            return "Shown in the recording."
+        return "Seen in the recording; the cook did not describe it."
+    if s == ExecutionStatus.reported_completed:
+        return "The cook reported doing this."
+    if s == ExecutionStatus.planned:
+        return "The cook described this as a plan; the recording excerpt does not show it being done."
+    if s == ExecutionStatus.optional:
+        return "Optional."
+    if s == ExecutionStatus.conditional:
+        return None  # condition sentence is added separately
+    if s == ExecutionStatus.negated:
+        return "The cook said this was not done."
+    if s == ExecutionStatus.disputed:
+        return "Whether this happened is disputed; see open issues."
+    if s == ExecutionStatus.unknown:
+        return "Whether this happened is not established."
+    return None
+
+
+def render_recipe(
+    ctx: RunContext,
+    recording: RecordingInput,
+    claims: ClaimSet,
+    graph: ActionGraph,
+    ledger: LedgerResult | None,
+    associations: list[Association],
+    *,
+    wording_pass: bool = False,
+) -> Artifact[RecipeOutput]:
+    diags: list[Diagnostic] = []
+    evidence = {e.id: e for e in recording.evidence}
+    claim_by_id = {c.id: c for c in claims.claims}
+    superseded = {e.dst for e in graph.edges if e.type == EdgeType.supersedes}
+    superseded |= {c.corrects for c in claims.claims if c.corrects}
+    entities: dict[str, Entity] = {e.id: e for e in graph.entities}
+    labels = {e.id: e.label for e in graph.entities}
+    actions = list(graph.actions)
+    action_by_id = {a.id: a for a in actions}
+
+    # ---- opening stock per batch -------------------------------------------------
+    stock: dict[str, list[tuple[Action, Movement]]] = defaultdict(list)
+    for a in actions:
+        if a.execution_status in {ExecutionStatus.negated}:
+            continue
+        for m in a.movements:
+            if m.role == QuantityRole.starting_stock:
+                stock[m.batch_ref].append((a, m))
+    totals: dict[str, str] = {}
+    for batch, items in stock.items():
+        displays = {format_quantity(m.amount, labels) for _, m in items}
+        if len(displays) == 1:
+            totals[batch] = displays.pop()
+
+    def ev_time(eid: str) -> int:
+        e = evidence.get(eid)
+        return e.start_ms if e is not None else 10**12
+
+    def claim_time(cid: str) -> int:
+        c = claim_by_id[cid]
+        return ev_time(c.sources[0].evidence_id)
+
+    def original_wording(claim_ids: list[str]) -> list[OriginalWording]:
+        per_ev: dict[str, list[Claim]] = defaultdict(list)
+        for cid in claim_ids:
+            c = claim_by_id.get(cid)
+            if c is None:
+                continue
+            for s in c.sources:
+                per_ev[s.evidence_id].append(c)
+        out = []
+        for eid in sorted(per_ev, key=ev_time):
+            ev = evidence.get(eid)
+            if not isinstance(ev, SpeechEvidence | DisplayedTextEvidence):
+                continue
+            tr = getattr(ev, "translation_en", None)
+            if not tr:
+                trs = list(dict.fromkeys(c.translation_en for c in per_ev[eid] if c.translation_en))
+                tr = " ".join(trs) or None
+            out.append(OriginalWording(evidence_id=eid, text=ev.text, translation_en=tr))
+        return out
+
+    def clips_for(a: Action) -> tuple[list[ClipRef], list[str]]:
+        clips: list[ClipRef] = []
+        pending: list[str] = []
+        cl = set(a.claim_ids)
+        obs = {e for e in a.evidence_ids if isinstance(evidence.get(e), ObservationEvidence)}
+        for assoc in associations:
+            same_claims = not cl or not assoc.claim_ids or bool(set(assoc.claim_ids) & cl)
+            linked = same_claims and (
+                assoc.association_id in a.association_ids or bool(set(assoc.observation_ids) & obs)
+            )
+            if not linked:
+                continue
+            if assoc.status != LinkStatus.supported:
+                pending.append(f"Candidate clip {assoc.association_id} is {assoc.status.value}; not shown.")
+                continue
+            interval = assoc.visual_interval_ms
+            if interval is None:
+                spans = [evidence[o] for o in assoc.observation_ids if o in evidence]
+                if not spans:
+                    continue
+                interval = (min(s.start_ms for s in spans), max(s.end_ms for s in spans))
+            if interval[1] <= interval[0]:
+                continue
+            clips.append(
+                ClipRef(
+                    start_ms=interval[0],
+                    end_ms=interval[1],
+                    kind=_CLIP_KIND.get(assoc.relation, "demonstration"),
+                    label=f"Original demonstration ({assoc.relation.value.replace('_', ' ')})",
+                    association_id=assoc.association_id,
+                    evidence_ids=list(assoc.observation_ids),
+                )
+            )
+        return clips, pending
+
+    steps: list[RecipeStep] = []
+    templates: dict[str, _Template] = {}
+    order = 0
+
+    # ---- preparation: set aside declared stock ---------------------------------
+    used_batches = {
+        m.batch_ref for a in actions for m in a.movements if m.role != QuantityRole.starting_stock
+    }
+    for batch in sorted(stock, key=lambda b: min(ev_time(e) for a, _ in stock[b] for e in a.evidence_ids)):
+        items = stock[batch]
+        if batch not in totals or batch not in used_batches:
+            continue
+        order += 1
+        sid = f"{recording.recording_id}:step:{order}"
+        t = _Template()
+        t.add(
+            f"Set aside {t.protect(totals[batch])} of {labels.get(batch, 'this ingredient')} for this batch"
+        )
+        claim_ids = list(dict.fromkeys(c for _, m in items for c in m.claim_ids))
+        uses = [
+            m for a in actions for m in a.movements if m.batch_ref == batch and m.role == QuantityRole.use
+        ]
+        templates[sid] = t
+        first_m = items[0][1]
+        steps.append(
+            RecipeStep(
+                id=sid,
+                order=order,
+                original_wording=original_wording(claim_ids),
+                beginner_wording=t.fill(),
+                action_ids=[a.id for a, _ in items],
+                ingredients=[
+                    IngredientUse(
+                        name=labels.get(batch, batch),
+                        batch_id=batch,
+                        quantity=first_m.amount,
+                        display=totals[batch],
+                        provenance=_provenance(first_m.amount, evidence),
+                        resolution=_resolution(first_m.amount, False, False),
+                        evidence_ids=list(first_m.amount.sources),
+                    )
+                ],
+                field_evidence={
+                    "quantity": list(dict.fromkeys(e for _, m in items for e in m.amount.sources))
+                },
+                unresolved=["How this amount is split between uses is shown in the steps below."]
+                if len(uses) > 1
+                else [],
+            )
+        )
+
+    # ---- action steps -----------------------------------------------------------
+    ordered = _topo_order(actions)
+    summary_children = {c for a in actions if a.is_summary for c in a.child_ids}
+    step_for_action: dict[str, RecipeStep] = {}
+    step_templates: dict[str, _Template] = {}
+    for a in ordered:
+        if _is_stock_only(a) or (a.is_summary and a.child_ids):
+            continue
+        order += 1
+        sid = f"{recording.recording_id}:step:{order}"
+        a_claims = [claim_by_id[c] for c in a.claim_ids if c in claim_by_id and c not in superseded]
+        mentions = [c for c in a_claims if c.kind not in QUALIFIER_KINDS and c.kind != ClaimKind.prohibition]
+        cue_claims = [c for c in a_claims if c.cue is not None]
+        t = _Template()
+        ingredients: list[IngredientUse] = []
+        unresolved: list[str] = []
+        field_evidence: dict[str, list[str]] = {"execution": list(a.evidence_ids)}
+        clips, pending = clips_for(a)
+        cue: SensoryCue | None = cue_claims[0].cue if cue_claims else None
+
+        verb = _verb(a.predicate)
+        objects: list[str] = []
+        caveats: list[str] = []
+        for m in a.movements:
+            if m.role not in {
+                QuantityRole.use,
+                QuantityRole.reserve,
+                QuantityRole.refill,
+                QuantityRole.release,
+            }:
+                continue
+            label = labels.get(m.batch_ref, "ingredient")
+            disp = format_quantity(m.amount, labels, totals)
+            evaluated = ledger.movement_amounts.get(m.id) if ledger is not None else None
+            if evaluated is not None and m.amount.kind == "relative" and is_exact(evaluated):
+                disp += f" ({display_quantity(evaluated)}, derived)"
+                field_evidence[f"derived:{m.id}"] = list(m.amount.sources)
+            if m.amount.kind == "unknown":
+                objects.append(label)
+                unresolved.append(f"Amount of {label} not stated.")
+            elif m.amount.kind == "relative":
+                objects.append(t.protect(disp))
+            else:
+                main, paren = disp, ""
+                split = re.match(r"^(.*?)( \([^()]*size unknown\))$", disp)
+                if split:
+                    main, paren = split.group(1), split.group(2)
+                objects.append(f"{t.protect(main)} of {label}{paren}")
+            if m.amount.kind == "household_count" and m.amount.verified_capacity is None:
+                unit = m.amount.unit
+                caveats.append("No weight is given")
+                unresolved.append(f"{_cap(unit)} capacity unknown; no conversion to grams or millilitres.")
+            if m.amount.kind == "qualitative":
+                unresolved.append(f"Amount of {label} given only as {disp}.")
+            ingredients.append(
+                IngredientUse(
+                    name=label,
+                    batch_id=m.batch_ref,
+                    quantity=m.amount,
+                    display=disp,
+                    provenance=_provenance(m.amount, evidence),
+                    resolution=_resolution(m.amount, bool(clips), cue is not None),
+                    evidence_ids=list(dict.fromkeys(m.evidence_ids + list(m.amount.sources))),
+                )
+            )
+            field_evidence[f"quantity:{m.batch_ref}"] = list(m.amount.sources)
+        if not objects:
+            for eid in a.input_entity_ids:
+                ent = entities.get(eid)
+                if ent is not None:
+                    prep = f"{ent.preparation_state} " if ent.preparation_state else ""
+                    objects.append(f"the {prep}{ent.label}")
+        if not objects and not mentions:
+            objects += _visual_objects(a, evidence)
+        moved = bool(a.movements) or (not mentions and bool(objects))
+        if not objects and a.destination_id in entities:
+            objects.append(f"the {entities[a.destination_id].label}")
+            moved = False
+        sentence = f"{verb} {' and '.join(objects)}" if objects else verb
+        if a.destination_id and a.destination_id in entities and moved:
+            sentence += f" into the {entities[a.destination_id].label}"
+        if cue is not None:
+            cond = _strip_lead(cue.interpretation or cue.phrase, "until")
+            sentence += f" until {cond}"
+            field_evidence["stop_condition"] = [s.evidence_id for c in cue_claims for s in c.sources]
+        timing = _timing_phrase(mentions)
+        if timing:
+            sentence += f" {t.protect(timing)}"
+        t.add(sentence)
+        for caveat in dict.fromkeys(caveats):
+            t.add(caveat)
+        status_text = _status_sentence(a)
+        if a.execution_status == ExecutionStatus.conditional:
+            conds = [c.scope.condition for c in mentions if c.scope.condition]
+            status_text = (
+                f"Only if {_strip_lead(conds[0], 'if', 'only if')}."
+                if conds
+                else "Conditional; the condition is not stated."
+            )
+        if status_text:
+            t.add(status_text, tail=True)
+        checks: list[str] = []
+        if cue is not None:
+            if cue.beginner_check:
+                checks.append(f"Suggested beginner check (not from the cook): {cue.beginner_check}")
+            if cue.status == "desired":
+                unresolved.append("The cook did not specify a precise time or colour; judge by the cue.")
+        for c in a_claims:
+            unresolved += [u for u in c.uncertainty.missing_arguments if u not in unresolved]
+        for uid in a.uncertainty_ids:
+            unresolved.append(f"See open issue {uid}.")
+        status = {"optional": "optional", "conditional": "conditional"}.get(
+            a.execution_status.value, "required"
+        )
+        if a.execution_status == ExecutionStatus.negated:
+            status = "prohibited"
+        step = RecipeStep(
+            id=sid,
+            order=order,
+            original_wording=original_wording(a.claim_ids),
+            beginner_wording="",
+            action_ids=[a.id],
+            ingredients=ingredients,
+            stop_condition=cue,
+            status=status,
+            intended_outcome=a.intended_outcome,
+            reported_outcome=a.reported_outcome,
+            observed_outcome=a.observed_outcome,
+            field_evidence=field_evidence,
+            replay=clips,
+            beginner_checks=checks,
+            unresolved=list(dict.fromkeys(unresolved)),
+            unavailable_reasons=pending
+            + (
+                []
+                if clips or not any(isinstance(evidence.get(e), ObservationEvidence) for e in a.evidence_ids)
+                else ["No verified clip for this step."]
+            ),
+            prerequisites=[],
+        )
+        if a.id in summary_children:
+            step.branch_group_id = action_by_id[a.id].group_id
+        step_for_action[a.id] = step
+        step_templates[sid] = t
+        steps.append(step)
+
+    # prerequisites from ordering
+    for a in actions:
+        for b in a.before_ids:
+            if b in step_for_action and a.id in step_for_action:
+                step_for_action[b].prerequisites.append(step_for_action[a.id].id)
+
+    # ---- prohibitions -------------------------------------------------------------
+    in_action = {c for a in actions for c in a.claim_ids}
+    timed_steps = sorted(
+        (
+            (min((ev_time(e) for e in action_by_id[aid].evidence_ids), default=10**12), aid)
+            for aid in step_for_action
+        ),
+        key=lambda x: x,
+    )
+    for c in claims.claims:
+        if c.id in superseded or c.context not in {ClaimContext.current_batch, ClaimContext.unclear}:
+            continue
+        if not (c.kind == ClaimKind.prohibition or c.modality == Modality.prohibited):
+            continue
+        sentence = prohibition_sentence(c)
+        host = next(
+            (step_for_action[a.id] for a in actions if c.id in a.claim_ids and a.id in step_for_action), None
+        )
+        if host is None and c.scope.temporal == "now" and c.id not in in_action:
+            t0 = claim_time(c.id)
+            prior = [aid for start, aid in timed_steps if start <= t0]
+            host = step_for_action[prior[-1]] if prior else None
+        if host is not None:
+            step_templates[host.id].add(sentence)
+            host.original_wording = _merge_wording(host.original_wording, original_wording([c.id]), ev_time)
+            host.field_evidence.setdefault("prohibition", []).extend(s.evidence_id for s in c.sources)
+            continue
+        order += 1
+        sid = f"{recording.recording_id}:step:{order}"
+        t = _Template()
+        t.add(sentence)
+        step_templates[sid] = t
+        steps.append(
+            RecipeStep(
+                id=sid,
+                order=order,
+                original_wording=original_wording([c.id]),
+                beginner_wording="",
+                status="prohibited",
+                field_evidence={"prohibition": [s.evidence_id for s in c.sources]},
+            )
+        )
+
+    templates.update(step_templates)
+    rewritten: dict[str, str] = {}
+    if wording_pass:
+        rewritten, d = apply_wording_pass(ctx, templates)
+        diags += d
+    for s in steps:
+        s.beginner_wording = rewritten.get(s.id) or templates[s.id].fill()
+
+    # ---- ingredient lines ---------------------------------------------------------
+    ingredient_lines: list[IngredientLine] = []
+    for ent in graph.entities:
+        if ent.kind.value not in {"ingredient_batch", "portion"}:
+            continue
+        items = stock.get(ent.id, [])
+        notes: list[str] = []
+        if items and ent.id in totals:
+            q = items[0][1].amount
+            display = totals[ent.id]
+            ev_ids = list(dict.fromkeys(e for _, m in items for e in m.amount.sources))
+        elif items:
+            q = QUnknown(reason="conflicting stock declarations")
+            display = "conflicting amounts declared"
+            ev_ids = list(dict.fromkeys(e for _, m in items for e in m.amount.sources))
+            notes.append("Different opening amounts were declared; see open issues.")
+        else:
+            q = QUnknown(reason="total not stated")
+            display = "total not stated"
+            ev_ids = list(ent.sources)
+        for a in ordered:
+            for m in a.movements:
+                if m.batch_ref != ent.id or m.role == QuantityRole.starting_stock:
+                    continue
+                state = {
+                    ExecutionStatus.planned: "planned",
+                    ExecutionStatus.observed: "seen",
+                    ExecutionStatus.reported_completed: "reported",
+                }.get(a.execution_status, a.execution_status.value)
+                notes.append(f"{m.role.value}: {format_quantity(m.amount, labels, totals)} ({state})")
+        if ent.preparation_state:
+            notes.append(f"preparation: {ent.preparation_state}")
+        ingredient_lines.append(
+            IngredientLine(
+                batch_id=ent.id,
+                name=ent.label,
+                raw_terms=ent.raw_terms,
+                total=q,
+                display=display,
+                provenance=_provenance(q, evidence),
+                evidence_ids=ev_ids,
+                notes=notes,
+            )
+        )
+
+    # ---- history ------------------------------------------------------------------
+    history = []
+    for a in ordered:
+        objs = [labels.get(m.batch_ref, m.batch_ref) for m in a.movements] or [
+            labels.get(e, e) for e in a.input_entity_ids
+        ]
+        summary = f"{a.predicate} {', '.join(dict.fromkeys(objs))}".strip()
+        history.append(
+            HistoryEntry(
+                action_id=a.id,
+                summary=summary,
+                execution_status=a.execution_status,
+                event_bounds_ms=a.event_bounds_ms,
+                evidence_ids=list(a.evidence_ids),
+            )
+        )
+
+    # ---- open issues --------------------------------------------------------------
+    issues: list[OpenIssue] = []
+    for u in graph.uncertainties:
+        issues.append(
+            OpenIssue(
+                id=u.id,
+                subject_id=(u.dependent_ids or [None])[0],
+                description=u.description,
+                alternatives=[str(x.get("label") or x.get("description") or x) for x in u.alternatives],
+            )
+        )
+    for a in ordered:
+        if a.execution_status == ExecutionStatus.planned and a.movements:
+            issues.append(
+                OpenIssue(
+                    id=f"{a.id}:plan",
+                    subject_id=a.id,
+                    field="execution_status",
+                    description="Described as a plan; the recording does not show it being done.",
+                    evidence_ids=list(a.evidence_ids),
+                )
+            )
+    for fd in graph.field_decisions:
+        if fd.status in {LinkStatus.unresolved, LinkStatus.needs_review}:
+            issues.append(
+                OpenIssue(
+                    id=f"{fd.subject_id}:{fd.field}",
+                    subject_id=fd.subject_id,
+                    field=fd.field,
+                    description=f"{fd.field.replace('_', ' ')} unresolved"
+                    + (f": missing {', '.join(fd.missing_evidence)}" if fd.missing_evidence else ""),
+                )
+            )
+    for assoc in associations:
+        if assoc.status == LinkStatus.needs_review:
+            issues.append(
+                OpenIssue(
+                    id=f"{assoc.association_id}:review",
+                    subject_id=assoc.association_id,
+                    field="association",
+                    description="Candidate demonstration needs review.",
+                    evidence_ids=list(assoc.observation_ids),
+                )
+            )
+    if ledger is not None:
+        for i, f in enumerate(ledger.unresolved_fields, 1):
+            issues.append(OpenIssue(id=f"ledger:unresolved:{i}", field="ledger", description=f))
+        for i, d in enumerate(ledger.conflicts, 1):
+            issues.append(
+                OpenIssue(
+                    id=f"ledger:conflict:{i}", field="ledger", description=d.message, evidence_ids=list(d.ids)
+                )
+            )
+    placed = {c for a in actions for c in a.claim_ids}
+    for c in claims.claims:
+        if c.id in placed or c.id in superseded or c.context != ClaimContext.current_batch:
+            continue
+        if c.kind in QUALIFIER_KINDS or c.kind == ClaimKind.prohibition or c.modality == Modality.prohibited:
+            continue
+        issues.append(
+            OpenIssue(
+                id=f"{c.id}:unplaced",
+                subject_id=c.id,
+                field="occurrence",
+                description=f"Not placed in any step: “{c.original_text}”"
+                + (f" ({c.translation_en})" if c.translation_en else ""),
+                evidence_ids=[s.evidence_id for s in c.sources],
+            )
+        )
+    if claims.failed_spans:
+        issues.append(
+            OpenIssue(
+                id="extraction:failed",
+                field="extraction",
+                description="Some speech could not be processed; details there are missing.",
+                evidence_ids=list(claims.failed_spans),
+            )
+        )
+
+    # ---- source index -------------------------------------------------------------
+    source_index: dict[str, SourceIndexEntry] = {}
+    for ev in recording.evidence:
+        if isinstance(ev, SpeechEvidence | DisplayedTextEvidence):
+            text = ev.text
+        elif isinstance(ev, ObservationEvidence):
+            text = (
+                "; ".join(x for x in (ev.action_hint, ev.material_description, ev.state_description) if x)
+                or None
+            )
+        elif isinstance(ev, GapEvidence):
+            text = f"{ev.gap_kind}" + (f": {ev.note}" if ev.note else "")
+        else:
+            text = None
+        source_index[ev.id] = SourceIndexEntry(
+            kind=ev.kind, start_ms=ev.start_ms, end_ms=ev.end_ms, text=text
+        )
+
+    partial = bool(claims.failed_spans) or bool(ledger and ledger.conflicts)
+    model_runs = ctx.model.usage() if (ctx.model is not None and wording_pass) else []
+    out = RecipeOutput(
+        recording_id=recording.recording_id,
+        title=recording.title,
+        language=recording.language_hint,
+        ingredients=ingredient_lines,
+        steps=steps,
+        history=history,
+        ledger=ledger,
+        open_issues=issues,
+        source_index=source_index,
+        diagnostics=diags,
+        model_runs=model_runs,
+        partial=partial,
+    )
+    prompt_version = load_prompt(WORDING_PROMPT).id if wording_pass else None
+    env = ctx.envelope(Stage.render, prompt_version=prompt_version)
+    return Artifact[RecipeOutput](envelope=env, payload=out, diagnostics=diags)
+
+
+def _visual_objects(a: Action, evidence: dict) -> list[str]:
+    """Describe a visual-only occurrence from its observations, keeping identity hedged."""
+    out: list[str] = []
+    for eid in a.evidence_ids:
+        ob = evidence.get(eid)
+        if not isinstance(ob, ObservationEvidence) or not ob.material_description:
+            continue
+        text = ob.material_description
+        if ob.ingredient_candidates:
+            text += f" (possibly {' or '.join(ob.ingredient_candidates)})"
+        out.append(text)
+    return out
+
+
+def _merge_wording(a: list[OriginalWording], b: list[OriginalWording], ev_time) -> list[OriginalWording]:
+    seen = {w.evidence_id for w in a}
+    merged = a + [w for w in b if w.evidence_id not in seen]
+    return sorted(merged, key=lambda w: ev_time(w.evidence_id))

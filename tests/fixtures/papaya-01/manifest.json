@@ -1,0 +1,41 @@
+{
+ "recording_id": "papaya-01",
+ "original_ref": "papaya-01/media/original.mp4",
+ "content_sha256": "cfba8f7470fadc014b77350ace0204a3a5ef510cf8415089edec0e5183b3c36d",
+ "working_ref": "papaya-01/media/original.mp4",
+ "duration_ms": 203569,
+ "has_audio": true,
+ "has_video": true,
+ "origin_offset_ms": 0,
+ "display_width": 1280,
+ "display_height": 720,
+ "rotation": 0,
+ "streams": [
+  {
+   "index": 0,
+   "codec_type": "video",
+   "codec_name": "h264",
+   "time_base": "1/15360",
+   "start_pts": 0,
+   "duration_ms": 203500,
+   "width": 1280,
+   "height": 720,
+   "rotation": 0,
+   "avg_fps": 30.0,
+   "variable_frame_rate": false
+  },
+  {
+   "index": 1,
+   "codec_type": "audio",
+   "codec_name": "aac",
+   "time_base": "1/44100",
+   "start_pts": 0,
+   "duration_ms": 203569,
+   "width": null,
+   "height": null,
+   "rotation": 0,
+   "avg_fps": null,
+   "variable_frame_rate": null
+  }
+ ]
+}

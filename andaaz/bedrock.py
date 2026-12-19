@@ -12,6 +12,7 @@ import base64
 import json
 import random
 import time
+from dataclasses import replace
 from typing import Any, TypeVar
 
 import boto3
@@ -77,6 +78,9 @@ class BedrockClient:
         if "twelvelabs.pegasus" in model_id:
             resp = self._invoke_pegasus(request, model_id, json_schema=tool_schema(schema))
             return self._validate(schema, extract_json(resp.text), resp), resp
+        if "amazon.nova" in model_id:
+            # Nova often stops with malformed_tool_use on nested schemas: ask for JSON text instead.
+            return self._complete_json_text(request, schema, model_id)
 
         tool = {"toolSpec": {"name": _TOOL, "description": f"Return the {schema.__name__} result.",
                              "inputSchema": {"json": tool_schema(schema)}}}
@@ -100,6 +104,30 @@ class BedrockClient:
             if run:
                 run.retries += 1
             return self._validate(schema, self._tool_payload(resp2), resp2), resp2
+
+    def _complete_json_text(self, request: ModelRequest, schema: type[M], model_id: str
+                            ) -> tuple[M, ModelResponse]:
+        system = (request.system.replace("Return the result with the submit_result tool.", "").rstrip()
+                  + "\n\nReturn only one JSON object that matches this JSON schema. No prose, no code fence."
+                  + "\n" + json.dumps(tool_schema(schema), separators=(",", ":"), ensure_ascii=False))
+        req = replace(request, system=system, model_id=model_id)
+        resp = self._converse(req, model_id, tool=None)
+        try:
+            return schema.model_validate(extract_json(resp.text)), resp
+        except (ModelError, ValidationError) as exc:
+            repair = replace(req, user_text=req.user_text + "\n\n<previous_output>\n" + resp.text[:20000]
+                             + "\n</previous_output>\n<validation_errors>\n" + str(exc)[:6000]
+                             + "\n</validation_errors>\nReturn a corrected JSON object only.")
+            resp2 = self._converse(repair, model_id, tool=None)
+            run = self._runs.get((str(request.stage), model_id))
+            if run:
+                run.retries += 1
+            try:
+                payload = extract_json(resp2.text)
+            except ModelError:
+                self._fail(model_id, "no_json", stage=str(request.stage))
+                raise
+            return self._validate(schema, payload, resp2), resp2
 
     def usage(self) -> list[ModelRun]:
         return list(self._runs.values())
