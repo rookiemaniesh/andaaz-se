@@ -92,17 +92,19 @@ def test_worked_output(pipeline):
     assert aside.order == 1
 
     first = _step(r, r"Add 2 spoonfuls of ghee \(spoon size unknown\)")
-    assert "No weight is given" in first.beginner_wording
-    assert "reported" in first.beginner_wording
+    # no status or caveat sentences in step text: the capacity gap is an unresolved field
+    assert first.beginner_wording.endswith("(spoon size unknown) into the pan.")
+    assert any("capacity unknown" in u for u in first.unresolved)
+    assert first.execution_status == "observed" and "reported" in first.execution_basis
     assert not re.search(r"\d+\s*g\b", first.beginner_wording), "no gram conversion of spoonfuls"
     assert first.ingredients[0].quantity.kind == "household_count"
     assert first.ingredients[0].resolution.absolute_measurement == "unresolved"
     assert any("no conversion to grams" in u for u in first.unresolved)
     assert first.replay and first.replay[0].association_id == "halwa-01:as:1"
 
-    saute = _step(r, r"Sauté the grated carrots until the rawness reduces")
+    saute = _step(r, r"Sauté the grated carrots (in the pan )?until the rawness reduces")
     assert saute.beginner_wording.startswith(
-        "Sauté the grated carrots until the rawness reduces. Keep sugar out at this stage.")
+        "Sauté the grated carrots in the pan until the rawness reduces. Keep sugar out at this stage.")
     assert saute.stop_condition is not None and saute.stop_condition.status == "desired"
     assert saute.beginner_checks == [
         "Suggested beginner check (not from the cook): notice whether the raw carrot smell has faded."]
@@ -110,7 +112,7 @@ def test_worked_output(pipeline):
     assert {w.evidence_id for w in saute.original_wording} == {"S3", "S4"}
 
     rest = _step(r, r"Add the rest of the original 100 g of ghee into the pan at the end")
-    assert "plan" in rest.beginner_wording and "does not show it being done" in rest.beginner_wording
+    assert rest.execution_status == "planned" and "plan" not in rest.beginner_wording
     assert rest.order == max(s.order for s in r.steps)
     assert rest.ingredients[0].provenance == "derived"
     assert any(i.field == "execution_status" and i.subject_id in rest.action_ids for i in r.open_issues)

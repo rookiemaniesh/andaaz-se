@@ -157,7 +157,8 @@ def test_wording_pass_accepts_safe_and_rejects_unsafe_rewrites(tmp_path):
     accepted = render_recipe(ctx, rec, claims, graph, None, [], wording_pass=True)
     assert accepted.payload.steps[0].beginner_wording == "Put 100 g of ghee in. The cook said she did this."
     rejected = render_recipe(ctx, rec, claims, graph, None, [], wording_pass=True)
-    assert rejected.payload.steps[0].beginner_wording == "Add 100 g of ghee. The cook reported doing this."
+    assert rejected.payload.steps[0].beginner_wording == "Add 100 g of ghee."
+    assert rejected.payload.steps[0].execution_status == "reported_completed"
     assert [d.code for d in rejected.diagnostics] == ["render.wording_rejected"]
     req = ctx.model.requests[0]
     assert req.role == "fast" and "100 g" not in req.user_text  # protected values never reach the model

@@ -15,6 +15,7 @@ from pydantic import BaseModel
 
 from andaaz.extraction import extract_claims
 from andaaz.model import FixtureClient, ModelRequest, ModelResponse
+from andaaz.pointing import inspect_pointers
 from andaaz.render import render_recipe
 from andaaz.replay import replay_ledger
 from andaaz.resolution import resolve_graph
@@ -25,9 +26,11 @@ from andaaz.schemas import (
     Association,
     ClaimSet,
     Diagnostic,
+    FrameIndex,
     LedgerResult,
     RecipeOutput,
     RecordingInput,
+    SourceManifest,
     Stage,
 )
 from andaaz.validation import validate_graph
@@ -87,6 +90,8 @@ def run_text_pipeline(
     *,
     wording_pass: bool = False,
     align: bool = True,
+    manifest: SourceManifest | None = None,
+    frame_index: FrameIndex | None = None,
 ) -> PipelineResult:
     """Run the text stages. With ``associations=None`` and visual evidence present, alignment
     (retrieval -> verification -> review -> occurrence proposals) runs between extraction and
@@ -94,6 +99,13 @@ def run_text_pipeline(
     keys: dict[str, str] = {}
 
     claims = extract_claims(ctx, recording)
+    # pointing words no earlier claim explains: ask the video at that moment (skipped without media)
+    seen, pointing_diags = inspect_pointers(
+        ctx, recording, claims.payload.claims, manifest=manifest, index=frame_index
+    )
+    claims.diagnostics = claims.diagnostics + pointing_diags
+    if seen:
+        recording = recording.model_copy(update={"evidence": [*recording.evidence, *seen]})
     keys["extraction"] = ctx.save(claims)
 
     alignment = None
@@ -122,6 +134,16 @@ def run_text_pipeline(
 
     recipe = render_recipe(
         ctx, recording, claims.payload, graph.payload, ledger_payload, associations, wording_pass=wording_pass
+    )
+    from andaaz.editor import run_editor
+    from andaaz.visual_steps import resolve_vague_steps
+
+    recipe.payload.diagnostics = recipe.payload.diagnostics + resolve_vague_steps(
+        ctx, recording, recipe.payload, manifest=manifest, index=frame_index
+    )
+
+    recipe.payload.diagnostics = recipe.payload.diagnostics + run_editor(
+        ctx, recording, claims.payload, graph.payload, recipe.payload
     )
     recipe.payload.diagnostics = recipe.payload.diagnostics + [d for d in validation if d.severity == "error"]
     if ctx.model is not None:

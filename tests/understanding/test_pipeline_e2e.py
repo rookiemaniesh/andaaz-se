@@ -66,11 +66,11 @@ def test_text_pipeline_renders_worked_output(tmp_path):
     assert re.match(r"Add 2 spoonfuls of ghee \(spoon size unknown\)", texts[1])
     assert not re.search(r"\d+\s*g\b", texts[1])
     assert texts[2].startswith(
-        "Sauté the grated carrots until the rawness reduces. Keep sugar out at this stage."
+        "Sauté the grated carrots in the pan until the rawness reduces. Keep sugar out at this stage."
     )
     rest = texts[-1]
     assert rest.startswith("Add the rest of the original 100 g of ghee into the pan at the end.")
-    assert "plan" in rest and "does not show it being done" in rest
+    assert "plan" not in rest and r.steps[-1].execution_status == "planned"
     assert r.steps[2].beginner_checks[0].startswith("Suggested beginner check (not from the cook)")
 
     # persisted through LocalStore and reloadable

@@ -13,14 +13,17 @@ import re
 from collections import defaultdict
 from decimal import Decimal
 
+from andaaz.curation import is_participle
 from andaaz.extraction import QUALIFIER_KINDS
 from andaaz.model import ModelError, ModelRequest
 from andaaz.prompts import load_prompt
 from andaaz.quantities import display_quantity, is_exact
+from andaaz.referring import argument_refers
 from andaaz.runtime import RunContext
 from andaaz.schemas import (
     Action,
     ActionGraph,
+    Argument,
     Artifact,
     Association,
     AssociationRelation,
@@ -347,9 +350,356 @@ def _timing_phrase(claims: list[Claim]) -> str | None:
 
 def _ingredient_word(c: Claim) -> str | None:
     for a in c.arguments:
-        if a.role == "ingredient":
-            return a.normalized or a.text
+        if a.role != "ingredient":
+            continue
+        if argument_refers(a):  # a pointing word is a name only once its referent is resolved
+            if a.referent is not None and a.referent.basis != "unresolved" and a.normalized:
+                return a.normalized
+            continue
+        return a.normalized or a.text
     return None
+
+
+POINTED = "the ingredient the cook points to (not named)"
+IDLE_VERBS = {
+    "go",
+    "come",
+    "see",
+    "look",
+    "watch",
+    "show",
+    "tell",
+    "say",
+    "start",
+    "begin",
+    "present",
+    "display",
+}
+
+
+_ABSTRACT = re.compile(r"\s+(flavou?r|taste|aroma|smell|colou?r|essence)$", re.I)
+_UNNAMED = re.compile(r"\(not named\)|\(unnamed|unnamed material", re.I)
+_PART_NAMES = {
+    "inside part": "soft middle",
+    "middle part": "soft middle",
+    "whole middle part": "soft middle",
+    "inner part": "soft middle",
+    "core": "soft middle",
+    "seed": "seeds",
+    "seeds": "seeds",
+    "peel": "peel",
+    "skin": "peel",
+}
+MELTING = {"jaggery", "gur", "ghee", "butter", "sugar", "chocolate", "batasha", "cheese"}
+
+
+def _tidy_objects(objects: list[str]) -> list[str]:
+    """Drop abstract nouns ("cardamom flavor" is the cardamom), repeats, and all but one unnamed mention."""
+    out: list[str] = []
+    seen: set[str] = set()
+    from andaaz.curation import is_participle
+
+    for o in objects:
+        o = _ABSTRACT.sub("", o)
+        key = re.sub(r"^(the|some)\s+", "", o.lower()).strip()
+        if key in seen or (len(objects) > 1 and is_participle(key)):
+            continue  # "the stuck in jar" says where something is, not what it is
+        seen.add(key)
+        out.append(o)
+    named = [o for o in out if not _UNNAMED.search(o)]
+    unnamed = [o for o in out if _UNNAMED.search(o)]
+    return named or unnamed[:1]
+
+
+def _removed_parts(mentions: list[Claim], inputs: list[Entity]) -> list[str]:
+    words = [
+        (x.normalized or "").strip().lower()
+        for c in mentions
+        for x in c.arguments
+        if x.role in {"ingredient", "portion", "source"} and not argument_refers(x)
+    ] + [e.label.strip().lower() for e in inputs]
+    words = [_PART_NAMES.get(w, "soft middle" if w in {"inside", "middle", "inner"} else w) for w in words]
+    said = " ".join(c.original_text for c in mentions)
+    if re.search(r"दाना|दाने|बीज|\bbeej\b|\bdaana\b|\bseeds?\b", said, re.I):
+        words.insert(0, "seeds")  # "जो दाना दिख रहा है वो निकाल दे रही हूँ"
+    if re.search(r"अंदर|बीच|\bandar\b|\bbeech\b|\binside\b|\bmiddle\b", said, re.I):
+        words.append("soft middle")  # "जो अंदर का है वो हटा लेना है"
+    parts = list(dict.fromkeys(_PART_NAMES.get(w, w) for w in words if w in _PART_NAMES.values()))
+    return [f"the {p}" for p in parts]
+
+
+def _melt_check(verb: str, objects: list[str]) -> tuple[str, list[str], str | None]:
+    """Only fats and sugars melt: "Melt the coconut" becomes "Cook the coconut"; "Melt the jaggery and
+    the coconut" becomes "Melt the jaggery and cook the coconut in it"."""
+    if verb.lower() != "melt" or not objects:
+        return verb, objects, None
+
+    def melts(o: str) -> bool:
+        return any(re.search(rf"\b{w}\b", o.lower()) for w in MELTING)
+
+    yes = [o for o in objects if melts(o)]
+    no = [o for o in objects if not melts(o)]
+    if not no:
+        return verb, objects, None
+    if not yes:
+        return "Cook", objects, None
+    return verb, objects, f"Melt {' and '.join(yes)} and cook {' and '.join(no)} in it"
+
+
+def _equipment_only(a: Action, entities: dict[str, Entity], claim_by_id: dict[str, Claim]) -> bool:
+    if a.predicate.strip().lower() not in {"take", "pick", "use", "hold", "get", "keep", "set", "take out"}:
+        return False
+    if a.movements or a.output_entity_ids:
+        return False
+    kinds = [entities[e].kind.value for e in a.input_entity_ids if e in entities]
+    if any(k not in {"container", "tool"} for k in kinds):
+        return False
+    named_food = any(
+        x.role in {"ingredient", "portion", "mixture"} and not argument_refers(x)
+        for c in (claim_by_id.get(cid) for cid in a.claim_ids)
+        if c is not None
+        for x in c.arguments
+    )
+    tools = kinds or [
+        x.role
+        for c in (claim_by_id.get(cid) for cid in a.claim_ids)
+        if c is not None
+        for x in c.arguments
+        if x.role in {"container", "tool"}
+    ]
+    return bool(tools) and not named_food
+
+
+_OFFERED = {Modality.optional, Modality.conditional}
+
+
+def _names_of(ent: Entity) -> set[str]:
+    return {ent.label.lower(), *(t.lower() for t in ent.raw_terms)}
+
+
+def _only_offered(ent: Entity, claims: list[Claim], actions: list[Action]) -> bool:
+    """Sugar in "aap chahe to chini ka upyog kar sakte hain" and nowhere else is an optional line."""
+    names = _names_of(ent)
+    mods = {
+        c.modality
+        for c in claims
+        if c.context == ClaimContext.current_batch
+        for x in c.arguments
+        if x.role == "ingredient" and not argument_refers(x) and (x.normalized or "").lower() in names
+    }
+    done = any(
+        a.execution_status in {ExecutionStatus.reported_completed, ExecutionStatus.observed}
+        and (ent.id in a.input_entity_ids or any(m.batch_ref == ent.id for m in a.movements))
+        for a in actions
+    )
+    return bool(mods) and mods <= _OFFERED and not done
+
+
+_SAID_KINDS = {"exact", "approximate", "interval", "household_count", "qualitative"}
+
+
+def _said_amount(names: list[str], claims: list[Claim], superseded: set[str]):
+    """The one amount the cook says for this ingredient (``None`` if none or several differ)."""
+    found = {}
+    for c in claims:
+        if c.id in superseded or c.quantity is None or c.quantity.kind not in _SAID_KINDS:
+            continue
+        if c.context != ClaimContext.current_batch or c.quantity_role in {
+            QuantityRole.other,
+            QuantityRole.habit,
+        }:
+            continue
+        if c.modality in {Modality.negated, Modality.prohibited, Modality.unclear}:
+            continue
+        objs = [
+            (x.normalized or x.text).strip().lower()
+            for x in c.arguments
+            if x.role in {"ingredient", "portion"} and not argument_refers(x)
+        ]
+        if len(objs) == 1 and objs[0] in names:
+            found.setdefault(display_quantity(c.quantity), c.quantity)
+    return next(iter(found.values())) if len(found) == 1 else None
+
+
+def _spoken_ingredients(claims: list[Claim], superseded: set[str]):
+    from andaaz.curation import PART_LABELS, RESULT_WORDS, is_participle
+    from andaaz.lexicon import DISH_WORDS
+
+    dish = {w.lower() for w in DISH_WORDS} | {str(v).lower() for v in DISH_WORDS.values()}
+    refused = {
+        (x.normalized or "").strip().lower()
+        for c in claims
+        if c.kind == ClaimKind.prohibition or c.modality in {Modality.negated, Modality.prohibited}
+        for x in c.arguments
+    }
+    out: dict[str, Claim] = {}
+    for c in claims:
+        if c.id in superseded or c.context != ClaimContext.current_batch:
+            continue
+        if c.quantity_role in {QuantityRole.other, QuantityRole.habit} or c.modality == Modality.unclear:
+            continue  # prices, habits and asides do not make an ingredient
+        if c.kind in {ClaimKind.prohibition, ClaimKind.summary, ClaimKind.outcome} or c.modality in {
+            Modality.negated,
+            Modality.prohibited,
+        }:
+            continue
+        for x in c.arguments:
+            n = (x.normalized or "").strip().lower()
+            if x.role not in {"ingredient", "mixture"} or argument_refers(x) or not n or not n.isascii():
+                continue
+            if x.role == "mixture" or re.search(r"\b(with|and)\b", n):
+                # "custard powder milk" / "milk with custard powder": its named parts are ingredients
+                for part in _food_parts(n):
+                    if part not in refused:
+                        out.setdefault(part, c)
+                continue
+            if len(n.split()) > 3:
+                continue
+            toks = set(n.split())
+            if (
+                n in refused
+                or n in PART_LABELS
+                or toks & (dish | RESULT_WORDS)
+                or is_participle(n)
+                or toks & APPEARANCE_WORDS
+            ):
+                continue
+            if re.search(r"\b(with|and|of|contents|water)\b", n):
+                continue  # combinations, "contents of the jar", and water are not ingredient lines here
+            out.setdefault(n, c)
+    return list(out.items())
+
+
+_KNOWN_FOODS = None
+
+
+def _food_parts(name: str) -> list[str]:
+    """Known food names inside a combination, longest first: "custard powder milk" → custard powder, milk."""
+    global _KNOWN_FOODS
+    if _KNOWN_FOODS is None:
+        from andaaz.lexicon import FOODS
+
+        _KNOWN_FOODS = sorted({en.lower() for _, en in FOODS.values()} | EXTRA_FOODS, key=len, reverse=True)
+    found, rest = [], f" {name.lower()} "
+    for f in _KNOWN_FOODS:
+        if f" {f} " in rest:
+            found.append(f)
+            rest = rest.replace(f" {f} ", " ")
+    return found
+
+
+EXTRA_FOODS = {
+    "custard powder",
+    "milk",
+    "sugar",
+    "ghee",
+    "jaggery",
+    "rice flour",
+    "cardamom",
+    "batasha",
+    "papaya",
+    "coconut",
+    "butter",
+    "water",
+    "salt",
+    "semolina",
+    "flour",
+    "condensed milk",
+    "milk powder",
+}
+
+
+def _dish_food(title: str | None) -> str | None:
+    """ "Papaya ka halwa (papaya halwa)": the food the dish is named after."""
+    from andaaz.lexicon import DISH_WORDS
+
+    m = re.search(r"\(([^()]+)\)\s*$", title or "")
+    if not m:
+        return None
+    dish = {w.lower() for w in DISH_WORDS} | {str(v).lower() for v in DISH_WORDS.values()}
+    words = [w for w in m.group(1).lower().split() if w not in dish]
+    parts = _food_parts(" ".join(words))
+    return parts[0] if parts else None
+
+
+def _listed(name: str, lines: list[IngredientLine]) -> bool:
+    toks = set(name.split())
+    for line in lines:
+        for term in [line.name, *line.raw_terms]:
+            t = set(term.lower().split())
+            if t and (t <= toks or toks <= t):
+                return True
+    return False
+
+
+_DONE_STATUS = {ExecutionStatus.reported_completed, ExecutionStatus.observed}
+
+
+def _absorb(keep: RecipeStep, extra: RecipeStep) -> None:
+    keep.action_ids = list(dict.fromkeys(keep.action_ids + extra.action_ids))
+    have = {(w.evidence_id, w.text) for w in keep.original_wording}
+    keep.original_wording += [w for w in extra.original_wording if (w.evidence_id, w.text) not in have]
+    names = {i.name for i in keep.ingredients}
+    keep.ingredients += [i for i in extra.ingredients if i.name not in names]
+    keep.replay += [c for c in extra.replay if c not in keep.replay]
+    keep.unresolved += [u for u in extra.unresolved if u not in keep.unresolved]
+    if extra.execution_status in _DONE_STATUS and keep.execution_status not in _DONE_STATUS:
+        keep.execution_status = extra.execution_status
+    keep.execution_basis = list(dict.fromkeys(keep.execution_basis + extra.execution_basis))
+    for k, v in extra.field_evidence.items():
+        keep.field_evidence[k] = list(dict.fromkeys(keep.field_evidence.get(k, []) + v))
+
+
+def _restates(
+    prev: tuple[str, list[str]] | None, cur: tuple[str, list[str]], a: RecipeStep, b: RecipeStep
+) -> bool:
+    """A planned step followed by its execution, one naming a subset of the other's objects."""
+    if prev is None or prev[0] != cur[0] or not prev[1] or not cur[1]:
+        return False
+    if a.execution_status in _DONE_STATUS and b.execution_status in _DONE_STATUS:
+        return False
+    p, c = set(prev[1]), set(cur[1])
+    return p <= c or c <= p
+
+
+def _announces_dish(a: Action, entities: dict[str, Entity], shaped: bool) -> bool:
+    """ "aaj nariyal ke laddoo banayenge": the dish announced, not a step."""
+    if (
+        a.predicate.strip().lower() not in {"make", "prepare", "cook up"}
+        or a.movements
+        or a.output_entity_ids
+    ):
+        return False
+    # "balls bana liye" (shaping, done) is a real step
+    return not (shaped and a.execution_status in _DONE_STATUS)
+
+
+def base_removal(predicate: str) -> bool:
+    return predicate.strip().lower() in {"remove", "discard", "take out", "scoop out", "deseed", "peel"}
+
+
+_ADJECTIVAL = {"raw", "fresh", "whole", "dry", "ripe", "warm", "hot", "cold", "fine", "coarse"}
+
+
+def _prep_adjective(prep: str | None) -> str:
+    """A preparation shown before the name only when it reads as an adjective ("grated", "raw")."""
+    if not prep or "," in prep:  # merged spellings: the line lists them, a step cannot tell which
+        return ""
+    words = [w.strip() for w in prep.split() if w.strip()]
+    adj = [w for w in words if w.endswith("ed") or w in _ADJECTIVAL]
+    return f"{' '.join(dict.fromkeys(adj))} " if adj else ""
+
+
+def _pointed(mentions: list[Claim]) -> list[Argument]:
+    return [
+        x
+        for c in mentions
+        for x in c.arguments
+        if x.role in {"ingredient", "portion"}
+        and argument_refers(x)
+        and (x.referent is None or x.referent.basis in {"unresolved", "visual"})
+        and not (x.referent and x.referent.basis == "visual" and x.normalized)
+    ]
 
 
 def prohibition_sentence(c: Claim) -> str:
@@ -523,34 +873,82 @@ def _topo_order(actions: list[Action]) -> list[Action]:
     return out
 
 
+COAT_VERBS = {"coat", "dust", "garnish"}
+SHAPE_VERBS = {"shape", "form", "roll", "make"}
+_BALLS = re.compile(r"ball|laddo|laddu|ladoo|बॉल|लड्डू|गोल", re.I)
+
+
+def _time_order(actions: list[Action], claim_by_id: dict[str, Claim], evidence: dict) -> list[Action]:
+    """Steps in video time: the earliest speech span or matched observation behind each action, with
+    graph precedence only breaking ties. A coating step always follows the shaping it coats."""
+    topo = {a.id: i for i, a in enumerate(_topo_order(actions))}
+
+    def when(a: Action) -> int:
+        ts = [
+            evidence[sp.evidence_id].start_ms
+            for cid in a.claim_ids
+            if cid in claim_by_id
+            for sp in claim_by_id[cid].sources
+            if sp.evidence_id in evidence
+        ]
+        ts += [evidence[e].start_ms for e in a.evidence_ids if e in evidence]
+        if a.event_bounds_ms:
+            ts.append(a.event_bounds_ms[0])
+        return min(ts) if ts else 10**12
+
+    # before-edges that survive resolution were checked against reliable timing; within them the
+    # earliest evidence goes first and the model's display order only breaks ties
+    by_id = {a.id: a for a in actions}
+    t = {a.id: when(a) for a in actions}
+    indeg = {a.id: 0 for a in actions}
+    for a in actions:
+        for b in a.before_ids:
+            if b in indeg:
+                indeg[b] += 1
+
+    def key(aid: str) -> tuple:
+        return (0 if _is_stock_only(by_id[aid]) else 1, t[aid], topo[aid])
+
+    ready = sorted([k for k, v in indeg.items() if v == 0], key=key)
+    out: list[Action] = []
+    while ready:
+        aid = ready.pop(0)
+        out.append(by_id[aid])
+        for b in by_id[aid].before_ids:
+            if b in indeg:
+                indeg[b] -= 1
+                if indeg[b] == 0:
+                    ready.append(b)
+                    ready.sort(key=key)
+    out += sorted((a for a in actions if a not in out), key=lambda a: key(a.id))
+
+    def shapes(a: Action) -> bool:
+        if a.predicate.strip().lower() not in SHAPE_VERBS:
+            return False
+        said = (
+            " ".join(
+                f"{x.text} {x.normalized or ''}"
+                for cid in a.claim_ids
+                if cid in claim_by_id
+                for x in claim_by_id[cid].arguments
+            )
+            + " "
+            + " ".join(claim_by_id[c].original_text for c in a.claim_ids if c in claim_by_id)
+        )
+        return bool(_BALLS.search(said))
+
+    first_shape = next((i for i, a in enumerate(out) if shapes(a)), None)
+    if first_shape is not None:
+        early = [a for a in out[:first_shape] if a.predicate.strip().lower() in COAT_VERBS]
+        if early:
+            rest = [a for a in out if a not in early]
+            at = rest.index(out[first_shape]) + 1
+            out = rest[:at] + early + rest[at:]
+    return out
+
+
 def _is_stock_only(a: Action) -> bool:
     return bool(a.movements) and all(m.role == QuantityRole.starting_stock for m in a.movements)
-
-
-def _status_sentence(a: Action) -> str | None:
-    s = a.execution_status
-    basis = set(a.execution_basis)
-    if s == ExecutionStatus.observed:
-        if "reported" in basis:
-            return "The cook reported doing this, and the recording shows it."
-        if "planned" in basis:
-            return "Shown in the recording."
-        return "Seen in the recording; the cook did not describe it."
-    if s == ExecutionStatus.reported_completed:
-        return "The cook reported doing this."
-    if s == ExecutionStatus.planned:
-        return "The cook described this as a plan; the recording excerpt does not show it being done."
-    if s == ExecutionStatus.optional:
-        return "Optional."
-    if s == ExecutionStatus.conditional:
-        return None  # condition sentence is added separately
-    if s == ExecutionStatus.negated:
-        return "The cook said this was not done."
-    if s == ExecutionStatus.disputed:
-        return "Whether this happened is disputed; see open issues."
-    if s == ExecutionStatus.unknown:
-        return "Whether this happened is not established."
-    return None
 
 
 # ---------------------------------------------------------------------------
@@ -605,42 +1003,6 @@ APPEARANCE_WORDS = {
     "sticky",
 }
 PLACEHOLDER_NAME = "unnamed material"
-DISH_WORDS = {
-    "halwa": "halwa",
-    "हलवा": "halwa",
-    "kheer": "kheer",
-    "खीर": "kheer",
-    "ladoo": "ladoo",
-    "laddu": "ladoo",
-    "लड्डू": "ladoo",
-    "barfi": "barfi",
-    "बर्फी": "barfi",
-    "curry": "curry",
-    "sabzi": "sabzi",
-    "सब्ज़ी": "sabzi",
-    "सब्जी": "sabzi",
-    "chutney": "chutney",
-    "चटनी": "chutney",
-    "raita": "raita",
-    "रायता": "raita",
-    "paratha": "paratha",
-    "पराठा": "paratha",
-    "dal": "dal",
-    "दाल": "dal",
-    "pulao": "pulao",
-    "पुलाव": "pulao",
-    "cake": "cake",
-    "kadhi": "kadhi",
-    "कढ़ी": "kadhi",
-    "pakora": "pakora",
-    "पकोड़ा": "pakora",
-    "pakode": "pakora",
-    "पकोड़े": "pakora",
-    "jam": "jam",
-    "जैम": "jam",
-    "achar": "achar",
-    "अचार": "achar",
-}
 _WORD = r"(?<![\w\u0900-\u097F]){}(?![\w\u0900-\u097F])"
 
 
@@ -653,8 +1015,13 @@ def spoken_names(claims: ClaimSet) -> set[str]:
     out: set[str] = set()
     for c in claims.claims:
         for a in c.arguments:
-            if a.role in {"ingredient", "portion", "mixture"}:
-                out |= {x.strip().lower() for x in (a.text, a.normalized, *a.candidates) if x and x.strip()}
+            if a.role not in {"ingredient", "portion", "mixture"}:
+                continue
+            if argument_refers(a):  # "उसी" names nothing; a resolved referent names what it points at
+                if a.referent is not None and a.referent.basis != "unresolved" and a.normalized:
+                    out.add(a.normalized.strip().lower())
+                continue
+            out |= {x.strip().lower() for x in (a.text, a.normalized, *a.candidates) if x and x.strip()}
     return {x for x in out if x not in {"(omitted)", "it", "this", "everything"}}
 
 
@@ -662,6 +1029,9 @@ def is_named(ent: Entity, names: set[str], said: list[str]) -> bool:
     """An entity is named when a claim names it or the speech / on-screen text contains one of its terms."""
     terms = {ent.label.lower(), *(t.lower() for t in ent.raw_terms)}
     if terms & names:
+        return True
+    # "custard powder" is named inside the spoken "custard powder milk"
+    if any(len(t.split()) >= 2 and _contains_word(n, t) for t in terms for n in names):
         return True
     # "papaya fruit" is named by "papaya"; "cardamom pods" is not named by "cardamom powder"
     # a spoken appearance word ("paste") does not name a material ("yellow paste")
@@ -683,16 +1053,39 @@ def appearance_label(label: str) -> str:
     return label if words and all(w in APPEARANCE_WORDS for w in words) else PLACEHOLDER_NAME
 
 
-def recipe_title(recording: RecordingInput, ingredient_names: list[str]) -> str:
-    """Recording title, else "<main ingredient> <dish>" from the narration, else "Untitled recipe"."""
+def recipe_title(
+    recording: RecordingInput, ingredient_names: list[str], claims: ClaimSet | None = None
+) -> str:
+    """The dish as titled at upload, else as the cook names it, else "<main ingredient> <dish>",
+    else "Untitled recipe". Never None."""
+    from andaaz.lexicon import DISH_WORDS, dish_phrase, title_from_words
+
     if recording.title and recording.title.strip():
-        return recording.title.strip()
-    speech = " ".join(e.text for e in recording.evidence if isinstance(e, SpeechEvidence)).lower()
-    counts: dict[str, int] = defaultdict(int)
-    for w, dish in DISH_WORDS.items():
-        counts[dish] += len(re.findall(_WORD.format(re.escape(w)), speech))
-    dish = max(counts, key=lambda d: (counts[d], d)) if counts and max(counts.values()) > 0 else None
-    main = ingredient_names[0] if ingredient_names else None
+        return title_from_words(recording.title) or recording.title.strip()
+    speech = " ".join(e.text for e in recording.evidence if isinstance(e, SpeechEvidence))
+    phrase = dish_phrase(speech)
+    if phrase and len(phrase.split()) > 1:
+        return title_from_words(phrase) or phrase
+    dish = DISH_WORDS.get(phrase.lower()) if phrase else None
+    main = None
+    if dish and claims is not None:
+        # the main ingredient is the one the cook names together with the dish, not the most mentioned
+        for c in claims.claims:
+            if any(_contains_word(c.original_text, w) for w, d in DISH_WORDS.items() if d == dish):
+                main = next(
+                    (
+                        a.normalized
+                        for a in c.arguments
+                        if a.role == "ingredient"
+                        and a.normalized
+                        and not a.referring
+                        and a.normalized.lower() not in DISH_WORDS
+                    ),
+                    None,
+                )
+                if main:
+                    break
+    main = main or (ingredient_names[0] if ingredient_names else None)
     if main and dish:
         return f"{main} {dish}".capitalize()
     if dish:
@@ -878,13 +1271,32 @@ def render_recipe(
         )
 
     # ---- action steps -----------------------------------------------------------
-    ordered = _topo_order(actions)
+    pointing_issues: list[tuple[str, int]] = []
+    ordered = _time_order(actions, claim_by_id, evidence)
     summary_children = {c for a in actions if a.is_summary for c in a.child_ids}
     step_for_action: dict[str, RecipeStep] = {}
     step_templates: dict[str, _Template] = {}
+    handled: set[str] = set()  # named ingredients worked so far, for "Grind it" → "Grind the papaya"
+    main_sentence: dict[str, str] = {}
+    main_parts: dict[str, tuple[str, list[str]]] = {}
     for a in ordered:
         if _is_stock_only(a) or (a.is_summary and a.child_ids):
             continue
+        if _equipment_only(a, entities, claim_by_id):
+            continue  # "jar le lijiye": equipment, not a cooking step
+        food_in = any(
+            e in entities and entities[e].kind.value in {"ingredient_batch", "portion"}
+            for e in a.input_entity_ids
+        )
+        if a.predicate.strip().lower() in {"move", "shift", "go"} and not a.movements and not food_in:
+            continue  # "chaliye chulhe ki taraf": moving to the stove is not a cooking step
+        if (
+            a.predicate.strip().lower() in IDLE_VERBS
+            and not a.movements
+            and not a.input_entity_ids
+            and not a.output_entity_ids
+        ):
+            continue  # "chaliye chulhe ki taraf": talk about the cook, not a cooking step
         order += 1
         sid = f"{recording.recording_id}:step:{order}"
         a_claims = [claim_by_id[c] for c in a.claim_ids if c in claim_by_id and c not in superseded]
@@ -897,7 +1309,14 @@ def render_recipe(
         clips, pending = clips_for(a)
         cue: SensoryCue | None = cue_claims[0].cue if cue_claims else None
 
-        verb = _verb(a.predicate)
+        from andaaz.lexicon import intent_verb
+
+        verb = intent_verb(a.predicate, [c.original_text for c in a_claims]) or _verb(a.predicate)
+        shaped = a.predicate.strip().lower() in {"make", "form", "shape", "roll"} and any(
+            re.search(r"ball|laddo|laddu|ladoo|बॉल|लड्डू|गोल", f"{x.text} {x.normalized or ''}", re.I)
+            for c in a_claims
+            for x in c.arguments
+        )
         objects: list[str] = []
         caveats: list[str] = []
         for m in a.movements:
@@ -943,7 +1362,6 @@ def render_recipe(
                 objects.append(f"{t.protect(main)} of {label}{paren}")
             if m.amount.kind == "household_count" and m.amount.verified_capacity is None:
                 unit = m.amount.unit
-                caveats.append("No weight is given")
                 unresolved.append(f"{_cap(unit)} capacity unknown; no conversion to grams or millilitres.")
             if m.amount.kind == "qualitative":
                 unresolved.append(f"Amount of {label} given only as {disp}.")
@@ -964,18 +1382,74 @@ def render_recipe(
         if not objects:
             inputs = [entities[e] for e in a.input_entity_ids if e in entities]
             food = [e for e in inputs if e.kind.value not in {"container", "tool"}]
-            for ent in food or ([] if transfer else inputs):
-                prep = f"{ent.preparation_state} " if ent.preparation_state else ""
-                objects.append(noun_phrase(f"{prep}{labels[ent.id]}"))
-            # a vessel is where things go, never what is added: "Roast the carrot in the pan"
-            vessel_in = next((e.label for e in inputs if e.kind.value == "container"), None) if food else None
+            # a tool is what the cook works with, never the object ("Stir the spoon")
+            from andaaz.curation import PART_LABELS
+
+            parts = [e for e in food if e.label.strip().lower() in PART_LABELS]
+            if parts and a.predicate.strip().lower() in {"remove", "discard", "scoop out", "take out"}:
+                whole = [e for e in food if e not in parts]
+                objects.append(
+                    " and ".join(noun_phrase(labels[e.id]) for e in parts)
+                    + (f" from {noun_phrase(labels[whole[0].id])}" if whole else "")
+                )
+                food = []
+            for ent in food:
+                objects.append(noun_phrase(f"{_prep_adjective(ent.preparation_state)}{labels[ent.id]}"))
+            # a vessel is where things go, never what is added or worked: "Roast the carrot in the pan"
+            vessel_in = next((e.label for e in inputs if e.kind.value == "container"), None)
         if not objects and transfer:
-            objects += list(dict.fromkeys(noun_phrase(w) for c in mentions if (w := _ingredient_word(c))))
+            from andaaz.curation import PART_LABELS
+
+            objects += list(
+                dict.fromkeys(
+                    noun_phrase(w)
+                    for c in mentions
+                    if (w := _ingredient_word(c))
+                    and w.strip().lower() not in PART_LABELS
+                    and not is_participle(w)
+                )
+            )
+        if (
+            not objects
+            and transfer
+            and any(
+                argument_refers(x)
+                and re.search(r"(?<![\w\u0900-\u097F])(sab|sabko|सब|सबको|सारा|everything|all)", x.text, re.I)
+                for c in mentions
+                for x in c.arguments
+            )
+        ):
+            objects.append("everything")  # "उसमें सबको डाल देती हूँ": a quantifier, faithfully, not a name
+        if (
+            not objects
+            and transfer
+            and any(
+                re.search(
+                    r"(?<![\w\u0900-\u097F])(sab|sabko|सब|सबको|सारा)(?![\w\u0900-\u097F])", c.original_text
+                )
+                for c in mentions
+            )
+        ):
+            objects.append("everything")  # "ये सब डाल देंगे" read with no object
         if not objects and not mentions:
             objects += _visual_objects(a, evidence)
         if not objects and not transfer and any(x.role == "mixture" for c in mentions for x in c.arguments):
             objects.append("the mixture")
-        if not objects and not transfer:
+        if not objects and base_removal(a.predicate):
+            # "बीज निकाल दिए": the removed part was not kept as an entity, but it was named
+            objects += list(
+                dict.fromkeys(
+                    noun_phrase(x.normalized)
+                    for c in mentions
+                    for x in c.arguments
+                    if x.role in {"ingredient", "portion"}
+                    and x.normalized
+                    and not argument_refers(x)
+                    and x.normalized.isascii()
+                    and len(x.normalized.split()) <= 3
+                )
+            )[:2]
+        if not objects and a.predicate.strip().lower() in {"take", "pick", "hold", "use", "keep", "set"}:
             objects += list(
                 dict.fromkeys(
                     noun_phrase(x.normalized)
@@ -987,26 +1461,109 @@ def render_recipe(
                     and len(x.normalized.split()) <= 3
                 )
             )[:1]
+        pointed = _pointed(mentions)
+        if not objects and pointed:
+            # "ussi ko daal denge" with nothing to resolve it to: say so, show the moment, never the pronoun
+            looks = next(
+                (
+                    evidence[x.referent.observation_id].material_description
+                    for x in pointed
+                    if x.referent
+                    and x.referent.basis == "visual"
+                    and x.referent.observation_id in evidence
+                    and getattr(evidence[x.referent.observation_id], "material_description", None)
+                ),
+                None,
+            )
+            # seen but not named: its appearance, never a guessed name
+            objects.append(f"the {looks.strip().rstrip('.')} the cook adds (unnamed)" if looks else POINTED)
+            at = (
+                min(x.referent.at_ms for x in pointed if x.referent and x.referent.at_ms is not None)
+                if any(x.referent and x.referent.at_ms is not None for x in pointed)
+                else None
+            )
+            unresolved.append("The cook points to this ingredient without naming it; watch the clip.")
+            if at is not None:
+                ev = [s.evidence_id for c in mentions for s in c.sources]
+                clips.append(
+                    ClipRef(
+                        start_ms=max(0, at - 1500),
+                        end_ms=at + 3000,
+                        kind="pointing",
+                        label="Where the cook points to the ingredient",
+                        focus_ms=at,
+                        evidence_ids=list(dict.fromkeys(ev)),
+                    )
+                )
+                pointing_issues.append((sid, at))
         if (
             not objects
             and not transfer
             and any(x.role == "ingredient" for c in mentions for x in c.arguments)
         ):
-            objects.append("it")  # the cook pointed at it ("ये", "इसको") without naming it
+            objects.append("it")
+        if not objects and not transfer and any(s.ingredients for s in steps):
+            objects.append("the mixture")  # "Cook." after things went into the pan: cook what is in it
         moved = bool(a.movements) or transfer or (not mentions and bool(objects))
         if not objects and transfer:
             objects.append("the ingredient (not named)")
             unresolved.append("The cook did not name what is added here.")
-        elif not objects and a.destination_id in entities:
+        elif (
+            not objects
+            and a.destination_id in entities
+            and entities[a.destination_id].kind.value != "container"
+        ):
             objects.append(f"the {entities[a.destination_id].label}")
             moved = False
+        if not objects and a.predicate.strip().lower() in {"move", "transfer", "shift", "put", "place"}:
+            objects.append("the mixture")  # a bare "Move." says nothing to a cook
+        if _announces_dish(a, entities, shaped):
+            order -= 1
+            continue
+        if a.execution_status == ExecutionStatus.negated:
+            # what the cook says not to add is what her words name, not what the model linked
+            said_names = list(
+                dict.fromkeys(
+                    noun_phrase(x.normalized)
+                    for c in mentions
+                    for x in c.arguments
+                    if x.role == "ingredient"
+                    and x.normalized
+                    and not argument_refers(x)
+                    and x.normalized.isascii()
+                )
+            )
+            if said_names:
+                objects = said_names
+        objects = _tidy_objects(objects)
+        if base_removal(a.predicate):
+            # "बीज और बीच का हिस्सा निकाल दिया": what is removed is the part, not the papaya
+            parts = _removed_parts(mentions, [entities[e] for e in a.input_entity_ids if e in entities])
+            if parts:
+                objects = parts
+        if not transfer and objects in (["it"], ["the mixture"]) and len(handled) == 1:
+            objects = [noun_phrase(next(iter(handled)))]  # "Grind it" right after the papaya: the papaya
+        verb, objects, melt_split = _melt_check(verb, objects)
+        if a.predicate.strip().lower() in {"coat", "roll", "dust"} and objects and objects != ["the mixture"]:
+            # "nariyal mein lapet diya": the balls are coated in the coconut, not the coconut coated
+            melt_split = f"Roll the balls in {' and '.join(objects)}"
         sentence = f"{verb} {' and '.join(objects)}" if objects else verb
+        if melt_split:
+            sentence = melt_split
+        if shaped:
+            sentence = "Shape the mixture into balls"  # e.g. "balls bana rahi hoon"
         if a.execution_status == ExecutionStatus.negated:
             sentence = f"Do not {sentence[0].lower()}{sentence[1:]}"
-        if a.destination_id and a.destination_id in entities and moved:
+        if a.destination_id and a.destination_id in entities and moved and transfer:
             sentence += f" into the {entities[a.destination_id].label}"
         elif vessel_in and not transfer:
             sentence += f" in the {vessel_in}"
+        elif (
+            not transfer
+            and a.destination_id in entities
+            and entities[a.destination_id].kind.value == "container"
+        ):
+            sentence += f" in the {entities[a.destination_id].label}"
         if cue is not None:
             cond = _strip_lead(cue.interpretation or cue.phrase, "until")
             sentence += f" until {cond}"
@@ -1017,7 +1574,8 @@ def render_recipe(
         t.add(sentence)
         for caveat in dict.fromkeys(caveats):
             t.add(caveat)
-        status_text = _status_sentence(a)
+        # did / planned / seen is the step's execution_status badge, never a sentence
+        status_text = None
         if a.execution_status == ExecutionStatus.conditional:
             conds = [c.scope.condition for c in mentions if c.scope.condition]
             status_text = (
@@ -1042,6 +1600,15 @@ def render_recipe(
         )
         if a.execution_status == ExecutionStatus.negated:
             status = "prohibited"
+        if status != "prohibited":
+            for ent_id in a.input_entity_ids + [m.batch_ref for m in a.movements]:
+                ent = entities.get(ent_id)
+                if (
+                    ent is not None
+                    and ent.kind.value in {"ingredient_batch", "portion"}
+                    and ent.id not in unnamed
+                ):
+                    handled.add(labels.get(ent.id, ent.label))
         step = RecipeStep(
             id=sid,
             order=order,
@@ -1051,6 +1618,8 @@ def render_recipe(
             ingredients=ingredients,
             stop_condition=cue,
             status=status,
+            execution_status=a.execution_status,
+            execution_basis=list(a.execution_basis),
             intended_outcome=a.intended_outcome,
             reported_outcome=a.reported_outcome,
             observed_outcome=a.observed_outcome,
@@ -1068,6 +1637,36 @@ def render_recipe(
         )
         if a.id in summary_children:
             step.branch_group_id = action_by_id[a.id].group_id
+        prev = steps[-1] if steps else None
+        if (
+            prev is not None
+            and status != "prohibited"
+            and prev.status != "prohibited"
+            and (
+                main_sentence.get(prev.id, "").lower() == sentence.lower()
+                or _restates(main_parts.get(prev.id), (verb, objects), prev, step)
+            )
+        ):
+            if len(objects) > len(main_parts.get(prev.id, ("", []))[1]):
+                # "Remove the soft middle" then "Remove the seeds and the soft middle": the fuller one
+                step_templates[prev.id] = t
+                main_sentence[prev.id] = sentence
+                main_parts[prev.id] = (verb, objects)
+            # the same instruction twice in a row ("Cook the coconut" said, then done): one step
+            _absorb(prev, step)
+            step_for_action[a.id] = prev
+            order -= 1
+            continue
+        earlier = next(
+            (x for x in steps if shaped and main_sentence.get(x.id, "").lower() == sentence.lower()), None
+        )
+        if earlier is not None:
+            _absorb(earlier, step)  # "balls bana liye … sab laddoo ready": shaping is one step
+            step_for_action[a.id] = earlier
+            order -= 1
+            continue
+        main_sentence[sid] = sentence
+        main_parts[sid] = (verb, list(objects))
         step_for_action[a.id] = step
         step_templates[sid] = t
         steps.append(step)
@@ -1154,9 +1753,23 @@ def render_recipe(
 
     # ---- ingredient lines ---------------------------------------------------------
     ingredient_lines: list[IngredientLine] = []
+    refused_names = {
+        (x.normalized or "").strip().lower()
+        for c in claims.claims
+        if c.kind == ClaimKind.prohibition or c.modality in {Modality.negated, Modality.prohibited}
+        for x in c.arguments
+    } - {""}
     for ent in graph.entities:
         if ent.kind.value not in {"ingredient_batch", "portion"} or ent.id in unnamed:
             continue  # what was only seen is a step detail or an open issue, never an ingredient name
+        if ent.label.lower() in refused_names and not any(
+            m.batch_ref == ent.id
+            for a in ordered
+            if a.execution_status != ExecutionStatus.negated
+            for m in a.movements
+            if m.role == QuantityRole.use
+        ):
+            continue  # "not even a drop of water": what the cook refuses is not an ingredient
         items = stock.get(ent.id, [])
         notes: list[str] = []
         if items and ent.id in totals:
@@ -1170,7 +1783,7 @@ def render_recipe(
             notes.append("Different opening amounts were declared; see open issues.")
         else:
             q = QUnknown(reason="total not stated")
-            display = "total not stated"
+            display = ""  # nothing said: the name alone
             ev_ids = list(ent.sources)
         for a in ordered:
             for m in a.movements:
@@ -1182,8 +1795,31 @@ def render_recipe(
                     ExecutionStatus.reported_completed: "reported",
                 }.get(a.execution_status, a.execution_status.value)
                 notes.append(f"{m.role.value}: {format_quantity(m.amount, labels, totals)} ({state})")
+        uses = [
+            m
+            for a in ordered
+            if a.execution_status != ExecutionStatus.negated
+            for m in a.movements
+            if m.batch_ref == ent.id and m.role == QuantityRole.use
+        ]
+        stated = [m for m in uses if m.amount.kind not in {"unknown", "relative"}]
+        if not items and stated and len(stated) == len(uses):
+            # the stated additions are the amount to have ready (shown as said, never summed)
+            display = " + ".join(format_quantity(m.amount, labels, totals) for m in stated)
+            ev_ids = list(dict.fromkeys([*ev_ids, *(e for m in stated for e in m.amount.sources)]))
+        elif not items and not stated:
+            said = _said_amount(
+                [ent.label.lower(), *(t.lower() for t in ent.raw_terms)], claims.claims, superseded
+            )
+            if said is not None:
+                display = format_quantity(said, labels, totals)
+                ev_ids = list(dict.fromkeys([*ev_ids, *said.sources]))
+                notes.append("amount as the cook said it; no step shows it being measured")
         if ent.preparation_state:
             notes.append(f"preparation: {ent.preparation_state}")
+        if _only_offered(ent, claims.claims, graph.actions):
+            display = "(optional)" if q.kind == "unknown" else f"{display} (optional)"
+            notes.append("optional: the cook offers it as a choice")
         ingredient_lines.append(
             IngredientLine(
                 batch_id=ent.id,
@@ -1195,6 +1831,53 @@ def render_recipe(
                 evidence_ids=ev_ids,
                 notes=notes,
             )
+        )
+
+    # every ingredient the cook names for this batch gets a line, even if no step moves it
+    for name, c in _spoken_ingredients(claims.claims, superseded):
+        if _listed(name, ingredient_lines):
+            continue
+        optional = c.modality in {Modality.optional, Modality.conditional}
+        said = _said_amount([name], claims.claims, superseded)
+        shown = format_quantity(said, labels, totals) if said is not None else None
+        ingredient_lines.append(
+            IngredientLine(
+                batch_id=f"{recording.recording_id}:spoken:{re.sub(r'[^a-z0-9]+', '-', name)}",
+                name=name,
+                raw_terms=[x.text for x in c.arguments if (x.normalized or "").lower() == name],
+                total=QUnknown(reason="total not stated"),
+                display=(f"{shown} (optional)" if shown else "(optional)")
+                if optional
+                else (shown or ""),
+                provenance="spoken",
+                evidence_ids=[s.evidence_id for s in c.sources],
+                notes=["named by the cook; no step shows how much"]
+                + (["optional: the cook offers it as a choice"] if optional else []),
+            )
+        )
+        diags.append(
+            Diagnostic(
+                code="render.spoken_ingredient_listed",
+                severity=Severity.info,
+                message=f"'{name}' is named in speech but moved by no step; listed with no amount",
+                ids=[c.id],
+                stage=Stage.render,
+            )
+        )
+
+    # the food the dish is named after is an ingredient even when the cook only points at it
+    main = _dish_food(recipe_title(recording, [i.name for i in ingredient_lines], claims))
+    if main and main != "water" and not _listed(main, ingredient_lines):
+        ingredient_lines.insert(
+            0,
+            IngredientLine(
+                batch_id=f"{recording.recording_id}:dish:{re.sub(r'[^a-z0-9]+', '-', main)}",
+                name=main,
+                total=QUnknown(reason="total not stated"),
+                display="",
+                provenance="spoken",
+                notes=["named in the dish's name; the cook points to it without naming it in a step"],
+            ),
         )
 
     # ---- history ------------------------------------------------------------------
@@ -1242,14 +1925,19 @@ def render_recipe(
             if other.status == "prohibited" or not other.action_ids:
                 continue
             for name in {labels.get(i.batch_id, "").lower() for i in other.ingredients} - {""}:
-                if f"do not add {name}" in said or f"keep {name} out" in said:
+                key = f"render:contradiction:{other.order}:{name}"
+                if (f"do not add {name}" in said or f"keep {name} out" in said) and key not in {
+                    i.id for i in issues
+                }:
+                    seen = "the video seems to show it going in" if other.replay else "this step adds it"
                     issues.append(
                         OpenIssue(
-                            id=f"render:contradiction:{st.order}:{other.order}",
+                            id=key,
                             subject_id=other.id,
                             field="execution_status",
-                            description=f"Step {st.order} says not to add {name}, but step "
-                            f"{other.order} adds it; check the clip before following either.",
+                            description=f"Is {name} added here? In step {other.order} {seen}, but the cook "
+                            f"also says not to add {name} (step {st.order}). Watch the clip; if unsure, "
+                            f"leave the {name} out.",
                         )
                     )
     for u in graph.uncertainties:
@@ -1259,6 +1947,18 @@ def render_recipe(
                 subject_id=(u.dependent_ids or [None])[0],
                 description=u.description,
                 alternatives=[str(x.get("label") or x.get("description") or x) for x in u.alternatives],
+            )
+        )
+    # unresolved amounts and ledger bookkeeping are already said in the step and the ingredient line;
+    # they stay diagnostics, not questions for the cook
+    for sid, at in pointing_issues:
+        issues.append(
+            OpenIssue(
+                id=f"render:pointing:{sid}",
+                subject_id=sid,
+                field="ingredient",
+                description=f"Which ingredient is added at {at // 60000}:{at // 1000 % 60:02d}? The cook "
+                "points to it without naming it; watch the clip.",
             )
         )
     for a in ordered:
@@ -1272,31 +1972,56 @@ def render_recipe(
                     evidence_ids=list(a.evidence_ids),
                 )
             )
-    for fd in graph.field_decisions:
-        if fd.status in {LinkStatus.unresolved, LinkStatus.needs_review}:
-            issues.append(
-                OpenIssue(
-                    id=f"{fd.subject_id}:{fd.field}",
-                    subject_id=fd.subject_id,
-                    field=fd.field,
-                    description=f"{fd.field.replace('_', ' ')} unresolved"
-                    + (f": missing {', '.join(fd.missing_evidence)}" if fd.missing_evidence else ""),
+    # suggested transcript corrections stay visible, with their source span
+    step_of_claim = {
+        c: step_for_action[a.id] for a in ordered if a.id in step_for_action for c in a.claim_ids
+    }
+    for c in claims.claims:
+        for note in c.uncertainty.competing_meanings:
+            if note.startswith("Possibly misheard: "):
+                host = step_of_claim.get(c.id)
+                issues.append(
+                    OpenIssue(
+                        id=f"{c.id}:asr",
+                        subject_id=host.id if host else c.id,
+                        field="transcript",
+                        description=note + (f" (step {host.order})" if host else ""),
+                        evidence_ids=[s.evidence_id for s in c.sources],
+                    )
                 )
-            )
+    # clips that could not be confirmed are left out; one note for the whole recipe
+    reviewed: dict[str, RecipeStep] = {}
     for assoc in associations:
-        if assoc.status == LinkStatus.needs_review:
-            issues.append(
-                OpenIssue(
-                    id=f"{assoc.association_id}:review",
-                    subject_id=assoc.association_id,
-                    field="association",
-                    description="Candidate demonstration needs review.",
-                    evidence_ids=list(assoc.observation_ids),
+        if assoc.status != LinkStatus.needs_review:
+            continue
+        host = next(
+            (
+                step_for_action[a.id]
+                for a in ordered
+                if a.id in step_for_action
+                and (
+                    set(assoc.claim_ids) & set(a.claim_ids)
+                    or set(assoc.observation_ids) & set(a.evidence_ids)
                 )
+            ),
+            None,
+        )
+        if host is not None:
+            reviewed.setdefault(host.id, host)
+    if reviewed:
+        orders = sorted(s.order for s in reviewed.values())
+        issues.append(
+            OpenIssue(
+                id="replay:unconfirmed",
+                field="association",
+                description=(
+                    f"Some video clips for step{'s' if len(orders) > 1 else ''} "
+                    f"{', '.join(map(str, orders))} could not be matched to the narration with confidence, "
+                    "so they are not shown."
+                ),
             )
+        )
     if ledger is not None:
-        for i, f in enumerate(ledger.unresolved_fields, 1):
-            issues.append(OpenIssue(id=f"ledger:unresolved:{i}", field="ledger", description=f))
         for i, d in enumerate(ledger.conflicts, 1):
             issues.append(
                 OpenIssue(
@@ -1309,6 +2034,12 @@ def render_recipe(
             continue
         if c.kind in QUALIFIER_KINDS or c.kind == ClaimKind.prohibition or c.modality == Modality.prohibited:
             continue
+        if c.quantity is None and c.kind not in {ClaimKind.instruction, ClaimKind.action_mention}:
+            continue  # intros, outcomes and asides are not questions for the cook
+        if c.kind == ClaimKind.action_mention and not any(
+            x.role in {"ingredient", "portion"} and not argument_refers(x) for x in c.arguments
+        ):
+            continue
         issues.append(
             OpenIssue(
                 id=f"{c.id}:unplaced",
@@ -1319,6 +2050,13 @@ def render_recipe(
                 evidence_ids=[s.evidence_id for s in c.sources],
             )
         )
+    # one question per thing: the same mishearing or sentence from two claims is asked once
+    seen_text: set[str] = set()
+
+    def _key(i: OpenIssue) -> str:
+        return re.sub(r"\s*\([^()]*\)|\s*\[[^\]]*\]", "", i.description).strip()
+
+    issues = [i for i in issues if not (_key(i) in seen_text or seen_text.add(_key(i)))]
     if claims.failed_spans:
         issues.append(
             OpenIssue(
@@ -1351,7 +2089,7 @@ def render_recipe(
     model_runs = ctx.model.usage() if (ctx.model is not None and wording_pass) else []
     out = RecipeOutput(
         recording_id=recording.recording_id,
-        title=recipe_title(recording, [i.name for i in ingredient_lines]),
+        title=recipe_title(recording, [i.name for i in ingredient_lines], claims),
         language=recording.language_hint,
         ingredients=ingredient_lines,
         steps=steps,

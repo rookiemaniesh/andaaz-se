@@ -116,14 +116,16 @@ export function AmountRow({ name, display, provenance, quantity, evidenceIds = [
           {extra && <span className="block text-sm text-muted">{extra}</span>}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
-          <span
-            className={`rounded-lg px-2 py-0.5 text-right text-[0.95rem] font-semibold ${
-              neutral ? 'bg-surface text-muted italic' : 'bg-carrot-soft text-carrot-ink'
-            }`}
-            data-testid="amount"
-          >
-            {display}
-          </span>
+          {display?.trim() && (
+            <span
+              className={`rounded-md px-2 py-0.5 text-right text-[0.95rem] font-semibold ${
+                neutral ? 'bg-surface text-muted italic' : 'bg-carrot-soft text-carrot-ink'
+              }`}
+              data-testid="amount"
+            >
+              {display}
+            </span>
+          )}
           <ProvenanceBadge provenance={provenance} />
         </span>
         <ChevronIcon size={18} className={`shrink-0 text-muted transition-transform duration-200 ease-out ${open ? 'rotate-180' : ''}`} />
@@ -134,7 +136,7 @@ export function AmountRow({ name, display, provenance, quantity, evidenceIds = [
           {PROVENANCE[provenance]?.description}
           {note ? ` ${note}` : ''}
         </p>
-        {recordedAs !== display && (
+        {display?.trim() && recordedAs !== display && (
           <p className="mt-1 text-sm text-ink-2">
             <span className="text-muted">Recorded as:</span> {recordedAs}
           </p>

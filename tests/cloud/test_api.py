@@ -232,3 +232,17 @@ def test_media_uses_original_when_ingest_kept_it(env, monkeypatch):
     s3.put_object(Bucket=BUCKET, Key=f"{rid}/runs/run-1/ingest.json", Body=json.dumps(
         {"payload": {"working_ref": "other-rec/media/original.mp4"}}).encode())
     assert call("GET", f"{base}/media", sub="user-a")[0] == 404
+
+
+def test_upload_size_limits(env, monkeypatch):
+    monkeypatch.setenv("MAX_UPLOAD_BYTES", "1000")
+    assert call("POST", "/api/recordings", sub="user-a", body={
+        "title": "t", "filename": "a.mp4", "content_type": "video/mp4", "size_bytes": 1001})[0] == 413
+    assert call("POST", "/api/recordings", sub="user-a", body={
+        "title": "t", "filename": "a.mp4", "content_type": "video/mp4", "size_bytes": "9"})[0] == 400
+    out = _create("user-a", size_bytes=900)
+    assert "content-length" in out["upload"]["url"].lower()
+    # A stored object over the limit (e.g. an old unsigned upload) cannot start a run.
+    rid = _create("user-a")["recording_id"]
+    boto3.client("s3").put_object(Bucket=BUCKET, Key=f"{rid}/media/original.mp4", Body=b"x" * 1001)
+    assert call("POST", f"/api/recordings/{rid}/runs", sub="user-a")[0] == 413

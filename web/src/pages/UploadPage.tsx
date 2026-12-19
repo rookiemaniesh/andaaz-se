@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type DragEvent, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { createRecording, getRunStatus, isStaticMode, startRun, uploadToPresignedUrl } from '../api'
+import { createRecording, getRunStatus, isStaticMode, MAX_UPLOAD_BYTES, startRun, uploadToPresignedUrl } from '../api'
 import { CheckIcon, CloseIcon, UploadIcon } from '../components/Icons'
 import { stageProgress } from '../lib/stages'
 import type { RunStatus } from '../types'
@@ -49,6 +49,10 @@ export function UploadPage() {
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     if (!file || busy || isStaticMode) return
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setPhase({ kind: 'error', message: `This video is ${formatBytes(file.size)}. Videos up to ${formatBytes(MAX_UPLOAD_BYTES)} are supported — trim it or export at a lower resolution.` })
+      return
+    }
     const controller = new AbortController()
     abortRef.current = controller
     try {
@@ -57,6 +61,7 @@ export function UploadPage() {
         title: title.trim() || file.name,
         filename: file.name,
         content_type: file.type || 'video/mp4',
+        size_bytes: file.size,
       })
       setPhase({ kind: 'uploading', progress: 0 })
       await uploadToPresignedUrl(created.upload, file, (p) => setPhase({ kind: 'uploading', progress: p }), controller.signal)

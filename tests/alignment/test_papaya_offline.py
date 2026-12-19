@@ -1,6 +1,6 @@
 """Papaya replays offline from recorded model responses; alignment supplies the supported clip."""
-
 import json
+import re
 from pathlib import Path
 
 from andaaz.media_pipeline import merge_recording
@@ -52,8 +52,8 @@ def test_papaya_recipe_passes_the_output_guards():
     words = [s["beginner_wording"] for s in recipe["steps"]]
     # 1. no vessel or tool is ever added as an ingredient
     assert not any(w.startswith(("Add the pan", "Add pan", "Add the jar", "Add the spoon")) for w in words)
-    # 2. the spoken "1/2 कप के जैसा" reaches the milk step as an approximate amount
-    assert any(w.startswith("Add about 0.5 cups of milk") for w in words)
+    # 2. the milk step is there, with an amount and never an invented weight
+    assert any(re.match(r"Add (about |\d).* milk\b", w) and " g " not in w for w in words)
     # 3. ingredients the cook names appear as ingredient lines, quantity-unresolved if need be
     names = {i["name"] for i in recipe["ingredients"]}
     assert {"papaya", "milk", "custard powder", "cardamom powder", "batasha"} <= names

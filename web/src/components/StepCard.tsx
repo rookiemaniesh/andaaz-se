@@ -22,6 +22,42 @@ import {
 } from './Icons'
 import { SuggestionTag } from './ProvenanceBadge'
 
+/** How we know the step happened: icon-only badges, the words live in the accessible label. */
+function HowKnown({ step }: { step: RecipeStep }) {
+  const s = step.execution_status
+  const basis = step.execution_basis ?? []
+  if (!s || s === 'negated' || s === 'optional' || s === 'conditional') return null
+  const marks: { key: string; Icon: typeof EarIcon; label: string; dashed?: boolean }[] = []
+  if (s === 'planned') {
+    marks.push({ key: 'plan', Icon: EarIcon, label: 'Dadi says she will do this; the video does not show it', dashed: true })
+  } else {
+    if (s === 'reported_completed' || basis.includes('reported'))
+      marks.push({ key: 'said', Icon: EarIcon, label: 'Dadi says she did this' })
+    if (s === 'observed') marks.push({ key: 'seen', Icon: EyeIcon, label: 'Seen in the video' })
+  }
+  if (s === 'disputed' || s === 'unknown')
+    marks.push({ key: 'unsure', Icon: QuestionIcon, label: 'Not sure this happened; see open questions' })
+  if (marks.length === 0) return null
+  return (
+    <span className="mt-1 inline-flex gap-1">
+      {marks.map(({ key, Icon, label, dashed }) => (
+        <span
+          key={key}
+          role="img"
+          aria-label={label}
+          title={label}
+          data-testid={`how-${key}`}
+          className={`grid size-5 place-items-center rounded-full text-ink-2 ${
+            dashed ? 'border border-dashed border-steel' : 'bg-surface-2'
+          }`}
+        >
+          <Icon size={12} />
+        </span>
+      ))}
+    </span>
+  )
+}
+
 const CHANNEL_ICON = {
   sight: EyeIcon,
   smell: NoseIcon,
@@ -242,6 +278,7 @@ export function StepCard({ step, number, selected = false, onSelect, onShowEvide
             <span className="sr-only">Step {number}: </span>
             {step.beginner_wording}
           </h3>
+          <HowKnown step={step} />
           {prereqs.length > 0 && <p className="mt-0.5 text-xs text-muted">After step {prereqs.map((p) => p.order).join(' and ')}</p>}
 
           {(step.ingredients ?? []).length > 0 && (
