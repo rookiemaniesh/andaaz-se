@@ -1971,6 +1971,13 @@
  },
  "diagnostics": [
   {
+   "code": "editor.reordered",
+   "severity": "info",
+   "message": "2 neighbouring step pair(s) swapped",
+   "ids": [],
+   "stage": "render"
+  },
+  {
    "code": "editor.summary",
    "severity": "info",
    "message": "drafts 18, steps 16, edited accepted 16, fallback 0",

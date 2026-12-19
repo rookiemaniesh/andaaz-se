@@ -505,18 +505,26 @@ def run_editor(
         before = [d.index for d in drafts if d.time_ms <= t]
         return (max(before) if before else -1, 1)
 
-    by_anchor = sorted(items, key=anchor)
-    edited_order = [it for it in items]  # editor's order for accepted items; fallbacks were appended
-    rank = {id(it): i for i, it in enumerate(by_anchor)}
-    within = all(abs(rank[id(it)] - i) <= 1 for i, it in enumerate(edited_order))
-    coat_first = any(
-        _COAT.search(a.text)
-        and any(_SHAPE.search(b.text) and not _COAT.search(b.text) for b in edited_order[i + 1 :])
-        for i, a in enumerate(edited_order)
-    )
-    final = edited_order if within and not coat_first and fallback == 0 else by_anchor
-    if final is by_anchor and edited_order != by_anchor and result is not None:
-        diags.append(_diag("editor.reorder_rejected", Severity.info, "kept the video order"))
+    # video order first; the editor may only swap two neighbours (never a coating before shaping)
+    final = sorted(items, key=anchor)
+    pos = {id(it): k for k, it in enumerate(items) if it.edited}
+    swapped = 0
+    k = 0
+    while k < len(final) - 1:
+        a, b = final[k], final[k + 1]
+        if (
+            id(a) in pos
+            and id(b) in pos
+            and pos[id(b)] + 1 == pos[id(a)]
+            and not (_COAT.search(b.text) and _SHAPE.search(a.text) and not _COAT.search(a.text))
+        ):
+            final[k], final[k + 1] = b, a
+            swapped += 1
+            k += 2
+            continue
+        k += 1
+    if swapped:
+        diags.append(_diag("editor.reordered", Severity.info, f"{swapped} neighbouring step pair(s) swapped"))
 
     rid = recording.recording_id
     new_steps: list[RecipeStep] = []

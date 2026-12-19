@@ -296,3 +296,41 @@ def test_the_spoken_amount_reaches_the_ingredient_line():
     other = _claim("c2", "S2", "add", [("ingredient", "gud", "jaggery")])
     assert _said_amount(["ghee"], [ghee, other], set()) == q
     assert _said_amount(["jaggery"], [ghee, other], set()) is None
+
+
+def test_editor_may_swap_neighbours_but_not_coat_before_shaping(tmp_path):
+    cs = [_claim(f"c{i}", f"S{i}", "x", [("ingredient", "nariyal", "coconut")]) for i in range(1, 5)]
+    reply = {
+        "steps": [
+            {"text": "Crush the coconut.", "sources": ["D2"]},
+            {"text": "Add the coconut.", "sources": ["D1"]},
+            {"text": "Roll the balls in the coconut.", "sources": ["D4"]},
+            {"text": "Shape the mixture into balls.", "sources": ["D3"]},
+        ]
+    }
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        [
+            "Add the coconut.",
+            "Crush the coconut.",
+            "Shape the mixture into balls.",
+            "Roll the balls in the coconut.",
+        ],
+        [[c] for c in cs],
+        reply,
+        ingredients=("coconut",),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Crush the coconut.",
+        "Add the coconut.",
+        "Shape the mixture into balls.",
+        "Roll the balls in the coconut.",
+    ]
+    assert "editor.reordered" in codes
+
+
+def test_where_something_sits_is_not_an_ingredient_name():
+    from andaaz.curation import is_participle
+
+    assert is_participle("stuck in jar") and is_participle("left in the pan")
+    assert not is_participle("rice flour") and not is_participle("custard powder milk")
