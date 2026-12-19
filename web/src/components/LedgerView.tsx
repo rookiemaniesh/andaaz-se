@@ -18,7 +18,7 @@ function Node({ node }: { node: LedgerNode }) {
       <span aria-hidden="true" className="relative flex w-4 shrink-0 justify-center">
         <span className="absolute top-0 bottom-0 w-0.5 bg-line" />
         <span
-          className={`relative mt-3 size-3.5 rounded-full border-2 ${
+          className={`relative mt-3 size-3.5 rounded-full border ${
             node.kind === 'planned' ? 'border-dashed border-steel bg-surface' : 'border-carrot bg-carrot'
           }`}
         />

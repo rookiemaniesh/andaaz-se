@@ -260,7 +260,7 @@ export function RunStatusPage() {
           className="h-2 overflow-hidden rounded-full bg-steel-soft"
         >
           <div
-            className="h-full origin-left rounded-full bg-carrot transition-transform duration-300 ease-out"
+            className="h-full origin-left rounded-full bg-carrot transition-transform duration-200 ease-out"
             style={{ width: '100%', transform: `scaleX(${pct / 100})` }}
           />
         </div>
@@ -278,7 +278,7 @@ export function RunStatusPage() {
                 s.state === 'done'
                   ? 'bg-carrot text-on-carrot'
                   : s.state === 'current'
-                    ? 'border-2 border-carrot text-carrot-ink'
+                    ? 'border border-carrot text-carrot-ink'
                     : s.state === 'failed'
                       ? 'bg-chili text-white'
                       : 'border border-line text-muted'

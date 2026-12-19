@@ -133,7 +133,7 @@ function StopCondition({ cue }: { cue: SensoryCue }) {
       </div>
       {cue.beginner_check && (
         <div className="flex gap-3 border-t border-dashed border-line bg-surface p-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full border-2 border-dashed border-steel text-ink-2">
+          <span className="grid size-8 shrink-0 place-items-center rounded-full border border-dashed border-steel text-ink-2">
             <CheckGlyph />
           </span>
           <div className="min-w-0">
@@ -177,7 +177,7 @@ export function MilestoneCard({ milestone }: { milestone: MilestoneFrame }) {
         {crop && (
           <span
             aria-hidden="true"
-            className="absolute rounded-md border-2 border-turmeric"
+            className="absolute rounded-md border border-turmeric"
             style={{ left: `${crop.x * 100}%`, top: `${crop.y * 100}%`, width: `${crop.w * 100}%`, height: `${crop.h * 100}%` }}
           />
         )}

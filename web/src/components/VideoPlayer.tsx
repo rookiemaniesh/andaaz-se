@@ -17,7 +17,7 @@ function Scrubber() {
         <div className="h-full rounded-full bg-carrot" style={{ width: `${Math.min(100, (time / max) * 100)}%` }} />
         {loop && (
           <div
-            className="absolute -top-1 h-4 rounded-sm border-2 border-turmeric"
+            className="absolute -top-1 h-4 rounded-sm border border-turmeric"
             style={{ left: `${(loop.start_ms / max) * 100}%`, width: `${((loop.end_ms - loop.start_ms) / max) * 100}%` }}
           />
         )}
@@ -35,7 +35,7 @@ function Scrubber() {
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-surface bg-carrot"
+        className="pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-surface bg-carrot"
         style={{ left: `${Math.min(100, (time / max) * 100)}%` }}
       />
     </div>
