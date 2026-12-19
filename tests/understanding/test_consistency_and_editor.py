@@ -334,3 +334,9 @@ def test_where_something_sits_is_not_an_ingredient_name():
 
     assert is_participle("stuck in jar") and is_participle("left in the pan")
     assert not is_participle("rice flour") and not is_participle("custard powder milk")
+
+
+def test_a_place_phrase_is_not_a_step_object():
+    from andaaz.render import _tidy_objects
+
+    assert _tidy_objects(["the stuck in jar", "the sugar"]) == ["the sugar"]

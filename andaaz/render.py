@@ -397,11 +397,13 @@ def _tidy_objects(objects: list[str]) -> list[str]:
     """Drop abstract nouns ("cardamom flavor" is the cardamom), repeats, and all but one unnamed mention."""
     out: list[str] = []
     seen: set[str] = set()
+    from andaaz.curation import is_participle
+
     for o in objects:
         o = _ABSTRACT.sub("", o)
         key = re.sub(r"^(the|some)\s+", "", o.lower()).strip()
-        if key in seen:
-            continue
+        if key in seen or (len(objects) > 1 and is_participle(key)):
+            continue  # "the stuck in jar" says where something is, not what it is
         seen.add(key)
         out.append(o)
     named = [o for o in out if not _UNNAMED.search(o)]
