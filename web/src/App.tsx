@@ -1,7 +1,7 @@
 import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 import { Layout } from './components/Layout'
 import { Landing } from './pages/Landing'
-import { DemoRecipePage, RunRecipePage } from './pages/RecipePage'
+import { DemoRecipePage, RunRecipePage, StaticRecipePage } from './pages/RecipePage'
 import { RunStatusPage, UploadPage } from './pages/UploadPage'
 
 function NotFound() {
@@ -23,6 +23,7 @@ const router = createBrowserRouter(
       children: [
         { index: true, element: <Landing /> },
         { path: 'demo', element: <DemoRecipePage /> },
+        { path: 'demo/:name', element: <StaticRecipePage /> },
         { path: 'upload', element: <UploadPage /> },
         { path: 'r/:recordingId/:runId', element: <RunRecipePage /> },
         { path: 'r/:recordingId/:runId/status', element: <RunStatusPage /> },

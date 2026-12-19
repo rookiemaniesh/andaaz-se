@@ -6,10 +6,19 @@ function safePlay(el: HTMLVideoElement): void {
   if (p && typeof p.catch === 'function') p.catch(() => {})
 }
 
-export function PlayerProvider({ children, initialDurationMs = 0 }: { children: ReactNode; initialDurationMs?: number }) {
+export function PlayerProvider({
+  children,
+  initialDurationMs = 0,
+  available = true,
+}: {
+  children: ReactNode
+  initialDurationMs?: number
+  available?: boolean
+}) {
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const loopRef = useRef<LoopRange | null>(null)
   const [state, setState] = useState<PlayerState>({
+    available,
     ready: false,
     failed: false,
     playing: false,

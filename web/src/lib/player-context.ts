@@ -29,6 +29,8 @@ export interface PlayerActions {
 }
 
 export interface PlayerState {
+  /** False when the recording has no video: replays and jumps are shown but disabled. */
+  available: boolean
   ready: boolean
   failed: boolean
   playing: boolean
@@ -47,7 +49,7 @@ export const ActionsCtx = createContext<PlayerActions>({
   nudge: noop,
   setRate: noop,
 })
-export const StateCtx = createContext<PlayerState>({ ready: false, failed: false, playing: false, rate: 1, durationMs: 0, loop: null })
+export const StateCtx = createContext<PlayerState>({ available: true, ready: false, failed: false, playing: false, rate: 1, durationMs: 0, loop: null })
 export const TimeCtx = createContext<number>(0)
 
 export const usePlayer = () => useContext(ActionsCtx)

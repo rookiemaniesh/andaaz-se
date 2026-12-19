@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getDemo, getMedia, getRecipe, isStaticMode } from '../api'
+import { getDemo, getMedia, getRecipe, getStaticMedia, getStaticRecipe, isStaticMode } from '../api'
 import { EvidenceTimeline } from '../components/EvidenceTimeline'
 import { IngredientList } from '../components/Ingredients'
 import { LedgerView } from '../components/LedgerView'
@@ -21,15 +21,21 @@ type Load =
   | { status: 'error'; message: string }
   | { status: 'ready'; recipe: RecipeOutput; media: MediaInfo }
 
-type Source = { kind: 'demo' } | { kind: 'run'; recordingId: string; runId: string }
+type Source = { kind: 'demo' } | { kind: 'static'; name: string } | { kind: 'run'; recordingId: string; runId: string }
 
 function useRecipeData(source: Source): Load {
   const [state, setState] = useState<Load>({ status: 'loading' })
   const recordingId = source.kind === 'run' ? source.recordingId : null
   const runId = source.kind === 'run' ? source.runId : null
+  const staticName = source.kind === 'static' ? source.name : null
   useEffect(() => {
     let alive = true
     ;(async () => {
+      if (staticName) {
+        const recipe = await getStaticRecipe(staticName)
+        if (alive) setState({ status: 'ready', recipe, media: getStaticMedia(staticName) })
+        return
+      }
       const ref = recordingId && runId ? { recording_id: recordingId, run_id: runId } : await getDemo()
       const [recipe, media] = await Promise.all([getRecipe(ref.recording_id, ref.run_id), getMedia(ref.recording_id)])
       if (alive) setState({ status: 'ready', recipe, media })
@@ -39,12 +45,18 @@ function useRecipeData(source: Source): Load {
     return () => {
       alive = false
     }
-  }, [recordingId, runId])
+  }, [recordingId, runId, staticName])
   return state
 }
 
 export function DemoRecipePage() {
   return <RecipeLoader source={{ kind: 'demo' }} />
+}
+
+/** Bundled text-only demos, e.g. /demo/halwa-01 renders the offline pipeline's output. */
+export function StaticRecipePage() {
+  const { name = '' } = useParams()
+  return <RecipeLoader key={name} source={{ kind: 'static', name }} />
 }
 
 export function RunRecipePage() {
@@ -127,10 +139,20 @@ export function RecipeView({ recipe, media }: { recipe: RecipeOutput; media: Med
 
   return (
     <RecipeCtx.Provider value={ctx}>
-      <PlayerProvider initialDurationMs={media.duration_ms ?? durationHint}>
+      <PlayerProvider initialDurationMs={media.duration_ms ?? durationHint} available={Boolean(media.video_url)}>
         <div className="mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-8 lg:px-6 lg:py-6">
-          <div className="sticky top-0 z-30 lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pb-2">
-            <VideoPlayer src={media.video_url} poster={media.poster_url} title={title} />
+          <div className={`${media.video_url ? 'sticky top-0 z-30' : ''} lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pb-2`}>
+            {media.video_url ? (
+              <VideoPlayer src={media.video_url} poster={media.poster_url} title={title} />
+            ) : (
+              <div className="bg-steel-soft px-4 py-5 lg:rounded-3xl" role="note">
+                <p className="font-display text-lg font-bold text-ink">No video for this recording</p>
+                <p className="mt-1 text-sm text-ink-2">
+                  This recipe was built from a transcript and visual notes only. Times still point to where each piece of evidence sits in the
+                  recording, but there is nothing to replay.
+                </p>
+              </div>
+            )}
             {isWide && <div className="mt-5">{timeline}</div>}
           </div>
 
@@ -215,8 +237,18 @@ export function RecipeView({ recipe, media }: { recipe: RecipeOutput; media: Med
               {activeTab === 'issues' && <OpenIssues />}
             </div>
 
+            <p className="mt-10 text-sm text-muted">
+              Demos:{' '}
+              <Link to="/demo" className="font-semibold text-carrot-ink underline">
+                papaya halwa with video
+              </Link>{' '}
+              ·{' '}
+              <Link to="/demo/halwa-01" className="font-semibold text-carrot-ink underline">
+                gajar halwa from the offline pipeline (no video)
+              </Link>
+            </p>
             {isStaticMode && (
-              <p className="mt-10 text-sm text-muted">
+              <p className="mt-2 text-sm text-muted">
                 Sample footage is shown for demonstration only. <Link to="/upload" className="font-semibold text-carrot-ink underline">Upload your own</Link>.
               </p>
             )}

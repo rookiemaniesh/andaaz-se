@@ -42,15 +42,16 @@ const CLIP_KIND: Record<ClipRef['kind'], string> = {
 
 function ReplayButton({ clip, clipId }: { clip: ClipRef; clipId: string }) {
   const { playClip, stopLoop } = usePlayer()
-  const { loop } = usePlayerState()
+  const { loop, available } = usePlayerState()
   const active = loop?.key === clipId
   return (
     <button
       type="button"
+      disabled={!available}
       aria-pressed={active}
       onClick={() => (active ? stopLoop() : playClip(clip, clipId))}
       className={`tap flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-2 text-left sm:w-auto ${
-        active ? 'border-carrot bg-carrot text-on-carrot' : 'border-line bg-surface hover:border-carrot'
+        active ? 'border-carrot bg-carrot text-on-carrot' : 'border-line bg-surface enabled:hover:border-carrot disabled:opacity-60'
       }`}
     >
       <span
@@ -61,7 +62,8 @@ function ReplayButton({ clip, clipId }: { clip: ClipRef; clipId: string }) {
       <span className="min-w-0 flex-1">
         <span className="block leading-tight font-bold">{clip.label}</span>
         <span className={`block text-sm tabular-nums ${active ? 'opacity-90' : 'text-muted'}`}>
-          {active ? 'Looping · tap to stop' : CLIP_KIND[clip.kind]} · {formatRange(clip.start_ms, clip.end_ms)}
+          {!available ? 'No video for this recording' : active ? 'Looping · tap to stop' : CLIP_KIND[clip.kind]} ·{' '}
+          {formatRange(clip.start_ms, clip.end_ms)}
         </span>
       </span>
     </button>

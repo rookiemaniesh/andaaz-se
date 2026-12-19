@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { formatRange, formatTime, langOf, PROVENANCE, SOURCE_KIND } from '../lib/meta'
-import { usePlayer } from '../lib/player-context'
+import { usePlayer, usePlayerState } from '../lib/player-context'
 import { formatQuantity, INSTRUCTIONAL_STATUS, quantityNote } from '../lib/quantity'
 import { useRecipe } from '../lib/recipe-context'
 import type { Provenance, Quantity, QuantityResolution } from '../types'
@@ -9,6 +9,14 @@ import { ProvenanceBadge } from './ProvenanceBadge'
 
 export function TimeButton({ ms, label, className = '' }: { ms: number; label?: string; className?: string }) {
   const { seek } = usePlayer()
+  const { available } = usePlayerState()
+  if (!available) {
+    return (
+      <span className={`inline-flex min-h-11 items-center px-2.5 text-sm font-semibold text-muted tabular-nums ${className}`}>
+        {formatTime(ms)}
+      </span>
+    )
+  }
   return (
     <button
       type="button"

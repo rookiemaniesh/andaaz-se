@@ -224,6 +224,26 @@ export type ExecutionStatus =
   | 'disputed'
 
 // ---------------------------------------------------------------------------
+// Action graph movements (andaaz/schemas.py Movement)
+// ---------------------------------------------------------------------------
+
+export interface Movement {
+  id: Id
+  batch_ref: Id
+  input_version?: number | null
+  source_ref?: Id | null
+  destination_ref?: Id | null
+  amount: Quantity
+  role: QuantityRole
+  /** Which part of the batch the movement draws on. */
+  portion?: 'free' | 'reserved'
+  claim_ids?: Id[]
+  evidence_ids?: Id[]
+  output_version?: number | null
+  revision?: number
+}
+
+// ---------------------------------------------------------------------------
 // Ledger
 // ---------------------------------------------------------------------------
 
@@ -243,6 +263,8 @@ export interface LedgerResult {
   recording_id: Id
   states?: BatchState[]
   applied_movement_ids?: Id[]
+  /** Evaluated amount per applied movement, keyed by movement ID. */
+  movement_amounts?: Record<string, Quantity>
   skipped_action_ids?: Record<string, string>
   unresolved_fields?: string[]
   conflicts?: Diagnostic[]
@@ -410,7 +432,8 @@ export interface CreatedRecording {
 }
 
 export interface MediaInfo {
-  video_url: string
+  /** Null when the recording has no playable video (e.g. text-only fixtures). */
+  video_url: string | null
   poster_url: string | null
   duration_ms: number | null
 }

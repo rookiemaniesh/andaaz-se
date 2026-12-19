@@ -69,9 +69,11 @@ export function formatExpr(expr: QExpr, batches: BatchNames = {}): string {
     case 'add':
       return expr.operands.map((o) => formatExpr(o, batches)).join(' plus ')
     case 'sub':
+      if (expr.left.op === 'unresolved') return 'not established'
+      if (expr.right.op === 'unresolved') return `${formatExpr(expr.left, batches)} minus an unknown amount`
       return `${formatExpr(expr.left, batches)} minus ${formatExpr(expr.right, batches)}`
     case 'unresolved':
-      return expr.note ? `not resolved: ${expr.note}` : 'not resolved'
+      return 'not established'
   }
 }
 

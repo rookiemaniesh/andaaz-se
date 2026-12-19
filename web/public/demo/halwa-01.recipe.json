@@ -1,0 +1,855 @@
+{
+ "recording_id": "halwa-01",
+ "title": "Gajar ka halwa (hand-authored excerpt)",
+ "language": "hi-en",
+ "ingredients": [
+  {
+   "batch_id": "halwa-01:ghee-1",
+   "name": "ghee",
+   "raw_terms": [
+    "ghee"
+   ],
+   "total": {
+    "sources": [
+     "S5"
+    ],
+    "kind": "exact",
+    "value": "100",
+    "unit": "g"
+   },
+   "display": "100 g",
+   "provenance": "spoken",
+   "evidence_ids": [
+    "S5"
+   ],
+   "notes": [
+    "use: 2 spoonfuls (spoon size unknown) (seen)",
+    "use: the rest of the original 100 g of ghee (planned)"
+   ]
+  },
+  {
+   "batch_id": "halwa-01:carrots-1",
+   "name": "carrots",
+   "raw_terms": [
+    "gajar"
+   ],
+   "total": {
+    "sources": [],
+    "kind": "unknown",
+    "reason": "total not stated"
+   },
+   "display": "total not stated",
+   "provenance": "unresolved",
+   "evidence_ids": [
+    "S3",
+    "V2"
+   ],
+   "notes": [
+    "preparation: grated"
+   ]
+  },
+  {
+   "batch_id": "halwa-01:milk-1",
+   "name": "milk",
+   "raw_terms": [],
+   "total": {
+    "sources": [],
+    "kind": "unknown",
+    "reason": "total not stated"
+   },
+   "display": "total not stated",
+   "provenance": "unresolved",
+   "evidence_ids": [
+    "V3"
+   ],
+   "notes": [
+    "use: amount unknown (opaque jug, no volume marking) (seen)"
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "id": "halwa-01:step:1",
+   "order": 1,
+   "branch_group_id": null,
+   "original_wording": [
+    {
+     "evidence_id": "S5",
+     "text": "Maine total sau gram ghee liya tha",
+     "translation_en": "I had taken 100 g of ghee in total."
+    }
+   ],
+   "beginner_wording": "Set aside 100 g of ghee for this batch.",
+   "action_ids": [
+    "halwa-01:act:S5:take"
+   ],
+   "ingredients": [
+    {
+     "name": "ghee",
+     "batch_id": "halwa-01:ghee-1",
+     "quantity": {
+      "sources": [
+       "S5"
+      ],
+      "kind": "exact",
+      "value": "100",
+      "unit": "g"
+     },
+     "display": "100 g",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "resolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "actionable"
+     },
+     "evidence_ids": [
+      "S5"
+     ]
+    }
+   ],
+   "prerequisites": [],
+   "stop_condition": null,
+   "status": "required",
+   "intended_outcome": null,
+   "reported_outcome": null,
+   "observed_outcome": null,
+   "field_evidence": {
+    "quantity": [
+     "S5"
+    ]
+   },
+   "replay": [],
+   "milestones": [],
+   "beginner_checks": [],
+   "unresolved": [
+    "How this amount is split between uses is shown in the steps below."
+   ],
+   "unavailable_reasons": []
+  },
+  {
+   "id": "halwa-01:step:2",
+   "order": 2,
+   "branch_group_id": null,
+   "original_wording": [
+    {
+     "evidence_id": "S1",
+     "text": "Ab thoda ghee daalenge",
+     "translation_en": "Now we will add a little ghee."
+    },
+    {
+     "evidence_id": "S2",
+     "text": "Ye do chamach ghee daal diye",
+     "translation_en": "Added these two spoonfuls of ghee."
+    }
+   ],
+   "beginner_wording": "Add 2 spoonfuls of ghee (spoon size unknown) into the pan. No weight is given. The cook reported doing this, and the recording shows it.",
+   "action_ids": [
+    "halwa-01:act:S1:add"
+   ],
+   "ingredients": [
+    {
+     "name": "ghee",
+     "batch_id": "halwa-01:ghee-1",
+     "quantity": {
+      "sources": [
+       "S2",
+       "V1"
+      ],
+      "kind": "household_count",
+      "value": "2",
+      "unit": "spoonful",
+      "tool_ref": "spoon-1",
+      "fill": null,
+      "qualifier": null,
+      "verified_capacity": null
+     },
+     "display": "2 spoonfuls (spoon size unknown)",
+     "provenance": "spoken",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "resolved",
+      "visual_reference": "available",
+      "target_condition": "not_stated",
+      "instructional_status": "actionable"
+     },
+     "evidence_ids": [
+      "S2",
+      "V1"
+     ]
+    }
+   ],
+   "prerequisites": [],
+   "stop_condition": null,
+   "status": "required",
+   "intended_outcome": null,
+   "reported_outcome": null,
+   "observed_outcome": null,
+   "field_evidence": {
+    "execution": [
+     "S1",
+     "S2",
+     "V1"
+    ],
+    "quantity:halwa-01:ghee-1": [
+     "S2",
+     "V1"
+    ]
+   },
+   "replay": [
+    {
+     "start_ms": 3300,
+     "end_ms": 7200,
+     "kind": "demonstration",
+     "label": "Original demonstration (demonstrates transfer)",
+     "focus_ms": null,
+     "association_id": "halwa-01:as:1",
+     "evidence_ids": [
+      "V1"
+     ]
+    }
+   ],
+   "milestones": [],
+   "beginner_checks": [],
+   "unresolved": [
+    "Spoonful capacity unknown; no conversion to grams or millilitres."
+   ],
+   "unavailable_reasons": []
+  },
+  {
+   "id": "halwa-01:step:3",
+   "order": 3,
+   "branch_group_id": null,
+   "original_wording": [
+    {
+     "evidence_id": "S3",
+     "text": "Gajar ko tab tak bhuno jab tak kacchapan na nikal jaaye",
+     "translation_en": "Sauté the carrots until until the rawness goes away"
+    },
+    {
+     "evidence_id": "S4",
+     "text": "Cheeni abhi mat daalna",
+     "translation_en": "Don't add sugar yet."
+    }
+   ],
+   "beginner_wording": "Sauté the grated carrots until the rawness reduces. Keep sugar out at this stage. Shown in the recording.",
+   "action_ids": [
+    "halwa-01:act:S3:saut"
+   ],
+   "ingredients": [],
+   "prerequisites": [
+    "halwa-01:step:2"
+   ],
+   "stop_condition": {
+    "channel": "unknown",
+    "phrase": "jab tak kacchapan na nikal jaaye",
+    "interpretation": "the rawness reduces",
+    "status": "desired",
+    "reporter": "cook",
+    "state_anchor": null,
+    "beginner_check": "notice whether the raw carrot smell has faded."
+   },
+   "status": "required",
+   "intended_outcome": "rawness of the carrots reduces",
+   "reported_outcome": null,
+   "observed_outcome": null,
+   "field_evidence": {
+    "execution": [
+     "S3",
+     "S4",
+     "V2"
+    ],
+    "stop_condition": [
+     "S3"
+    ],
+    "prohibition": [
+     "S4"
+    ]
+   },
+   "replay": [
+    {
+     "start_ms": 21000,
+     "end_ms": 29000,
+     "kind": "demonstration",
+     "label": "Original demonstration (demonstrates)",
+     "focus_ms": null,
+     "association_id": "halwa-01:as:2",
+     "evidence_ids": [
+      "V2"
+     ]
+    }
+   ],
+   "milestones": [],
+   "beginner_checks": [
+    "Suggested beginner check (not from the cook): notice whether the raw carrot smell has faded."
+   ],
+   "unresolved": [
+    "The cook did not specify a precise time or colour; judge by the cue."
+   ],
+   "unavailable_reasons": []
+  },
+  {
+   "id": "halwa-01:step:4",
+   "order": 4,
+   "branch_group_id": null,
+   "original_wording": [],
+   "beginner_wording": "Pour milk into the pan. Seen in the recording; the cook did not describe it.",
+   "action_ids": [
+    "halwa-01:act:V3:pour"
+   ],
+   "ingredients": [
+    {
+     "name": "milk",
+     "batch_id": "halwa-01:milk-1",
+     "quantity": {
+      "sources": [],
+      "kind": "unknown",
+      "reason": "opaque jug, no volume marking"
+     },
+     "display": "amount unknown (opaque jug, no volume marking)",
+     "provenance": "unresolved",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "unresolved"
+     },
+     "evidence_ids": []
+    }
+   ],
+   "prerequisites": [
+    "halwa-01:step:3"
+   ],
+   "stop_condition": null,
+   "status": "required",
+   "intended_outcome": null,
+   "reported_outcome": null,
+   "observed_outcome": null,
+   "field_evidence": {
+    "execution": [
+     "V3"
+    ],
+    "quantity:halwa-01:milk-1": []
+   },
+   "replay": [],
+   "milestones": [],
+   "beginner_checks": [],
+   "unresolved": [
+    "Amount of milk not stated.",
+    "See open issue halwa-01:unc:1."
+   ],
+   "unavailable_reasons": [
+    "No verified clip for this step."
+   ]
+  },
+  {
+   "id": "halwa-01:step:5",
+   "order": 5,
+   "branch_group_id": null,
+   "original_wording": [
+    {
+     "evidence_id": "S6",
+     "text": "Baaki aakhir mein",
+     "translation_en": "The rest at the end."
+    }
+   ],
+   "beginner_wording": "Add the rest of the original 100 g of ghee into the pan at the end. The cook described this as a plan; the recording excerpt does not show it being done.",
+   "action_ids": [
+    "halwa-01:act:S6:add"
+   ],
+   "ingredients": [
+    {
+     "name": "ghee",
+     "batch_id": "halwa-01:ghee-1",
+     "quantity": {
+      "sources": [
+       "S6"
+      ],
+      "kind": "relative",
+      "expr": {
+       "op": "remainder",
+       "batch_ref": "halwa-01:ghee-1",
+       "before_action": "halwa-01:act:S6:add"
+      }
+     },
+     "display": "the rest of the original 100 g of ghee",
+     "provenance": "derived",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "not_applicable",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "actionable"
+     },
+     "evidence_ids": [
+      "S6"
+     ]
+    }
+   ],
+   "prerequisites": [
+    "halwa-01:step:4"
+   ],
+   "stop_condition": null,
+   "status": "required",
+   "intended_outcome": null,
+   "reported_outcome": null,
+   "observed_outcome": null,
+   "field_evidence": {
+    "execution": [
+     "S6"
+    ],
+    "quantity:halwa-01:ghee-1": [
+     "S6"
+    ]
+   },
+   "replay": [],
+   "milestones": [],
+   "beginner_checks": [],
+   "unresolved": [
+    "ingredient not named (context suggests ghee)"
+   ],
+   "unavailable_reasons": []
+  }
+ ],
+ "history": [
+  {
+   "action_id": "halwa-01:act:S5:take",
+   "summary": "take ghee",
+   "execution_status": "reported_completed",
+   "event_bounds_ms": null,
+   "evidence_ids": [
+    "S5"
+   ]
+  },
+  {
+   "action_id": "halwa-01:act:S1:add",
+   "summary": "add ghee",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    3300,
+    7200
+   ],
+   "evidence_ids": [
+    "S1",
+    "S2",
+    "V1"
+   ]
+  },
+  {
+   "action_id": "halwa-01:act:S3:saut",
+   "summary": "sauté carrots",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    21000,
+    29000
+   ],
+   "evidence_ids": [
+    "S3",
+    "S4",
+    "V2"
+   ]
+  },
+  {
+   "action_id": "halwa-01:act:V3:pour",
+   "summary": "pour milk",
+   "execution_status": "observed",
+   "event_bounds_ms": [
+    29200,
+    31800
+   ],
+   "evidence_ids": [
+    "V3"
+   ]
+  },
+  {
+   "action_id": "halwa-01:act:S6:add",
+   "summary": "add ghee",
+   "execution_status": "planned",
+   "event_bounds_ms": null,
+   "evidence_ids": [
+    "S6"
+   ]
+  }
+ ],
+ "ledger": {
+  "recording_id": "halwa-01",
+  "states": [
+   {
+    "batch_id": "halwa-01:ghee-1",
+    "version": 0,
+    "after_action": null,
+    "free": {
+     "sources": [],
+     "kind": "exact",
+     "value": "100",
+     "unit": "g"
+    },
+    "reserved": {
+     "sources": [],
+     "kind": "exact",
+     "value": "0",
+     "unit": "g"
+    },
+    "used_total": {
+     "sources": [],
+     "kind": "exact",
+     "value": "0",
+     "unit": "g"
+    },
+    "derivation": "opening: declared by halwa-01:act:S5:take:m1",
+    "input_refs": [
+     "halwa-01:act:S5:take:m1"
+    ],
+    "alternative_id": null
+   },
+   {
+    "batch_id": "halwa-01:milk-1",
+    "version": 0,
+    "after_action": null,
+    "free": {
+     "sources": [],
+     "kind": "relative",
+     "expr": {
+      "op": "unresolved",
+      "note": "opening stock of halwa-01:milk-1 (not established)",
+      "alternatives": []
+     }
+    },
+    "reserved": {
+     "sources": [],
+     "kind": "exact",
+     "value": "0",
+     "unit": "g"
+    },
+    "used_total": {
+     "sources": [],
+     "kind": "exact",
+     "value": "0",
+     "unit": "g"
+    },
+    "derivation": "opening: opening stock not stated",
+    "input_refs": [],
+    "alternative_id": null
+   },
+   {
+    "batch_id": "halwa-01:ghee-1",
+    "version": 1,
+    "after_action": "halwa-01:act:S1:add",
+    "free": {
+     "sources": [],
+     "kind": "relative",
+     "expr": {
+      "op": "sub",
+      "left": {
+       "op": "quantity",
+       "quantity": {
+        "sources": [],
+        "kind": "exact",
+        "value": "100",
+        "unit": "g"
+       }
+      },
+      "right": {
+       "op": "quantity",
+       "quantity": {
+        "sources": [],
+        "kind": "household_count",
+        "value": "2",
+        "unit": "spoonful",
+        "tool_ref": "spoon-1",
+        "fill": null,
+        "qualifier": null,
+        "verified_capacity": null
+       }
+      }
+     }
+    },
+    "reserved": {
+     "sources": [],
+     "kind": "exact",
+     "value": "0",
+     "unit": "g"
+    },
+    "used_total": {
+     "sources": [],
+     "kind": "relative",
+     "expr": {
+      "op": "quantity",
+      "quantity": {
+       "sources": [],
+       "kind": "household_count",
+       "value": "2",
+       "unit": "spoonful",
+       "tool_ref": "spoon-1",
+       "fill": null,
+       "qualifier": null,
+       "verified_capacity": null
+      }
+     }
+    },
+    "derivation": "after halwa-01:act:S1:add: use halwa-01:act:S1:add:m1",
+    "input_refs": [
+     "halwa-01:act:S1:add:m1"
+    ],
+    "alternative_id": null
+   },
+   {
+    "batch_id": "halwa-01:milk-1",
+    "version": 1,
+    "after_action": "halwa-01:act:V3:pour",
+    "free": {
+     "sources": [],
+     "kind": "relative",
+     "expr": {
+      "op": "sub",
+      "left": {
+       "op": "unresolved",
+       "note": "opening stock of halwa-01:milk-1 (not established)",
+       "alternatives": []
+      },
+      "right": {
+       "op": "unresolved",
+       "note": "possible use halwa-01:act:V3:pour:m1",
+       "alternatives": []
+      }
+     }
+    },
+    "reserved": {
+     "sources": [],
+     "kind": "exact",
+     "value": "0",
+     "unit": "g"
+    },
+    "used_total": {
+     "sources": [],
+     "kind": "relative",
+     "expr": {
+      "op": "unresolved",
+      "note": "possible use halwa-01:act:V3:pour:m1",
+      "alternatives": []
+     }
+    },
+    "derivation": "after halwa-01:act:V3:pour: use halwa-01:act:V3:pour:m1 (possible)",
+    "input_refs": [
+     "halwa-01:act:V3:pour:m1"
+    ],
+    "alternative_id": null
+   }
+  ],
+  "applied_movement_ids": [
+   "halwa-01:act:S1:add:m1",
+   "halwa-01:act:V3:pour:m1"
+  ],
+  "movement_amounts": {
+   "halwa-01:act:S1:add:m1": {
+    "sources": [],
+    "kind": "relative",
+    "expr": {
+     "op": "quantity",
+     "quantity": {
+      "sources": [],
+      "kind": "household_count",
+      "value": "2",
+      "unit": "spoonful",
+      "tool_ref": "spoon-1",
+      "fill": null,
+      "qualifier": null,
+      "verified_capacity": null
+     }
+    }
+   },
+   "halwa-01:act:V3:pour:m1": {
+    "sources": [],
+    "kind": "relative",
+    "expr": {
+     "op": "unresolved",
+     "note": "possible use halwa-01:act:V3:pour:m1",
+     "alternatives": []
+    }
+   }
+  },
+  "skipped_action_ids": {
+   "halwa-01:act:S6:add": "not executed (planned)"
+  },
+  "unresolved_fields": [
+   "halwa-01:ghee-1.free",
+   "halwa-01:ghee-1.used_total",
+   "halwa-01:milk-1.free",
+   "halwa-01:milk-1.used_total"
+  ],
+  "conflicts": [],
+  "diagnostics": [
+   {
+    "code": "UNCERTAINTY_UNSTRUCTURED",
+    "severity": "warning",
+    "message": "halwa-01:act:V3:pour depends on halwa-01:unc:1, whose alternatives name no actions; treated as a possible change",
+    "ids": [
+     "halwa-01:act:V3:pour",
+     "halwa-01:unc:1"
+    ],
+    "stage": "replay"
+   }
+  ]
+ },
+ "open_issues": [
+  {
+   "id": "halwa-01:unc:1",
+   "subject_id": "halwa-01:act:V3:pour",
+   "field": null,
+   "description": "Identity of the white liquid poured at 29.2 s is inferred from appearance only.",
+   "alternatives": [
+    "milk",
+    "other white liquid"
+   ],
+   "evidence_ids": []
+  },
+  {
+   "id": "halwa-01:act:S6:add:plan",
+   "subject_id": "halwa-01:act:S6:add",
+   "field": "execution_status",
+   "description": "Described as a plan; the recording does not show it being done.",
+   "alternatives": [],
+   "evidence_ids": [
+    "S6"
+   ]
+  },
+  {
+   "id": "halwa-01:act:S1:add:m1:absolute_amount",
+   "subject_id": "halwa-01:act:S1:add:m1",
+   "field": "absolute_amount",
+   "description": "absolute amount unresolved: missing spoonful capacity",
+   "alternatives": [],
+   "evidence_ids": []
+  },
+  {
+   "id": "halwa-01:act:V3:pour:m1:absolute_amount",
+   "subject_id": "halwa-01:act:V3:pour:m1",
+   "field": "absolute_amount",
+   "description": "absolute amount unresolved: missing measurement",
+   "alternatives": [],
+   "evidence_ids": []
+  },
+  {
+   "id": "ledger:unresolved:1",
+   "subject_id": null,
+   "field": "ledger",
+   "description": "halwa-01:ghee-1.free",
+   "alternatives": [],
+   "evidence_ids": []
+  },
+  {
+   "id": "ledger:unresolved:2",
+   "subject_id": null,
+   "field": "ledger",
+   "description": "halwa-01:ghee-1.used_total",
+   "alternatives": [],
+   "evidence_ids": []
+  },
+  {
+   "id": "ledger:unresolved:3",
+   "subject_id": null,
+   "field": "ledger",
+   "description": "halwa-01:milk-1.free",
+   "alternatives": [],
+   "evidence_ids": []
+  },
+  {
+   "id": "ledger:unresolved:4",
+   "subject_id": null,
+   "field": "ledger",
+   "description": "halwa-01:milk-1.used_total",
+   "alternatives": [],
+   "evidence_ids": []
+  }
+ ],
+ "source_index": {
+  "S1": {
+   "kind": "speech",
+   "start_ms": 1000,
+   "end_ms": 3200,
+   "text": "Ab thoda ghee daalenge"
+  },
+  "V1": {
+   "kind": "observation",
+   "start_ms": 3300,
+   "end_ms": 7200,
+   "text": "transfer; pale yellow semi-solid"
+  },
+  "S2": {
+   "kind": "speech",
+   "start_ms": 7300,
+   "end_ms": 9100,
+   "text": "Ye do chamach ghee daal diye"
+  },
+  "S3": {
+   "kind": "speech",
+   "start_ms": 9500,
+   "end_ms": 12800,
+   "text": "Gajar ko tab tak bhuno jab tak kacchapan na nikal jaaye"
+  },
+  "S4": {
+   "kind": "speech",
+   "start_ms": 12900,
+   "end_ms": 14600,
+   "text": "Cheeni abhi mat daalna"
+  },
+  "S5": {
+   "kind": "speech",
+   "start_ms": 15000,
+   "end_ms": 18000,
+   "text": "Maine total sau gram ghee liya tha"
+  },
+  "S6": {
+   "kind": "speech",
+   "start_ms": 18100,
+   "end_ms": 20000,
+   "text": "Baaki aakhir mein"
+  },
+  "V2": {
+   "kind": "observation",
+   "start_ms": 21000,
+   "end_ms": 29000,
+   "text": "stir; grated orange vegetable, darkening and drier; carrots look glossy and slightly darker; no liquid visible"
+  },
+  "V3": {
+   "kind": "observation",
+   "start_ms": 29200,
+   "end_ms": 31800,
+   "text": "pour; white liquid"
+  },
+  "G1": {
+   "kind": "gap",
+   "start_ms": 32000,
+   "end_ms": 36000,
+   "text": "cut: edit cut; later footage may be a different stage"
+  }
+ },
+ "diagnostics": [],
+ "model_runs": [
+  {
+   "stage": "extraction",
+   "model_id": "fixture",
+   "prompt_version": "extraction.v1",
+   "calls": 1,
+   "retries": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "latency_ms": 0,
+   "failures": []
+  },
+  {
+   "stage": "resolution",
+   "model_id": "fixture",
+   "prompt_version": "resolution.v1",
+   "calls": 1,
+   "retries": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "latency_ms": 0,
+   "failures": []
+  }
+ ],
+ "partial": false
+}

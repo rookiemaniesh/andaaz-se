@@ -66,13 +66,22 @@ export async function getDemo(): Promise<DemoRef> {
   return request<DemoRef>('/api/demo')
 }
 
-let staticRecipe: Promise<RecipeOutput> | null = null
-function getStaticRecipe(): Promise<RecipeOutput> {
-  staticRecipe ??= staticJson<RecipeOutput>('recipe.json').catch((err: unknown) => {
-    staticRecipe = null
-    throw err
-  })
-  return staticRecipe
+const staticRecipes = new Map<string, Promise<RecipeOutput>>()
+/** Bundled demo recipes: the default demo has video; named ones (e.g. halwa-01) are text-only. */
+export function getStaticRecipe(name = STATIC_RUN_ID): Promise<RecipeOutput> {
+  let hit = staticRecipes.get(name)
+  if (!hit) {
+    const file = name === STATIC_RUN_ID ? 'recipe.json' : `${encodeURIComponent(name)}.recipe.json`
+    hit = staticJson<RecipeOutput>(file)
+    hit.catch(() => staticRecipes.delete(name))
+    staticRecipes.set(name, hit)
+  }
+  return hit
+}
+
+export function getStaticMedia(name = STATIC_RUN_ID): MediaInfo {
+  if (name !== STATIC_RUN_ID) return { video_url: null, poster_url: null, duration_ms: null }
+  return { video_url: `${STATIC_ROOT}video.mp4`, poster_url: `${STATIC_ROOT}poster.jpg`, duration_ms: null }
 }
 
 export function getRecipe(recordingId: string, runId: string): Promise<RecipeOutput> {
@@ -81,9 +90,7 @@ export function getRecipe(recordingId: string, runId: string): Promise<RecipeOut
 }
 
 export async function getMedia(recordingId: string): Promise<MediaInfo> {
-  if (isStaticMode) {
-    return { video_url: `${STATIC_ROOT}video.mp4`, poster_url: `${STATIC_ROOT}poster.jpg`, duration_ms: null }
-  }
+  if (isStaticMode) return getStaticMedia()
   return request<MediaInfo>(`/api/recordings/${enc(recordingId)}/media`)
 }
 
