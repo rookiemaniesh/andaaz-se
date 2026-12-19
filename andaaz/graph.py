@@ -268,6 +268,7 @@ class Supersession:
     disputed: set[str] = field(default_factory=set)  # in a cycle or competing; apply none
     superseders: dict[str, set[str]] = field(default_factory=dict)
     disputed_groups: list[list[str]] = field(default_factory=list)  # nodes whose value is unknowable
+    cyclic: set[str] = field(default_factory=set)  # nodes in a correction cycle
     diagnostics: list[Diagnostic] = field(default_factory=list)
 
     def is_active(self, node_id: str) -> bool:
@@ -289,11 +290,10 @@ class Supersession:
             seen.add(n)
             nxt = sorted(self.superseders.get(n, ()))
             if not nxt:
-                if n not in self.disputed or n == node_id:
-                    heads.append(n)
+                heads.append(n)
                 continue
             frontier.extend(nxt)
-        if any(n in self.disputed for n in seen) and not heads:
+        if seen & self.cyclic:
             return []
         return sorted(set(heads))
 
@@ -358,6 +358,7 @@ def resolve_supersession(graph: ActionGraph, known_ids: set[str] | None = None) 
         res.superseders.setdefault(old, set()).add(new)
     cycles = find_cycles(nodes, edges)
     in_cycle = {n for c in cycles for n in c}
+    res.cyclic = set(in_cycle)
     for c in cycles:
         res.diagnostics.append(diag("CORRECTION_CYCLE", f"correction cycle among {', '.join(c)}", c))
     # Everything reachable (older) from a cycle is disputed too: its effective value is unknowable.
