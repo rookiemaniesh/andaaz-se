@@ -1,0 +1,4295 @@
+{
+ "envelope": {
+  "schema_version": "1.0",
+  "recording_id": "papaya-01",
+  "run_id": "dev1",
+  "stage": "transcribe",
+  "artifact_id": "papaya-01:dev1:transcribe",
+  "input_artifact_ids": [
+   "papaya-01:dev1:ingest"
+  ],
+  "content_hashes": {
+   "original": "cfba8f7470fadc014b77350ace0204a3a5ef510cf8415089edec0e5183b3c36d"
+  },
+  "model_id": "amazon-transcribe",
+  "prompt_version": "transcribe-batch.v1",
+  "created_at": "2026-12-18T16:31:15+00:00"
+ },
+ "payload": {
+  "schema_version": "1.0",
+  "recording_id": "papaya-01",
+  "title": null,
+  "language_hint": "hi-en",
+  "duration_ms": 203569,
+  "media_ref": "papaya-01/media/original.mp4",
+  "evidence": [
+   {
+    "start_ms": 39,
+    "end_ms": 12000,
+    "kind": "speech",
+    "id": "S000039",
+    "text": "आज मैं सोची कि कुछ अलग से हट के बनाया जाए तो जब पपीता पेड़ से तोड़ा गया था बहुत ही ज़्यादा पका हुआ था तो सोची क्यों ना यूनिक सा हलवा बनाया जाए तो चलिए इसे बनाते हैं हेलो दोस्तों",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "आज",
+      "start_ms": 39,
+      "end_ms": 280,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 280,
+      "end_ms": 400,
+      "confidence": 0.931,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सोची",
+      "start_ms": 400,
+      "end_ms": 800,
+      "confidence": 0.977,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कि",
+      "start_ms": 800,
+      "end_ms": 1120,
+      "confidence": 0.714,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कुछ",
+      "start_ms": 1120,
+      "end_ms": 1559,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अलग",
+      "start_ms": 1559,
+      "end_ms": 1919,
+      "confidence": 0.999,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 1919,
+      "end_ms": 2119,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हट",
+      "start_ms": 2119,
+      "end_ms": 2319,
+      "confidence": 0.963,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 2319,
+      "end_ms": 2400,
+      "confidence": 0.663,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बनाया",
+      "start_ms": 2400,
+      "end_ms": 2720,
+      "confidence": 0.993,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जाए",
+      "start_ms": 2720,
+      "end_ms": 3099,
+      "confidence": 0.957,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 3369,
+      "end_ms": 3559,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जब",
+      "start_ms": 3559,
+      "end_ms": 3720,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पपीता",
+      "start_ms": 3720,
+      "end_ms": 4199,
+      "confidence": 0.981,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पेड़",
+      "start_ms": 4199,
+      "end_ms": 4480,
+      "confidence": 0.421,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 4480,
+      "end_ms": 4599,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तोड़ा",
+      "start_ms": 4599,
+      "end_ms": 4880,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "गया",
+      "start_ms": 4880,
+      "end_ms": 5079,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "था",
+      "start_ms": 5079,
+      "end_ms": 5199,
+      "confidence": 0.78,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बहुत",
+      "start_ms": 5199,
+      "end_ms": 5440,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ही",
+      "start_ms": 5440,
+      "end_ms": 5519,
+      "confidence": 0.986,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ज़्यादा",
+      "start_ms": 5519,
+      "end_ms": 5840,
+      "confidence": 0.531,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पका",
+      "start_ms": 5840,
+      "end_ms": 6119,
+      "confidence": 0.993,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हुआ",
+      "start_ms": 6119,
+      "end_ms": 6360,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "था",
+      "start_ms": 6360,
+      "end_ms": 6670,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 6880,
+      "end_ms": 7079,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सोची",
+      "start_ms": 7079,
+      "end_ms": 7400,
+      "confidence": 0.976,
+      "language": "hi-IN"
+     },
+     {
+      "text": "क्यों",
+      "start_ms": 7400,
+      "end_ms": 7639,
+      "confidence": 0.916,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ना",
+      "start_ms": 7639,
+      "end_ms": 7800,
+      "confidence": 0.731,
+      "language": "hi-IN"
+     },
+     {
+      "text": "यूनिक",
+      "start_ms": 7800,
+      "end_ms": 8170,
+      "confidence": 0.938,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सा",
+      "start_ms": 8170,
+      "end_ms": 8359,
+      "confidence": 0.979,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हलवा",
+      "start_ms": 8359,
+      "end_ms": 8680,
+      "confidence": 0.98,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बनाया",
+      "start_ms": 8680,
+      "end_ms": 8979,
+      "confidence": 0.991,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जाए",
+      "start_ms": 8979,
+      "end_ms": 9350,
+      "confidence": 0.956,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 9840,
+      "end_ms": 10039,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चलिए",
+      "start_ms": 10039,
+      "end_ms": 10439,
+      "confidence": 0.967,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसे",
+      "start_ms": 10439,
+      "end_ms": 10560,
+      "confidence": 0.958,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बनाते",
+      "start_ms": 10560,
+      "end_ms": 11000,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हैं",
+      "start_ms": 11000,
+      "end_ms": 11260,
+      "confidence": 0.923,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हेलो",
+      "start_ms": 11470,
+      "end_ms": 11640,
+      "confidence": 0.722,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दोस्तों",
+      "start_ms": 11640,
+      "end_ms": 12000,
+      "confidence": 0.963,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9222
+   },
+   {
+    "start_ms": 12000,
+    "end_ms": 22809,
+    "kind": "speech",
+    "id": "S012000",
+    "text": "आपसे मेरे चैनल में स्वागत है तो ये मैं पपाया लेकर आई हूँ ये पेड़ से तोड़ी तो बहुत ज़्यादा पका हुआ था तो इसका मैं आज हलवा बनाऊँगी और इसे छीलछाल के मैं रखी हूँ तो चलिए अब चूल्हे की तरफ चलते हैं डायरेक्ट।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "आपसे",
+      "start_ms": 12000,
+      "end_ms": 12399,
+      "confidence": 0.261,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मेरे",
+      "start_ms": 12399,
+      "end_ms": 12960,
+      "confidence": 0.104,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चैनल",
+      "start_ms": 12960,
+      "end_ms": 13220,
+      "confidence": 0.291,
+      "language": "hi-IN"
+     },
+     {
+      "text": "में",
+      "start_ms": 13220,
+      "end_ms": 13239,
+      "confidence": 0.235,
+      "language": "hi-IN"
+     },
+     {
+      "text": "स्वागत",
+      "start_ms": 13239,
+      "end_ms": 13560,
+      "confidence": 0.743,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 13560,
+      "end_ms": 13659,
+      "confidence": 0.857,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 13659,
+      "end_ms": 13800,
+      "confidence": 0.801,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 13800,
+      "end_ms": 13960,
+      "confidence": 0.729,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 13960,
+      "end_ms": 14079,
+      "confidence": 0.911,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पपाया",
+      "start_ms": 14079,
+      "end_ms": 14479,
+      "confidence": 0.884,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लेकर",
+      "start_ms": 14479,
+      "end_ms": 14680,
+      "confidence": 0.337,
+      "language": "hi-IN"
+     },
+     {
+      "text": "आई",
+      "start_ms": 14680,
+      "end_ms": 14880,
+      "confidence": 0.825,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 14880,
+      "end_ms": 15140,
+      "confidence": 0.974,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 15520,
+      "end_ms": 15640,
+      "confidence": 0.733,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पेड़",
+      "start_ms": 15640,
+      "end_ms": 15880,
+      "confidence": 0.463,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 15880,
+      "end_ms": 16040,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तोड़ी",
+      "start_ms": 16040,
+      "end_ms": 16280,
+      "confidence": 0.889,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 16280,
+      "end_ms": 16399,
+      "confidence": 0.955,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बहुत",
+      "start_ms": 16399,
+      "end_ms": 16520,
+      "confidence": 0.986,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ज़्यादा",
+      "start_ms": 16520,
+      "end_ms": 16840,
+      "confidence": 0.389,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पका",
+      "start_ms": 16840,
+      "end_ms": 17110,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हुआ",
+      "start_ms": 17110,
+      "end_ms": 17280,
+      "confidence": 0.993,
+      "language": "hi-IN"
+     },
+     {
+      "text": "था",
+      "start_ms": 17280,
+      "end_ms": 17440,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 17440,
+      "end_ms": 17559,
+      "confidence": 0.969,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसका",
+      "start_ms": 17559,
+      "end_ms": 17799,
+      "confidence": 0.966,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 17799,
+      "end_ms": 18040,
+      "confidence": 0.895,
+      "language": "hi-IN"
+     },
+     {
+      "text": "आज",
+      "start_ms": 18040,
+      "end_ms": 18340,
+      "confidence": 0.983,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हलवा",
+      "start_ms": 18399,
+      "end_ms": 18719,
+      "confidence": 0.964,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बनाऊँगी",
+      "start_ms": 18719,
+      "end_ms": 19350,
+      "confidence": 0.415,
+      "language": "hi-IN"
+     },
+     {
+      "text": "और",
+      "start_ms": 19600,
+      "end_ms": 19840,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसे",
+      "start_ms": 19840,
+      "end_ms": 19959,
+      "confidence": 0.926,
+      "language": "hi-IN"
+     },
+     {
+      "text": "छीलछाल",
+      "start_ms": 19959,
+      "end_ms": 20440,
+      "confidence": 0.454,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 20440,
+      "end_ms": 20520,
+      "confidence": 0.739,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 20520,
+      "end_ms": 20639,
+      "confidence": 0.883,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रखी",
+      "start_ms": 20639,
+      "end_ms": 20879,
+      "confidence": 0.875,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 20879,
+      "end_ms": 21000,
+      "confidence": 0.941,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 21000,
+      "end_ms": 21120,
+      "confidence": 0.98,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चलिए",
+      "start_ms": 21120,
+      "end_ms": 21549,
+      "confidence": 0.961,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अब",
+      "start_ms": 21549,
+      "end_ms": 21559,
+      "confidence": 0.799,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चूल्हे",
+      "start_ms": 21559,
+      "end_ms": 21840,
+      "confidence": 0.857,
+      "language": "hi-IN"
+     },
+     {
+      "text": "की",
+      "start_ms": 21840,
+      "end_ms": 21920,
+      "confidence": 0.904,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तरफ",
+      "start_ms": 21920,
+      "end_ms": 22120,
+      "confidence": 0.946,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चलते",
+      "start_ms": 22120,
+      "end_ms": 22360,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हैं",
+      "start_ms": 22360,
+      "end_ms": 22479,
+      "confidence": 0.893,
+      "language": "hi-IN"
+     },
+     {
+      "text": "डायरेक्ट",
+      "start_ms": 22479,
+      "end_ms": 22809,
+      "confidence": 0.985,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.7923
+   },
+   {
+    "start_ms": 24229,
+    "end_ms": 27629,
+    "kind": "speech",
+    "id": "S024229",
+    "text": "तो पहले तो ये सब हटा लेना है जो अंदर का है।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "तो",
+      "start_ms": 24229,
+      "end_ms": 24430,
+      "confidence": 0.938,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पहले",
+      "start_ms": 24430,
+      "end_ms": 24790,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 24790,
+      "end_ms": 25139,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 25489,
+      "end_ms": 25709,
+      "confidence": 0.425,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सब",
+      "start_ms": 25709,
+      "end_ms": 25829,
+      "confidence": 0.999,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हटा",
+      "start_ms": 25829,
+      "end_ms": 26149,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लेना",
+      "start_ms": 26149,
+      "end_ms": 26469,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 26469,
+      "end_ms": 26700,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जो",
+      "start_ms": 26790,
+      "end_ms": 27030,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अंदर",
+      "start_ms": 27030,
+      "end_ms": 27309,
+      "confidence": 0.943,
+      "language": "hi-IN"
+     },
+     {
+      "text": "का",
+      "start_ms": 27309,
+      "end_ms": 27469,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 27469,
+      "end_ms": 27629,
+      "confidence": 0.962,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9352
+   },
+   {
+    "start_ms": 29370,
+    "end_ms": 29379,
+    "kind": "speech",
+    "id": "S029370",
+    "text": "ये",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "ये",
+      "start_ms": 29370,
+      "end_ms": 29379,
+      "confidence": 0.696,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.696
+   },
+   {
+    "start_ms": 30469,
+    "end_ms": 32029,
+    "kind": "speech",
+    "id": "S030469",
+    "text": "पपाया बहुत ही फायदेमंद है।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "पपाया",
+      "start_ms": 30469,
+      "end_ms": 30889,
+      "confidence": 0.627,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बहुत",
+      "start_ms": 30889,
+      "end_ms": 31159,
+      "confidence": 0.936,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ही",
+      "start_ms": 31159,
+      "end_ms": 31319,
+      "confidence": 0.931,
+      "language": "hi-IN"
+     },
+     {
+      "text": "फायदेमंद",
+      "start_ms": 31319,
+      "end_ms": 31840,
+      "confidence": 0.844,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 31840,
+      "end_ms": 32029,
+      "confidence": 0.736,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8148
+   },
+   {
+    "start_ms": 32720,
+    "end_ms": 36549,
+    "kind": "speech",
+    "id": "S032720",
+    "text": "इसका सारा बीच वाला हिस्सा में जो दाना दिख रहा है वो निकाल दे रही हूँ।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "इसका",
+      "start_ms": 32720,
+      "end_ms": 33080,
+      "confidence": 0.901,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सारा",
+      "start_ms": 33080,
+      "end_ms": 33439,
+      "confidence": 0.941,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बीच",
+      "start_ms": 33439,
+      "end_ms": 33680,
+      "confidence": 0.887,
+      "language": "hi-IN"
+     },
+     {
+      "text": "वाला",
+      "start_ms": 33680,
+      "end_ms": 33880,
+      "confidence": 0.876,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हिस्सा",
+      "start_ms": 33880,
+      "end_ms": 34200,
+      "confidence": 0.673,
+      "language": "hi-IN"
+     },
+     {
+      "text": "में",
+      "start_ms": 34200,
+      "end_ms": 34470,
+      "confidence": 0.406,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जो",
+      "start_ms": 34639,
+      "end_ms": 34840,
+      "confidence": 0.961,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दाना",
+      "start_ms": 34840,
+      "end_ms": 35159,
+      "confidence": 0.946,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दिख",
+      "start_ms": 35159,
+      "end_ms": 35360,
+      "confidence": 0.858,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रहा",
+      "start_ms": 35360,
+      "end_ms": 35479,
+      "confidence": 0.963,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 35479,
+      "end_ms": 35639,
+      "confidence": 0.749,
+      "language": "hi-IN"
+     },
+     {
+      "text": "वो",
+      "start_ms": 35639,
+      "end_ms": 35759,
+      "confidence": 0.895,
+      "language": "hi-IN"
+     },
+     {
+      "text": "निकाल",
+      "start_ms": 35759,
+      "end_ms": 36119,
+      "confidence": 0.919,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दे",
+      "start_ms": 36119,
+      "end_ms": 36240,
+      "confidence": 0.961,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रही",
+      "start_ms": 36240,
+      "end_ms": 36400,
+      "confidence": 0.925,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 36400,
+      "end_ms": 36549,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8649
+   },
+   {
+    "start_ms": 37720,
+    "end_ms": 39169,
+    "kind": "speech",
+    "id": "S037720",
+    "text": "बारी बारी से सबको।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "बारी",
+      "start_ms": 37720,
+      "end_ms": 38090,
+      "confidence": 0.826,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बारी",
+      "start_ms": 38090,
+      "end_ms": 38369,
+      "confidence": 0.547,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 38369,
+      "end_ms": 38729,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सबको",
+      "start_ms": 38729,
+      "end_ms": 39169,
+      "confidence": 0.896,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8163
+   },
+   {
+    "start_ms": 40360,
+    "end_ms": 50159,
+    "kind": "speech",
+    "id": "S040360",
+    "text": "पेड़ में ऊपर बहुत ज़्यादा चला गया है मेरा पेड़ और लम्बा हो गया है और उसी में पपीते हो रहे हैं एक मैं जार ले ली हूँ उसमें सबको डाल देती हूँ।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "पेड़",
+      "start_ms": 40360,
+      "end_ms": 40720,
+      "confidence": 0.984,
+      "language": "hi-IN"
+     },
+     {
+      "text": "में",
+      "start_ms": 40720,
+      "end_ms": 41029,
+      "confidence": 0.982,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ऊपर",
+      "start_ms": 41200,
+      "end_ms": 41639,
+      "confidence": 0.96,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बहुत",
+      "start_ms": 41639,
+      "end_ms": 41840,
+      "confidence": 0.988,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ज़्यादा",
+      "start_ms": 41840,
+      "end_ms": 42200,
+      "confidence": 0.338,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चला",
+      "start_ms": 42200,
+      "end_ms": 42439,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "गया",
+      "start_ms": 42439,
+      "end_ms": 42599,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 42599,
+      "end_ms": 42720,
+      "confidence": 0.935,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मेरा",
+      "start_ms": 42720,
+      "end_ms": 42959,
+      "confidence": 0.986,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पेड़",
+      "start_ms": 42959,
+      "end_ms": 43430,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "और",
+      "start_ms": 43680,
+      "end_ms": 44200,
+      "confidence": 0.991,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लम्बा",
+      "start_ms": 44200,
+      "end_ms": 44520,
+      "confidence": 0.524,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हो",
+      "start_ms": 44520,
+      "end_ms": 44680,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "गया",
+      "start_ms": 44680,
+      "end_ms": 44919,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 44919,
+      "end_ms": 45159,
+      "confidence": 0.966,
+      "language": "hi-IN"
+     },
+     {
+      "text": "और",
+      "start_ms": 45159,
+      "end_ms": 45520,
+      "confidence": 0.967,
+      "language": "hi-IN"
+     },
+     {
+      "text": "उसी",
+      "start_ms": 45520,
+      "end_ms": 45639,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "में",
+      "start_ms": 45639,
+      "end_ms": 45799,
+      "confidence": 0.961,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पपीते",
+      "start_ms": 45799,
+      "end_ms": 46200,
+      "confidence": 0.981,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हो",
+      "start_ms": 46200,
+      "end_ms": 46360,
+      "confidence": 0.993,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रहे",
+      "start_ms": 46360,
+      "end_ms": 46520,
+      "confidence": 0.967,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हैं",
+      "start_ms": 46520,
+      "end_ms": 46740,
+      "confidence": 0.93,
+      "language": "hi-IN"
+     },
+     {
+      "text": "एक",
+      "start_ms": 47200,
+      "end_ms": 47400,
+      "confidence": 0.98,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 47400,
+      "end_ms": 47599,
+      "confidence": 0.729,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जार",
+      "start_ms": 47599,
+      "end_ms": 47919,
+      "confidence": 0.96,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ले",
+      "start_ms": 47919,
+      "end_ms": 48040,
+      "confidence": 0.937,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ली",
+      "start_ms": 48040,
+      "end_ms": 48200,
+      "confidence": 0.925,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 48200,
+      "end_ms": 48400,
+      "confidence": 0.961,
+      "language": "hi-IN"
+     },
+     {
+      "text": "उसमें",
+      "start_ms": 48520,
+      "end_ms": 48959,
+      "confidence": 0.742,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सबको",
+      "start_ms": 48959,
+      "end_ms": 49439,
+      "confidence": 0.812,
+      "language": "hi-IN"
+     },
+     {
+      "text": "डाल",
+      "start_ms": 49439,
+      "end_ms": 49720,
+      "confidence": 0.958,
+      "language": "hi-IN"
+     },
+     {
+      "text": "देती",
+      "start_ms": 49720,
+      "end_ms": 50040,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 50040,
+      "end_ms": 50159,
+      "confidence": 0.966,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9209
+   },
+   {
+    "start_ms": 51310,
+    "end_ms": 52860,
+    "kind": "speech",
+    "id": "S051310",
+    "text": "और इसको मैं पीस लूँगी।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "और",
+      "start_ms": 51310,
+      "end_ms": 51560,
+      "confidence": 0.985,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसको",
+      "start_ms": 51560,
+      "end_ms": 51919,
+      "confidence": 0.979,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 51919,
+      "end_ms": 52200,
+      "confidence": 0.929,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पीस",
+      "start_ms": 52200,
+      "end_ms": 52520,
+      "confidence": 0.101,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लूँगी",
+      "start_ms": 52520,
+      "end_ms": 52860,
+      "confidence": 0.501,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.699
+   },
+   {
+    "start_ms": 54110,
+    "end_ms": 56840,
+    "kind": "speech",
+    "id": "S054110",
+    "text": "पानी नहीं देना है एक बूँद मैं इसी तरह से पीसूंगी।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "पानी",
+      "start_ms": 54110,
+      "end_ms": 54470,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "नहीं",
+      "start_ms": 54470,
+      "end_ms": 54630,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "देना",
+      "start_ms": 54630,
+      "end_ms": 54909,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 54909,
+      "end_ms": 55029,
+      "confidence": 0.928,
+      "language": "hi-IN"
+     },
+     {
+      "text": "एक",
+      "start_ms": 55029,
+      "end_ms": 55150,
+      "confidence": 0.881,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बूँद",
+      "start_ms": 55150,
+      "end_ms": 55500,
+      "confidence": 0.073,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 55500,
+      "end_ms": 55669,
+      "confidence": 0.816,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसी",
+      "start_ms": 55669,
+      "end_ms": 55950,
+      "confidence": 0.948,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तरह",
+      "start_ms": 55950,
+      "end_ms": 56189,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 56189,
+      "end_ms": 56349,
+      "confidence": 0.981,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पीसूंगी",
+      "start_ms": 56349,
+      "end_ms": 56840,
+      "confidence": 0.156,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.7961
+   },
+   {
+    "start_ms": 57819,
+    "end_ms": 58759,
+    "kind": "speech",
+    "id": "S057819",
+    "text": "तो इसके लाती है।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "तो",
+      "start_ms": 57819,
+      "end_ms": 58080,
+      "confidence": 0.967,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसके",
+      "start_ms": 58080,
+      "end_ms": 58400,
+      "confidence": 0.101,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लाती",
+      "start_ms": 58400,
+      "end_ms": 58750,
+      "confidence": 0.609,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 58750,
+      "end_ms": 58759,
+      "confidence": 0.155,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.458
+   },
+   {
+    "start_ms": 60419,
+    "end_ms": 62860,
+    "kind": "speech",
+    "id": "S060419",
+    "text": "देखिए, ये एकदम फाइन सा पास्ते बन के तैयार हो गया था।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "देखिए",
+      "start_ms": 60419,
+      "end_ms": 60959,
+      "confidence": 0.917,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 61139,
+      "end_ms": 61369,
+      "confidence": 0.655,
+      "language": "hi-IN"
+     },
+     {
+      "text": "एकदम",
+      "start_ms": 61369,
+      "end_ms": 61540,
+      "confidence": 0.849,
+      "language": "hi-IN"
+     },
+     {
+      "text": "फाइन",
+      "start_ms": 61540,
+      "end_ms": 61779,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सा",
+      "start_ms": 61779,
+      "end_ms": 61939,
+      "confidence": 0.961,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पास्ते",
+      "start_ms": 61939,
+      "end_ms": 62189,
+      "confidence": 0.885,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बन",
+      "start_ms": 62189,
+      "end_ms": 62340,
+      "confidence": 0.991,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 62340,
+      "end_ms": 62419,
+      "confidence": 0.404,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तैयार",
+      "start_ms": 62419,
+      "end_ms": 62580,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हो",
+      "start_ms": 62580,
+      "end_ms": 62659,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "गया",
+      "start_ms": 62659,
+      "end_ms": 62779,
+      "confidence": 0.986,
+      "language": "hi-IN"
+     },
+     {
+      "text": "था",
+      "start_ms": 62779,
+      "end_ms": 62860,
+      "confidence": 0.798,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8683
+   },
+   {
+    "start_ms": 62900,
+    "end_ms": 64540,
+    "kind": "speech",
+    "id": "S062900",
+    "text": "अब चलिए चूल्हे की तरफ चलते हैं।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "अब",
+      "start_ms": 62900,
+      "end_ms": 62939,
+      "confidence": 0.742,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चलिए",
+      "start_ms": 62939,
+      "end_ms": 63349,
+      "confidence": 0.968,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चूल्हे",
+      "start_ms": 63520,
+      "end_ms": 63860,
+      "confidence": 0.926,
+      "language": "hi-IN"
+     },
+     {
+      "text": "की",
+      "start_ms": 63860,
+      "end_ms": 63909,
+      "confidence": 0.957,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तरफ",
+      "start_ms": 63909,
+      "end_ms": 64139,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चलते",
+      "start_ms": 64139,
+      "end_ms": 64419,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हैं",
+      "start_ms": 64419,
+      "end_ms": 64540,
+      "confidence": 0.979,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9369
+   },
+   {
+    "start_ms": 66110,
+    "end_ms": 72839,
+    "kind": "speech",
+    "id": "S066110",
+    "text": "तो ये देखिये इलायची पाउडर को मैं निकाल लिया और उसे कूट लिया हूँ ये इलायची बते हैं ये हम घी",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "तो",
+      "start_ms": 66110,
+      "end_ms": 66120,
+      "confidence": 0.495,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 66260,
+      "end_ms": 66459,
+      "confidence": 0.851,
+      "language": "hi-IN"
+     },
+     {
+      "text": "देखिये",
+      "start_ms": 66459,
+      "end_ms": 66779,
+      "confidence": 0.535,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इलायची",
+      "start_ms": 66779,
+      "end_ms": 67180,
+      "confidence": 0.687,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पाउडर",
+      "start_ms": 67180,
+      "end_ms": 67500,
+      "confidence": 0.985,
+      "language": "hi-IN"
+     },
+     {
+      "text": "को",
+      "start_ms": 67500,
+      "end_ms": 67620,
+      "confidence": 0.984,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 67620,
+      "end_ms": 67739,
+      "confidence": 0.753,
+      "language": "hi-IN"
+     },
+     {
+      "text": "निकाल",
+      "start_ms": 67739,
+      "end_ms": 68019,
+      "confidence": 0.739,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लिया",
+      "start_ms": 68019,
+      "end_ms": 68180,
+      "confidence": 0.643,
+      "language": "hi-IN"
+     },
+     {
+      "text": "और",
+      "start_ms": 68180,
+      "end_ms": 68319,
+      "confidence": 0.88,
+      "language": "hi-IN"
+     },
+     {
+      "text": "उसे",
+      "start_ms": 68319,
+      "end_ms": 68500,
+      "confidence": 0.362,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कूट",
+      "start_ms": 68500,
+      "end_ms": 68730,
+      "confidence": 0.709,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लिया",
+      "start_ms": 68730,
+      "end_ms": 68849,
+      "confidence": 0.146,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 68849,
+      "end_ms": 69019,
+      "confidence": 0.428,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 69019,
+      "end_ms": 69319,
+      "confidence": 0.639,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इलायची",
+      "start_ms": 69610,
+      "end_ms": 69980,
+      "confidence": 0.626,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बते",
+      "start_ms": 69980,
+      "end_ms": 70980,
+      "confidence": 0.241,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हैं",
+      "start_ms": 70980,
+      "end_ms": 71150,
+      "confidence": 0.747,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 71150,
+      "end_ms": 71480,
+      "confidence": 0.813,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हम",
+      "start_ms": 72019,
+      "end_ms": 72419,
+      "confidence": 0.851,
+      "language": "hi-IN"
+     },
+     {
+      "text": "घी",
+      "start_ms": 72419,
+      "end_ms": 72839,
+      "confidence": 0.664,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.6561
+   },
+   {
+    "start_ms": 73699,
+    "end_ms": 75220,
+    "kind": "speech",
+    "id": "S073699",
+    "text": "इस तरह से मैं डाल दे रही हूँ।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "इस",
+      "start_ms": 73699,
+      "end_ms": 73900,
+      "confidence": 0.968,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तरह",
+      "start_ms": 73900,
+      "end_ms": 74139,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 74139,
+      "end_ms": 74260,
+      "confidence": 0.981,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 74260,
+      "end_ms": 74519,
+      "confidence": 0.897,
+      "language": "hi-IN"
+     },
+     {
+      "text": "डाल",
+      "start_ms": 74580,
+      "end_ms": 74819,
+      "confidence": 0.933,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दे",
+      "start_ms": 74819,
+      "end_ms": 74940,
+      "confidence": 0.955,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रही",
+      "start_ms": 74940,
+      "end_ms": 75099,
+      "confidence": 0.745,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 75099,
+      "end_ms": 75220,
+      "confidence": 0.924,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9226
+   },
+   {
+    "start_ms": 75309,
+    "end_ms": 76019,
+    "kind": "speech",
+    "id": "S075309",
+    "text": "डाल देती हूँ",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "डाल",
+      "start_ms": 75309,
+      "end_ms": 75569,
+      "confidence": 0.534,
+      "language": "hi-IN"
+     },
+     {
+      "text": "देती",
+      "start_ms": 75569,
+      "end_ms": 75860,
+      "confidence": 0.726,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 75860,
+      "end_ms": 76019,
+      "confidence": 0.919,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.7263
+   },
+   {
+    "start_ms": 76730,
+    "end_ms": 78180,
+    "kind": "speech",
+    "id": "S076730",
+    "text": "ये पपाया का फल।",
+    "speaker": "spk_1",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "ये",
+      "start_ms": 76730,
+      "end_ms": 76739,
+      "confidence": 0.564,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पपाया",
+      "start_ms": 76980,
+      "end_ms": 77500,
+      "confidence": 0.737,
+      "language": "hi-IN"
+     },
+     {
+      "text": "का",
+      "start_ms": 77500,
+      "end_ms": 77819,
+      "confidence": 0.957,
+      "language": "hi-IN"
+     },
+     {
+      "text": "फल",
+      "start_ms": 77819,
+      "end_ms": 78180,
+      "confidence": 0.72,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.7445
+   },
+   {
+    "start_ms": 81250,
+    "end_ms": 87050,
+    "kind": "speech",
+    "id": "S081250",
+    "text": "और इसमें मैं ये इलायची का फ्लेवर आने के लिए इलाइची का पाउडर डाल दे रही हूँ, कूट के डाली हूँ।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "और",
+      "start_ms": 81250,
+      "end_ms": 81569,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसमें",
+      "start_ms": 81569,
+      "end_ms": 81930,
+      "confidence": 0.947,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 81930,
+      "end_ms": 82089,
+      "confidence": 0.93,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 82089,
+      "end_ms": 82209,
+      "confidence": 0.667,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इलायची",
+      "start_ms": 82209,
+      "end_ms": 82690,
+      "confidence": 0.633,
+      "language": "hi-IN"
+     },
+     {
+      "text": "का",
+      "start_ms": 82690,
+      "end_ms": 82959,
+      "confidence": 0.993,
+      "language": "hi-IN"
+     },
+     {
+      "text": "फ्लेवर",
+      "start_ms": 83480,
+      "end_ms": 84010,
+      "confidence": 0.94,
+      "language": "hi-IN"
+     },
+     {
+      "text": "आने",
+      "start_ms": 84010,
+      "end_ms": 84370,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 84370,
+      "end_ms": 84489,
+      "confidence": 0.993,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लिए",
+      "start_ms": 84489,
+      "end_ms": 84610,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इलाइची",
+      "start_ms": 84610,
+      "end_ms": 85010,
+      "confidence": 0.113,
+      "language": "hi-IN"
+     },
+     {
+      "text": "का",
+      "start_ms": 85010,
+      "end_ms": 85199,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पाउडर",
+      "start_ms": 85199,
+      "end_ms": 85529,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "डाल",
+      "start_ms": 85529,
+      "end_ms": 85730,
+      "confidence": 0.982,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दे",
+      "start_ms": 85730,
+      "end_ms": 85849,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रही",
+      "start_ms": 85849,
+      "end_ms": 85970,
+      "confidence": 0.952,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 85970,
+      "end_ms": 86129,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कूट",
+      "start_ms": 86230,
+      "end_ms": 86489,
+      "confidence": 0.88,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 86489,
+      "end_ms": 86610,
+      "confidence": 0.856,
+      "language": "hi-IN"
+     },
+     {
+      "text": "डाली",
+      "start_ms": 86610,
+      "end_ms": 86930,
+      "confidence": 0.942,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 86930,
+      "end_ms": 87050,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.892
+   },
+   {
+    "start_ms": 87610,
+    "end_ms": 92330,
+    "kind": "speech",
+    "id": "S087610",
+    "text": "और जो भी हमारे जार में लगा हुआ है उसे चम्मच के सहायता से सब मैं इसमें एड कर दूँगी।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "और",
+      "start_ms": 87610,
+      "end_ms": 87809,
+      "confidence": 0.951,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जो",
+      "start_ms": 87809,
+      "end_ms": 87970,
+      "confidence": 0.999,
+      "language": "hi-IN"
+     },
+     {
+      "text": "भी",
+      "start_ms": 87970,
+      "end_ms": 88169,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हमारे",
+      "start_ms": 88169,
+      "end_ms": 88489,
+      "confidence": 0.982,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जार",
+      "start_ms": 88489,
+      "end_ms": 88730,
+      "confidence": 0.981,
+      "language": "hi-IN"
+     },
+     {
+      "text": "में",
+      "start_ms": 88730,
+      "end_ms": 88849,
+      "confidence": 0.991,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लगा",
+      "start_ms": 88849,
+      "end_ms": 89050,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हुआ",
+      "start_ms": 89050,
+      "end_ms": 89250,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 89250,
+      "end_ms": 89370,
+      "confidence": 0.977,
+      "language": "hi-IN"
+     },
+     {
+      "text": "उसे",
+      "start_ms": 89370,
+      "end_ms": 89760,
+      "confidence": 0.97,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चम्मच",
+      "start_ms": 89970,
+      "end_ms": 90330,
+      "confidence": 0.607,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 90330,
+      "end_ms": 90449,
+      "confidence": 0.588,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सहायता",
+      "start_ms": 90449,
+      "end_ms": 90809,
+      "confidence": 0.944,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 90809,
+      "end_ms": 90930,
+      "confidence": 0.954,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सब",
+      "start_ms": 90930,
+      "end_ms": 91129,
+      "confidence": 0.807,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 91129,
+      "end_ms": 91250,
+      "confidence": 0.785,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसमें",
+      "start_ms": 91250,
+      "end_ms": 91610,
+      "confidence": 0.944,
+      "language": "hi-IN"
+     },
+     {
+      "text": "एड",
+      "start_ms": 91610,
+      "end_ms": 91889,
+      "confidence": 0.994,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कर",
+      "start_ms": 91889,
+      "end_ms": 92010,
+      "confidence": 0.999,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दूँगी",
+      "start_ms": 92010,
+      "end_ms": 92330,
+      "confidence": 0.43,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8944
+   },
+   {
+    "start_ms": 95970,
+    "end_ms": 97309,
+    "kind": "speech",
+    "id": "S095970",
+    "text": "पानी नहीं देना है।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "पानी",
+      "start_ms": 95970,
+      "end_ms": 95980,
+      "confidence": 0.982,
+      "language": "hi-IN"
+     },
+     {
+      "text": "नहीं",
+      "start_ms": 96660,
+      "end_ms": 96870,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "देना",
+      "start_ms": 96870,
+      "end_ms": 97150,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 97150,
+      "end_ms": 97309,
+      "confidence": 0.912,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9667
+   },
+   {
+    "start_ms": 99410,
+    "end_ms": 104779,
+    "kind": "speech",
+    "id": "S099410",
+    "text": "बहुत ही टेस्टी लगेगा ये हलवा इसमें अभी ये मीठा भी है।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "बहुत",
+      "start_ms": 99410,
+      "end_ms": 99809,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ही",
+      "start_ms": 99809,
+      "end_ms": 99970,
+      "confidence": 0.97,
+      "language": "hi-IN"
+     },
+     {
+      "text": "टेस्टी",
+      "start_ms": 99970,
+      "end_ms": 100319,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लगेगा",
+      "start_ms": 100319,
+      "end_ms": 100690,
+      "confidence": 0.994,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 100690,
+      "end_ms": 100930,
+      "confidence": 0.862,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हलवा",
+      "start_ms": 100930,
+      "end_ms": 101410,
+      "confidence": 0.988,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसमें",
+      "start_ms": 101889,
+      "end_ms": 102559,
+      "confidence": 0.972,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अभी",
+      "start_ms": 102970,
+      "end_ms": 103559,
+      "confidence": 0.991,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 103610,
+      "end_ms": 103860,
+      "confidence": 0.813,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मीठा",
+      "start_ms": 103860,
+      "end_ms": 104209,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "भी",
+      "start_ms": 104209,
+      "end_ms": 104389,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 104389,
+      "end_ms": 104779,
+      "confidence": 0.966,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9612
+   },
+   {
+    "start_ms": 105019,
+    "end_ms": 106610,
+    "kind": "speech",
+    "id": "S105019",
+    "text": "तो चीनी हम हल्का सा ही डालेंगे।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "तो",
+      "start_ms": 105019,
+      "end_ms": 105180,
+      "confidence": 0.869,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चीनी",
+      "start_ms": 105209,
+      "end_ms": 105529,
+      "confidence": 0.94,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हम",
+      "start_ms": 105529,
+      "end_ms": 105690,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हल्का",
+      "start_ms": 105690,
+      "end_ms": 105970,
+      "confidence": 0.969,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सा",
+      "start_ms": 105970,
+      "end_ms": 106080,
+      "confidence": 0.5,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ही",
+      "start_ms": 106080,
+      "end_ms": 106169,
+      "confidence": 0.831,
+      "language": "hi-IN"
+     },
+     {
+      "text": "डालेंगे",
+      "start_ms": 106169,
+      "end_ms": 106610,
+      "confidence": 0.983,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8696
+   },
+   {
+    "start_ms": 114690,
+    "end_ms": 119269,
+    "kind": "speech",
+    "id": "S114690",
+    "text": "अब मैं क्या कर रही हूँ कि इसमें थोड़ा सा हल्का सा दूध में डालूंगी 1/2 कप के जैसा।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "अब",
+      "start_ms": 114690,
+      "end_ms": 114949,
+      "confidence": 0.993,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 114949,
+      "end_ms": 115150,
+      "confidence": 0.964,
+      "language": "hi-IN"
+     },
+     {
+      "text": "क्या",
+      "start_ms": 115150,
+      "end_ms": 115309,
+      "confidence": 0.999,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कर",
+      "start_ms": 115309,
+      "end_ms": 115430,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रही",
+      "start_ms": 115430,
+      "end_ms": 115589,
+      "confidence": 0.987,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 115589,
+      "end_ms": 115750,
+      "confidence": 0.9,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कि",
+      "start_ms": 115750,
+      "end_ms": 115870,
+      "confidence": 0.767,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसमें",
+      "start_ms": 115870,
+      "end_ms": 116190,
+      "confidence": 0.91,
+      "language": "hi-IN"
+     },
+     {
+      "text": "थोड़ा",
+      "start_ms": 116190,
+      "end_ms": 116510,
+      "confidence": 0.023,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सा",
+      "start_ms": 116510,
+      "end_ms": 116779,
+      "confidence": 0.806,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हल्का",
+      "start_ms": 117110,
+      "end_ms": 117430,
+      "confidence": 0.987,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सा",
+      "start_ms": 117430,
+      "end_ms": 117589,
+      "confidence": 0.907,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दूध",
+      "start_ms": 117589,
+      "end_ms": 117830,
+      "confidence": 0.991,
+      "language": "hi-IN"
+     },
+     {
+      "text": "में",
+      "start_ms": 117830,
+      "end_ms": 117949,
+      "confidence": 0.372,
+      "language": "hi-IN"
+     },
+     {
+      "text": "डालूंगी",
+      "start_ms": 117949,
+      "end_ms": 118400,
+      "confidence": 0.579,
+      "language": "hi-IN"
+     },
+     {
+      "text": "1/2",
+      "start_ms": 118400,
+      "end_ms": 118430,
+      "confidence": 0.731,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कप",
+      "start_ms": 118430,
+      "end_ms": 118870,
+      "confidence": 0.972,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 118870,
+      "end_ms": 118989,
+      "confidence": 0.976,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जैसा",
+      "start_ms": 118989,
+      "end_ms": 119269,
+      "confidence": 0.922,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8306
+   },
+   {
+    "start_ms": 121440,
+    "end_ms": 125669,
+    "kind": "speech",
+    "id": "S121440",
+    "text": "और पानी नहीं देना है ये है कस्टर्ड पाउडर।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "और",
+      "start_ms": 121440,
+      "end_ms": 122029,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पानी",
+      "start_ms": 122209,
+      "end_ms": 122650,
+      "confidence": 0.999,
+      "language": "hi-IN"
+     },
+     {
+      "text": "नहीं",
+      "start_ms": 122650,
+      "end_ms": 122849,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "देना",
+      "start_ms": 122849,
+      "end_ms": 123169,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 123169,
+      "end_ms": 123519,
+      "confidence": 0.969,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 124089,
+      "end_ms": 124290,
+      "confidence": 0.533,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 124290,
+      "end_ms": 124569,
+      "confidence": 0.952,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कस्टर्ड",
+      "start_ms": 124569,
+      "end_ms": 125050,
+      "confidence": 0.968,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पाउडर",
+      "start_ms": 125050,
+      "end_ms": 125669,
+      "confidence": 0.973,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9314
+   },
+   {
+    "start_ms": 126739,
+    "end_ms": 130699,
+    "kind": "speech",
+    "id": "S126739",
+    "text": "डायरेक्ट मैं भी दे दे रही हूँ और इसे भी अच्छे से घोल दे रही हूँ।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "डायरेक्ट",
+      "start_ms": 126739,
+      "end_ms": 127180,
+      "confidence": 0.987,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 127180,
+      "end_ms": 127540,
+      "confidence": 0.911,
+      "language": "hi-IN"
+     },
+     {
+      "text": "भी",
+      "start_ms": 127870,
+      "end_ms": 127980,
+      "confidence": 0.287,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दे",
+      "start_ms": 127980,
+      "end_ms": 128190,
+      "confidence": 0.967,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दे",
+      "start_ms": 128199,
+      "end_ms": 128220,
+      "confidence": 0.911,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रही",
+      "start_ms": 128220,
+      "end_ms": 128380,
+      "confidence": 0.946,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 128380,
+      "end_ms": 128580,
+      "confidence": 0.973,
+      "language": "hi-IN"
+     },
+     {
+      "text": "और",
+      "start_ms": 129220,
+      "end_ms": 129449,
+      "confidence": 0.903,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसे",
+      "start_ms": 129500,
+      "end_ms": 129619,
+      "confidence": 0.622,
+      "language": "hi-IN"
+     },
+     {
+      "text": "भी",
+      "start_ms": 129619,
+      "end_ms": 129820,
+      "confidence": 0.901,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अच्छे",
+      "start_ms": 129820,
+      "end_ms": 129979,
+      "confidence": 0.964,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 129979,
+      "end_ms": 130139,
+      "confidence": 0.98,
+      "language": "hi-IN"
+     },
+     {
+      "text": "घोल",
+      "start_ms": 130139,
+      "end_ms": 130380,
+      "confidence": 0.909,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दे",
+      "start_ms": 130380,
+      "end_ms": 130500,
+      "confidence": 0.977,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रही",
+      "start_ms": 130500,
+      "end_ms": 130619,
+      "confidence": 0.966,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 130619,
+      "end_ms": 130699,
+      "confidence": 0.98,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8865
+   },
+   {
+    "start_ms": 130740,
+    "end_ms": 132820,
+    "kind": "speech",
+    "id": "S130740",
+    "text": "देखिए ये अच्छे से घुल चुका है।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "देखिए",
+      "start_ms": 130740,
+      "end_ms": 131020,
+      "confidence": 0.653,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 131020,
+      "end_ms": 131229,
+      "confidence": 0.799,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अच्छे",
+      "start_ms": 131229,
+      "end_ms": 131419,
+      "confidence": 0.977,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 131419,
+      "end_ms": 131740,
+      "confidence": 0.983,
+      "language": "hi-IN"
+     },
+     {
+      "text": "घुल",
+      "start_ms": 132100,
+      "end_ms": 132380,
+      "confidence": 0.181,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चुका",
+      "start_ms": 132380,
+      "end_ms": 132669,
+      "confidence": 0.672,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 132669,
+      "end_ms": 132820,
+      "confidence": 0.916,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.7401
+   },
+   {
+    "start_ms": 134190,
+    "end_ms": 136529,
+    "kind": "speech",
+    "id": "S134190",
+    "text": "एक जरा सा इन्वेस्ट नहीं कि हमने इसमें।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "एक",
+      "start_ms": 134190,
+      "end_ms": 134529,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जरा",
+      "start_ms": 134529,
+      "end_ms": 134850,
+      "confidence": 0.761,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सा",
+      "start_ms": 134850,
+      "end_ms": 134970,
+      "confidence": 0.9,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इन्वेस्ट",
+      "start_ms": 134970,
+      "end_ms": 135410,
+      "confidence": 0.494,
+      "language": "hi-IN"
+     },
+     {
+      "text": "नहीं",
+      "start_ms": 135410,
+      "end_ms": 135570,
+      "confidence": 0.429,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कि",
+      "start_ms": 135570,
+      "end_ms": 135779,
+      "confidence": 0.548,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हमने",
+      "start_ms": 135779,
+      "end_ms": 136169,
+      "confidence": 0.938,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसमें",
+      "start_ms": 136169,
+      "end_ms": 136529,
+      "confidence": 0.955,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.7521
+   },
+   {
+    "start_ms": 137520,
+    "end_ms": 140389,
+    "kind": "speech",
+    "id": "S137520",
+    "text": "कस्टर्ड पाउडर वाला दूध इसमें एड कर दिया है।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "कस्टर्ड",
+      "start_ms": 137520,
+      "end_ms": 138000,
+      "confidence": 0.956,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पाउडर",
+      "start_ms": 138000,
+      "end_ms": 138360,
+      "confidence": 0.497,
+      "language": "hi-IN"
+     },
+     {
+      "text": "वाला",
+      "start_ms": 138360,
+      "end_ms": 138600,
+      "confidence": 0.952,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दूध",
+      "start_ms": 138600,
+      "end_ms": 138990,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इसमें",
+      "start_ms": 139210,
+      "end_ms": 139610,
+      "confidence": 0.943,
+      "language": "hi-IN"
+     },
+     {
+      "text": "एड",
+      "start_ms": 139639,
+      "end_ms": 139919,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कर",
+      "start_ms": 139919,
+      "end_ms": 140119,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दिया",
+      "start_ms": 140119,
+      "end_ms": 140380,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 140380,
+      "end_ms": 140389,
+      "confidence": 0.316,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8489
+   },
+   {
+    "start_ms": 145770,
+    "end_ms": 149179,
+    "kind": "speech",
+    "id": "S145770",
+    "text": "इसमें मैं डाल रही हूँ ये बतासे जो कि हाथों से ही चूर जा रहे हैं।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "इसमें",
+      "start_ms": 145770,
+      "end_ms": 146229,
+      "confidence": 0.862,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 146229,
+      "end_ms": 146389,
+      "confidence": 0.946,
+      "language": "hi-IN"
+     },
+     {
+      "text": "डाल",
+      "start_ms": 146389,
+      "end_ms": 146600,
+      "confidence": 0.979,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रही",
+      "start_ms": 146600,
+      "end_ms": 146750,
+      "confidence": 0.91,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 146750,
+      "end_ms": 146869,
+      "confidence": 0.796,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 146869,
+      "end_ms": 147089,
+      "confidence": 0.733,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बतासे",
+      "start_ms": 147190,
+      "end_ms": 147789,
+      "confidence": 0.613,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जो",
+      "start_ms": 147789,
+      "end_ms": 147949,
+      "confidence": 0.987,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कि",
+      "start_ms": 147949,
+      "end_ms": 148070,
+      "confidence": 0.647,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हाथों",
+      "start_ms": 148070,
+      "end_ms": 148419,
+      "confidence": 0.92,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 148419,
+      "end_ms": 148509,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ही",
+      "start_ms": 148509,
+      "end_ms": 148630,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चूर",
+      "start_ms": 148630,
+      "end_ms": 148869,
+      "confidence": 0.934,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जा",
+      "start_ms": 148869,
+      "end_ms": 149029,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रहे",
+      "start_ms": 149029,
+      "end_ms": 149110,
+      "confidence": 0.652,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हैं",
+      "start_ms": 149110,
+      "end_ms": 149179,
+      "confidence": 0.524,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8417
+   },
+   {
+    "start_ms": 149190,
+    "end_ms": 149550,
+    "kind": "speech",
+    "id": "S149190",
+    "text": "देखिए।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "देखिए",
+      "start_ms": 149190,
+      "end_ms": 149550,
+      "confidence": 0.868,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.868
+   },
+   {
+    "start_ms": 150350,
+    "end_ms": 151580,
+    "kind": "speech",
+    "id": "S150350",
+    "text": "ज्यादा मीठा नहीं करना है।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "ज्यादा",
+      "start_ms": 150350,
+      "end_ms": 150669,
+      "confidence": 0.587,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मीठा",
+      "start_ms": 150669,
+      "end_ms": 150949,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "नहीं",
+      "start_ms": 150949,
+      "end_ms": 151270,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     },
+     {
+      "text": "करना",
+      "start_ms": 151270,
+      "end_ms": 151389,
+      "confidence": 0.996,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 151389,
+      "end_ms": 151580,
+      "confidence": 0.984,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9114
+   },
+   {
+    "start_ms": 151589,
+    "end_ms": 153029,
+    "kind": "speech",
+    "id": "S151589",
+    "text": "तो चीनी मैं नहीं एड कर रही हूँ।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "तो",
+      "start_ms": 151589,
+      "end_ms": 151759,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "चीनी",
+      "start_ms": 151759,
+      "end_ms": 152070,
+      "confidence": 0.904,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 152070,
+      "end_ms": 152229,
+      "confidence": 0.941,
+      "language": "hi-IN"
+     },
+     {
+      "text": "नहीं",
+      "start_ms": 152229,
+      "end_ms": 152470,
+      "confidence": 0.981,
+      "language": "hi-IN"
+     },
+     {
+      "text": "एड",
+      "start_ms": 152470,
+      "end_ms": 152649,
+      "confidence": 0.988,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कर",
+      "start_ms": 152649,
+      "end_ms": 152789,
+      "confidence": 0.985,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रही",
+      "start_ms": 152789,
+      "end_ms": 152910,
+      "confidence": 0.923,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 152910,
+      "end_ms": 153029,
+      "confidence": 0.895,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9494
+   },
+   {
+    "start_ms": 153630,
+    "end_ms": 155029,
+    "kind": "speech",
+    "id": "S153630",
+    "text": "इसमें मेरे पास बतासे थे।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "इसमें",
+      "start_ms": 153630,
+      "end_ms": 153949,
+      "confidence": 0.793,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मेरे",
+      "start_ms": 153949,
+      "end_ms": 154149,
+      "confidence": 0.971,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पास",
+      "start_ms": 154149,
+      "end_ms": 154350,
+      "confidence": 0.985,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बतासे",
+      "start_ms": 154350,
+      "end_ms": 154830,
+      "confidence": 0.097,
+      "language": "hi-IN"
+     },
+     {
+      "text": "थे",
+      "start_ms": 154830,
+      "end_ms": 155029,
+      "confidence": 0.532,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.6756
+   },
+   {
+    "start_ms": 155419,
+    "end_ms": 156029,
+    "kind": "speech",
+    "id": "S155419",
+    "text": "तो मैं बतासे",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "तो",
+      "start_ms": 155419,
+      "end_ms": 155429,
+      "confidence": 0.632,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मैं",
+      "start_ms": 155470,
+      "end_ms": 155630,
+      "confidence": 0.725,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बतासे",
+      "start_ms": 155630,
+      "end_ms": 156029,
+      "confidence": 0.373,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.5767
+   },
+   {
+    "start_ms": 156869,
+    "end_ms": 157740,
+    "kind": "speech",
+    "id": "S156869",
+    "text": "ये देखिए।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "ये",
+      "start_ms": 156869,
+      "end_ms": 157229,
+      "confidence": 0.733,
+      "language": "hi-IN"
+     },
+     {
+      "text": "देखिए",
+      "start_ms": 157229,
+      "end_ms": 157740,
+      "confidence": 0.962,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8475
+   },
+   {
+    "start_ms": 158699,
+    "end_ms": 160179,
+    "kind": "speech",
+    "id": "S158699",
+    "text": "इसे और सुखाना है अभी।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "इसे",
+      "start_ms": 158699,
+      "end_ms": 158979,
+      "confidence": 0.896,
+      "language": "hi-IN"
+     },
+     {
+      "text": "और",
+      "start_ms": 158979,
+      "end_ms": 159220,
+      "confidence": 0.991,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सुखाना",
+      "start_ms": 159220,
+      "end_ms": 159690,
+      "confidence": 0.782,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 159690,
+      "end_ms": 159899,
+      "confidence": 0.945,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अभी",
+      "start_ms": 159899,
+      "end_ms": 160179,
+      "confidence": 0.942,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9112
+   },
+   {
+    "start_ms": 162020,
+    "end_ms": 164110,
+    "kind": "speech",
+    "id": "S162020",
+    "text": "मोटे पेले के कढ़ाई में ही बनाए।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "मोटे",
+      "start_ms": 162020,
+      "end_ms": 162419,
+      "confidence": 0.966,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पेले",
+      "start_ms": 162419,
+      "end_ms": 162779,
+      "confidence": 0.391,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 162779,
+      "end_ms": 162979,
+      "confidence": 0.899,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कढ़ाई",
+      "start_ms": 162979,
+      "end_ms": 163300,
+      "confidence": 0.807,
+      "language": "hi-IN"
+     },
+     {
+      "text": "में",
+      "start_ms": 163300,
+      "end_ms": 163419,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ही",
+      "start_ms": 163419,
+      "end_ms": 163539,
+      "confidence": 0.987,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बनाए",
+      "start_ms": 163539,
+      "end_ms": 164110,
+      "confidence": 0.682,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8174
+   },
+   {
+    "start_ms": 164979,
+    "end_ms": 165619,
+    "kind": "speech",
+    "id": "S164979",
+    "text": "थोड़ा सा।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "थोड़ा",
+      "start_ms": 164979,
+      "end_ms": 165380,
+      "confidence": 0.97,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सा",
+      "start_ms": 165380,
+      "end_ms": 165619,
+      "confidence": 0.22,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.595
+   },
+   {
+    "start_ms": 169529,
+    "end_ms": 174089,
+    "kind": "speech",
+    "id": "S169529",
+    "text": "टिफिन निकालने के लिए तो हल्का हल्का बैठने लगा है ये एकदम तैयार हो गया से निकाल लेती हूँ।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "टिफिन",
+      "start_ms": 169529,
+      "end_ms": 170020,
+      "confidence": 0.984,
+      "language": "hi-IN"
+     },
+     {
+      "text": "निकालने",
+      "start_ms": 170020,
+      "end_ms": 170410,
+      "confidence": 0.82,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 170410,
+      "end_ms": 170490,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लिए",
+      "start_ms": 170490,
+      "end_ms": 170690,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 170690,
+      "end_ms": 170809,
+      "confidence": 0.985,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हल्का",
+      "start_ms": 170809,
+      "end_ms": 171050,
+      "confidence": 0.985,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हल्का",
+      "start_ms": 171050,
+      "end_ms": 171250,
+      "confidence": 0.731,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बैठने",
+      "start_ms": 171250,
+      "end_ms": 171570,
+      "confidence": 0.982,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लगा",
+      "start_ms": 171570,
+      "end_ms": 171729,
+      "confidence": 0.804,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 171729,
+      "end_ms": 171809,
+      "confidence": 0.369,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 171809,
+      "end_ms": 172050,
+      "confidence": 0.495,
+      "language": "hi-IN"
+     },
+     {
+      "text": "एकदम",
+      "start_ms": 172050,
+      "end_ms": 172250,
+      "confidence": 0.786,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तैयार",
+      "start_ms": 172250,
+      "end_ms": 172529,
+      "confidence": 0.976,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हो",
+      "start_ms": 172529,
+      "end_ms": 172669,
+      "confidence": 0.849,
+      "language": "hi-IN"
+     },
+     {
+      "text": "गया",
+      "start_ms": 172669,
+      "end_ms": 172740,
+      "confidence": 0.324,
+      "language": "hi-IN"
+     },
+     {
+      "text": "से",
+      "start_ms": 172740,
+      "end_ms": 173110,
+      "confidence": 0.484,
+      "language": "hi-IN"
+     },
+     {
+      "text": "निकाल",
+      "start_ms": 173289,
+      "end_ms": 173649,
+      "confidence": 0.873,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लेती",
+      "start_ms": 173649,
+      "end_ms": 173970,
+      "confidence": 0.891,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हूँ",
+      "start_ms": 173970,
+      "end_ms": 174089,
+      "confidence": 0.964,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8043
+   },
+   {
+    "start_ms": 179149,
+    "end_ms": 179160,
+    "kind": "speech",
+    "id": "S179149",
+    "text": "वो।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "वो",
+      "start_ms": 179149,
+      "end_ms": 179160,
+      "confidence": 0.983,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.983
+   },
+   {
+    "start_ms": 185350,
+    "end_ms": 187190,
+    "kind": "speech",
+    "id": "S185350",
+    "text": "ये है पपाया का हलवा और बहुत ही",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "ये",
+      "start_ms": 185350,
+      "end_ms": 185619,
+      "confidence": 0.48,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 185619,
+      "end_ms": 185789,
+      "confidence": 0.925,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पपाया",
+      "start_ms": 185789,
+      "end_ms": 186270,
+      "confidence": 0.82,
+      "language": "hi-IN"
+     },
+     {
+      "text": "का",
+      "start_ms": 186270,
+      "end_ms": 186350,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हलवा",
+      "start_ms": 186350,
+      "end_ms": 186630,
+      "confidence": 0.715,
+      "language": "hi-IN"
+     },
+     {
+      "text": "और",
+      "start_ms": 186630,
+      "end_ms": 186789,
+      "confidence": 0.752,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बहुत",
+      "start_ms": 186789,
+      "end_ms": 187029,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ही",
+      "start_ms": 187029,
+      "end_ms": 187190,
+      "confidence": 0.969,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8302
+   },
+   {
+    "start_ms": 187190,
+    "end_ms": 189149,
+    "kind": "speech",
+    "id": "S187190",
+    "text": "टेस्टी है और उसका सुगंध भी बहुत अच्छा आ रहा है।",
+    "speaker": "spk_1",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "टेस्टी",
+      "start_ms": 187190,
+      "end_ms": 187550,
+      "confidence": 0.967,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 187550,
+      "end_ms": 187679,
+      "confidence": 0.614,
+      "language": "hi-IN"
+     },
+     {
+      "text": "और",
+      "start_ms": 187679,
+      "end_ms": 187830,
+      "confidence": 0.659,
+      "language": "hi-IN"
+     },
+     {
+      "text": "उसका",
+      "start_ms": 187830,
+      "end_ms": 188029,
+      "confidence": 0.413,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सुगंध",
+      "start_ms": 188029,
+      "end_ms": 188309,
+      "confidence": 0.669,
+      "language": "hi-IN"
+     },
+     {
+      "text": "भी",
+      "start_ms": 188309,
+      "end_ms": 188429,
+      "confidence": 0.964,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बहुत",
+      "start_ms": 188429,
+      "end_ms": 188710,
+      "confidence": 0.982,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अच्छा",
+      "start_ms": 188710,
+      "end_ms": 188830,
+      "confidence": 0.992,
+      "language": "hi-IN"
+     },
+     {
+      "text": "आ",
+      "start_ms": 188830,
+      "end_ms": 188910,
+      "confidence": 0.941,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रहा",
+      "start_ms": 188910,
+      "end_ms": 189070,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 189070,
+      "end_ms": 189149,
+      "confidence": 0.967,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8325
+   },
+   {
+    "start_ms": 190850,
+    "end_ms": 192160,
+    "kind": "speech",
+    "id": "S190850",
+    "text": "तो बाई।",
+    "speaker": "spk_1",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "तो",
+      "start_ms": 190850,
+      "end_ms": 191210,
+      "confidence": 0.949,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बाई",
+      "start_ms": 191210,
+      "end_ms": 192160,
+      "confidence": 0.958,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9535
+   },
+   {
+    "start_ms": 193130,
+    "end_ms": 195770,
+    "kind": "speech",
+    "id": "S193130",
+    "text": "देखिए दोस्तों ये हमारा पपाया का हलवा बन के रेडी हो गया।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "देखिए",
+      "start_ms": 193130,
+      "end_ms": 193410,
+      "confidence": 0.922,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दोस्तों",
+      "start_ms": 193410,
+      "end_ms": 193729,
+      "confidence": 0.95,
+      "language": "hi-IN"
+     },
+     {
+      "text": "ये",
+      "start_ms": 193729,
+      "end_ms": 193889,
+      "confidence": 0.632,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हमारा",
+      "start_ms": 193889,
+      "end_ms": 194169,
+      "confidence": 0.952,
+      "language": "hi-IN"
+     },
+     {
+      "text": "पपाया",
+      "start_ms": 194169,
+      "end_ms": 194580,
+      "confidence": 0.913,
+      "language": "hi-IN"
+     },
+     {
+      "text": "का",
+      "start_ms": 194580,
+      "end_ms": 194690,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हलवा",
+      "start_ms": 194690,
+      "end_ms": 194889,
+      "confidence": 0.986,
+      "language": "hi-IN"
+     },
+     {
+      "text": "बन",
+      "start_ms": 194889,
+      "end_ms": 195050,
+      "confidence": 0.991,
+      "language": "hi-IN"
+     },
+     {
+      "text": "के",
+      "start_ms": 195050,
+      "end_ms": 195169,
+      "confidence": 0.362,
+      "language": "hi-IN"
+     },
+     {
+      "text": "रेडी",
+      "start_ms": 195169,
+      "end_ms": 195449,
+      "confidence": 0.997,
+      "language": "hi-IN"
+     },
+     {
+      "text": "हो",
+      "start_ms": 195449,
+      "end_ms": 195570,
+      "confidence": 0.998,
+      "language": "hi-IN"
+     },
+     {
+      "text": "गया",
+      "start_ms": 195570,
+      "end_ms": 195770,
+      "confidence": 0.995,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8907
+   },
+   {
+    "start_ms": 196759,
+    "end_ms": 199729,
+    "kind": "speech",
+    "id": "S196759",
+    "text": "तो आप लोग को मेरी वीडियो अगर अच्छी लगती है तो लाइक, कमेंट, सब्सक्राइब जरूर करें।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "तो",
+      "start_ms": 196759,
+      "end_ms": 196990,
+      "confidence": 0.964,
+      "language": "hi-IN"
+     },
+     {
+      "text": "आप",
+      "start_ms": 196990,
+      "end_ms": 197070,
+      "confidence": 0.982,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लोग",
+      "start_ms": 197070,
+      "end_ms": 197190,
+      "confidence": 0.53,
+      "language": "hi-IN"
+     },
+     {
+      "text": "को",
+      "start_ms": 197190,
+      "end_ms": 197309,
+      "confidence": 0.919,
+      "language": "hi-IN"
+     },
+     {
+      "text": "मेरी",
+      "start_ms": 197309,
+      "end_ms": 197539,
+      "confidence": 0.968,
+      "language": "hi-IN"
+     },
+     {
+      "text": "वीडियो",
+      "start_ms": 197539,
+      "end_ms": 197789,
+      "confidence": 0.977,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अगर",
+      "start_ms": 197789,
+      "end_ms": 198020,
+      "confidence": 0.806,
+      "language": "hi-IN"
+     },
+     {
+      "text": "अच्छी",
+      "start_ms": 198020,
+      "end_ms": 198149,
+      "confidence": 0.988,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लगती",
+      "start_ms": 198149,
+      "end_ms": 198350,
+      "confidence": 0.99,
+      "language": "hi-IN"
+     },
+     {
+      "text": "है",
+      "start_ms": 198350,
+      "end_ms": 198429,
+      "confidence": 0.634,
+      "language": "hi-IN"
+     },
+     {
+      "text": "तो",
+      "start_ms": 198429,
+      "end_ms": 198550,
+      "confidence": 0.978,
+      "language": "hi-IN"
+     },
+     {
+      "text": "लाइक",
+      "start_ms": 198550,
+      "end_ms": 198669,
+      "confidence": 0.974,
+      "language": "hi-IN"
+     },
+     {
+      "text": "कमेंट",
+      "start_ms": 198800,
+      "end_ms": 198910,
+      "confidence": 0.605,
+      "language": "hi-IN"
+     },
+     {
+      "text": "सब्सक्राइब",
+      "start_ms": 198979,
+      "end_ms": 199350,
+      "confidence": 0.956,
+      "language": "hi-IN"
+     },
+     {
+      "text": "जरूर",
+      "start_ms": 199350,
+      "end_ms": 199559,
+      "confidence": 0.507,
+      "language": "hi-IN"
+     },
+     {
+      "text": "करें",
+      "start_ms": 199559,
+      "end_ms": 199729,
+      "confidence": 0.517,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.8309
+   },
+   {
+    "start_ms": 199750,
+    "end_ms": 200529,
+    "kind": "speech",
+    "id": "S199750",
+    "text": "बेल आइकॉन को दबाएं।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "बेल",
+      "start_ms": 199750,
+      "end_ms": 199910,
+      "confidence": 0.962,
+      "language": "hi-IN"
+     },
+     {
+      "text": "आइकॉन",
+      "start_ms": 199910,
+      "end_ms": 200149,
+      "confidence": 0.963,
+      "language": "hi-IN"
+     },
+     {
+      "text": "को",
+      "start_ms": 200149,
+      "end_ms": 200229,
+      "confidence": 0.765,
+      "language": "hi-IN"
+     },
+     {
+      "text": "दबाएं",
+      "start_ms": 200229,
+      "end_ms": 200529,
+      "confidence": 0.391,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.7702
+   },
+   {
+    "start_ms": 200550,
+    "end_ms": 202350,
+    "kind": "speech",
+    "id": "S200550",
+    "text": "फेसबुक, इंस्टाग्राम की इद को फॉलो करें।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "फेसबुक",
+      "start_ms": 200550,
+      "end_ms": 200830,
+      "confidence": 0.918,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इंस्टाग्राम",
+      "start_ms": 200869,
+      "end_ms": 201309,
+      "confidence": 0.94,
+      "language": "hi-IN"
+     },
+     {
+      "text": "की",
+      "start_ms": 201309,
+      "end_ms": 201389,
+      "confidence": 0.674,
+      "language": "hi-IN"
+     },
+     {
+      "text": "इद",
+      "start_ms": 201389,
+      "end_ms": 201630,
+      "confidence": 0.952,
+      "language": "hi-IN"
+     },
+     {
+      "text": "को",
+      "start_ms": 201630,
+      "end_ms": 201750,
+      "confidence": 0.974,
+      "language": "hi-IN"
+     },
+     {
+      "text": "फॉलो",
+      "start_ms": 201750,
+      "end_ms": 202070,
+      "confidence": 0.986,
+      "language": "hi-IN"
+     },
+     {
+      "text": "करें",
+      "start_ms": 202070,
+      "end_ms": 202350,
+      "confidence": 0.936,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9114
+   },
+   {
+    "start_ms": 202789,
+    "end_ms": 203309,
+    "kind": "speech",
+    "id": "S202789",
+    "text": "थैंक यू।",
+    "speaker": "spk_0",
+    "language": "hi-IN",
+    "words": [
+     {
+      "text": "थैंक",
+      "start_ms": 202789,
+      "end_ms": 203110,
+      "confidence": 0.982,
+      "language": "hi-IN"
+     },
+     {
+      "text": "यू",
+      "start_ms": 203110,
+      "end_ms": 203309,
+      "confidence": 0.989,
+      "language": "hi-IN"
+     }
+    ],
+    "asr_alternatives": [],
+    "translation_en": null,
+    "transcript_version": "transcribe-batch.v1",
+    "confidence": 0.9855
+   }
+  ]
+ },
+ "diagnostics": [
+  {
+   "code": "asr_long_gap_with_audio",
+   "severity": "warning",
+   "message": "no words for 8.1 s at 106610-114690 ms while audio is active (-36 dBFS)",
+   "ids": [
+    "S105019",
+    "S114690"
+   ],
+   "stage": "transcribe"
+  },
+  {
+   "code": "asr_long_gap_with_audio",
+   "severity": "warning",
+   "message": "no words for 6.2 s at 179160-185350 ms while audio is active (-37 dBFS)",
+   "ids": [
+    "S179149",
+    "S185350"
+   ],
+   "stage": "transcribe"
+  },
+  {
+   "code": "asr_low_confidence_negation",
+   "severity": "warning",
+   "message": "negation word at 135410 ms has confidence 0.43",
+   "ids": [
+    "S134190"
+   ],
+   "stage": "transcribe"
+  },
+  {
+   "code": "asr_low_confidence_span",
+   "severity": "warning",
+   "message": "mean word confidence 0.46",
+   "ids": [
+    "S057819"
+   ],
+   "stage": "transcribe"
+  },
+  {
+   "code": "transcribe_job",
+   "severity": "info",
+   "message": "job andaaz-papaya-01-cfba8f7470fadc01 languages [{\"language_code\": \"hi-IN\", \"duration_in_seconds\": 154.11}]",
+   "ids": [],
+   "stage": "transcribe"
+  }
+ ]
+}
