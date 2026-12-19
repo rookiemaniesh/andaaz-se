@@ -213,47 +213,6 @@
    "branch_group_id": null,
    "original_wording": [
     {
-     "evidence_id": "S040360",
-     "text": "पेड़ में ऊपर बहुत ज़्यादा चला गया है मेरा पेड़ और लम्बा हो गया है और उसी में पपीते हो रहे हैं एक मैं जार ले ली हूँ उसमें सबको डाल देती हूँ।",
-     "translation_en": "I have taken a jar and I will put everything in it"
-    }
-   ],
-   "beginner_wording": "Put everything.",
-   "action_ids": [
-    "papaya-01:act:S040360:put"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "execution_status": "planned",
-   "execution_basis": [
-    "planned"
-   ],
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S040360",
-     "VD-046000-b010-0"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": [
-    "Candidate clip A/Q:papaya-01:c:S040360:1:occurrence/VD-046000-b010-0 is needs_review; not shown.",
-    "No verified clip for this step."
-   ]
-  },
-  {
-   "id": "papaya-01:step:4",
-   "order": 4,
-   "branch_group_id": null,
-   "original_wording": [
-    {
      "evidence_id": "S051310",
      "text": "और इसको मैं पीस लूँगी।",
      "translation_en": "And I will grind it"
@@ -294,8 +253,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:5",
-   "order": 5,
+   "id": "papaya-01:step:4",
+   "order": 4,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -329,7 +288,7 @@
      "translation_en": "Do not add water."
     }
    ],
-   "beginner_wording": "Take the cardamom powder and crush the cardamom powder. Keep water out at this stage.",
+   "beginner_wording": "Take the cardamom and crush the cardamom. Keep water out at this stage.",
    "action_ids": [
     "papaya-01:act:VD-066000-b014-0:add",
     "papaya-01:act:S066110:crush",
@@ -399,8 +358,8 @@
    ]
   },
   {
-   "id": "papaya-01:step:6",
-   "order": 6,
+   "id": "papaya-01:step:5",
+   "order": 5,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -424,7 +383,7 @@
      "translation_en": "And whatever is in our jar, I will add it all to this with the help of a spoon."
     }
    ],
-   "beginner_wording": "Add the cardamom powder.",
+   "beginner_wording": "Add the crushed cardamom.",
    "action_ids": [
     "papaya-01:act:VD-066000-b014-0:add"
    ],
@@ -488,8 +447,8 @@
    ]
   },
   {
-   "id": "papaya-01:step:7",
-   "order": 7,
+   "id": "papaya-01:step:6",
+   "order": 6,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -568,8 +527,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:8",
-   "order": 8,
+   "id": "papaya-01:step:7",
+   "order": 7,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -661,8 +620,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:9",
-   "order": 9,
+   "id": "papaya-01:step:8",
+   "order": 8,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -724,8 +683,8 @@
    ]
   },
   {
-   "id": "papaya-01:step:10",
-   "order": 10,
+   "id": "papaya-01:step:9",
+   "order": 9,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -768,8 +727,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:11",
-   "order": 11,
+   "id": "papaya-01:step:10",
+   "order": 10,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -809,8 +768,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:12",
-   "order": 12,
+   "id": "papaya-01:step:11",
+   "order": 11,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -842,8 +801,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:13",
-   "order": 13,
+   "id": "papaya-01:step:12",
+   "order": 12,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -875,8 +834,8 @@
    "unavailable_reasons": []
   },
   {
-   "id": "papaya-01:step:14",
-   "order": 14,
+   "id": "papaya-01:step:13",
+   "order": 13,
    "branch_group_id": null,
    "original_wording": [
     {
@@ -1419,7 +1378,7 @@
  "open_issues": [
   {
    "id": "render:contradiction:8:sugar",
-   "subject_id": "papaya-01:step:7",
+   "subject_id": "papaya-01:step:6",
    "field": "execution_status",
    "description": "Is sugar added here? In step 8 the video seems to show it going in, but the cook also says not to add sugar (step 17). Watch the clip; if unsure, leave the sugar out.",
    "alternatives": [],
@@ -1438,7 +1397,7 @@
   },
   {
    "id": "papaya-01:c:S162020:1:asr",
-   "subject_id": "papaya-01:step:10",
+   "subject_id": "papaya-01:step:9",
    "field": "transcript",
    "description": "Possibly misheard: “पेले” → probably “पेंदे” (thick-bottomed) [S162020] (step 12)",
    "alternatives": [],
@@ -2001,9 +1960,30 @@
    "stage": "render"
   },
   {
+   "code": "editor.tidied",
+   "severity": "info",
+   "message": "'Put everything.' dropped: it names nothing to move",
+   "ids": [],
+   "stage": "render"
+  },
+  {
+   "code": "editor.tidied",
+   "severity": "info",
+   "message": "'Take the cardamom powder and crush the cardamom powder. Keep water out at this stage.' → 'Take the cardamom and crush the cardamom. Keep water out at this stage.'",
+   "ids": [],
+   "stage": "render"
+  },
+  {
+   "code": "editor.tidied",
+   "severity": "info",
+   "message": "'Add the cardamom powder.' → 'Add the crushed cardamom.'",
+   "ids": [],
+   "stage": "render"
+  },
+  {
    "code": "editor.summary",
    "severity": "info",
-   "message": "drafts 17, steps 14, edited accepted 13, fallback 3",
+   "message": "drafts 17, steps 13, edited accepted 13, fallback 3",
    "ids": [],
    "stage": "render"
   }

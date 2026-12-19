@@ -426,6 +426,108 @@ def removed_parts_stay_removed(items: list[_Item], foods: list[str]) -> list[str
     return notes
 
 
+def _mentions(text: str, name: str) -> bool:
+    return bool(re.search(rf"\b{re.escape(name)}\b", text, re.I))
+
+
+def _adds(text: str, name: str) -> bool:
+    m = re.match(r"^\s*(add|put|pour|take)\b(?P<obj>[^.]*?)(\b(to|into|in)\b|$|\.)", text, re.I)
+    return bool(m and _mentions(m.group("obj"), name))
+
+
+def place_melts(final: list[_Item], melts: list[_Item]) -> list[str]:
+    """A code-made "Melt the X" goes where its claim's time puts it, but never after the first step that
+    uses X; when that step follows directly, the two read as one: "Melt the X, then add …"."""
+    notes: list[str] = []
+    for m in melts:
+        if m not in final:
+            continue
+        name = re.sub(r"^Melt the |\.$", "", m.text)
+        others = [it for it in final if it is not m and not _NEGATION.search(it.text)]
+        # "Add the jaggery" puts it in (melting comes after); "add the coconut to the jaggery" uses it
+        adds = [it for it in others if _adds(it.text, name)]
+        users = [it for it in others if _mentions(it.text, name) and it not in adds]
+        if adds and final.index(m) < final.index(adds[0]):
+            final.remove(m)
+            final.insert(final.index(adds[0]) + 1, m)
+            notes.append(f"'{m.text}' moved after the {name} goes in")
+        if not users:
+            continue
+        first = users[0]
+        if final.index(m) > final.index(first):
+            final.remove(m)
+            final.insert(final.index(first), m)
+            notes.append(f"'{m.text}' moved before the first use of the {name}")
+        k = final.index(m)
+        nxt = final[k + 1] if k + 1 < len(final) else None
+        if nxt is first and not re.search(r"\bmelt", first.text, re.I):
+            body = first.text[:1].lower() + first.text[1:]
+            final[k + 1] = _Item(f"Melt the {name}, then {body}", first.drafts, first.claims + m.claims, True)
+            final.pop(k)
+            notes.append(f"'Melt the {name}' joined to the step that uses it")
+    return notes
+
+
+_OPTIONAL_TAIL = re.compile(r"^(?P<body>.*?)\s*\(optional\)\s*(?P<end>[.!]?)\s*$", re.I)
+
+
+def optional_first(text: str) -> str:
+    """ "Add the rice flour (…) (optional)." → "Optionally, add the rice flour (…)." """
+    m = _OPTIONAL_TAIL.match(text)
+    if not m or not m.group("body"):
+        return text
+    body = m.group("body")
+    return f"Optionally, {body[:1].lower()}{body[1:]}{m.group('end') or '.'}"
+
+
+_VAGUE = re.compile(
+    r"^\s*(put|add|take|transfer|pour)\s+(everything|it all|all of it|(the\s+)?contents\s+of\s+the\s+\w+)"
+    r"(\s+(to|into|in)\s+the\s+[\w ]+)?\s*\.?\s*$",
+    re.I,
+)
+_GROUND = re.compile(r"^\s*(grind|blend|puree|mash)\s+the\s+([\w ]+?)\s*[.,]", re.I)
+_CRUSH_POWDER = re.compile(r"\b(crush|pound|grind)\s+the\s+(\w+)\s+powder\b", re.I)
+
+
+def tidy_objects(items: list[_Item], foods: list[str]) -> tuple[list[_Item], list[str]]:
+    """Name what vague steps move, or drop them; once a food is ground it is "the mixture".
+
+    - "Add the contents of the jar" after "Grind the papaya" → "Transfer the ground papaya to the pan."
+    - "Put everything." with no named object → dropped (no amount, rule or condition is lost).
+    - "Crush the cardamom powder" → "Crush the cardamom" (powder is what crushing makes).
+    - "Add the milk to the papaya" after the papaya was ground → "… to the mixture"."""
+    out: list[_Item] = []
+    notes: list[str] = []
+    ground: str | None = None
+    crushed: set[str] = set()
+    for it in items:
+        text = it.text
+        here = {m.group(2).lower() for m in _CRUSH_POWDER.finditer(text)}
+        new = text
+        for x in here:  # crushing makes the powder: before it, it is the cardamom itself
+            new = re.sub(rf"\b{re.escape(x)} powder\b", x, new, flags=re.I)
+        for x in crushed - here:  # after it, the powder is the crushed cardamom
+            new = re.sub(rf"\bthe {re.escape(x)} powder\b", f"the crushed {x}", new, flags=re.I)
+        crushed |= here
+        if ground and re.match(r"^\s*(add|pour|put)\b", new, re.I):
+            new = re.sub(rf"\b(to|into) the {re.escape(ground)}\b", r"\1 the mixture", new)
+        if _VAGUE.match(new):
+            protected = _PLACEHOLDER.search(new) or _NEGATION.search(new) or _CONDITION.search(new)
+            if ground and re.search(r"contents", new, re.I):
+                new = f"Transfer the ground {ground} to the pan."
+            elif not protected:
+                notes.append(f"'{text}' dropped: it names nothing to move")
+                continue
+        if new != text:
+            notes.append(f"'{text}' → '{new}'")
+            it.text = new
+        g = _GROUND.match(it.text + " ")
+        if g and g.group(2).lower() in foods:
+            ground = g.group(2).lower()
+        out.append(it)
+    return out, notes
+
+
 _PARTICLES = {"down", "up", "out", "off", "well", "again", "through", "over"}
 _NO_MERGE_VERBS = {"add", "pour", "put", "sprinkle", "use", "mix", "take", "transfer"}
 
@@ -499,6 +601,16 @@ def _merge_steps(rid: str, n: int, item: _Item, recording: RecordingInput, graph
             and all(d.step.status == "prohibited" or not d.step.action_ids for d in item.drafts)
         ):
             base.status = "prohibited"
+        own = {c.id for d in item.drafts for c in d.claims}
+        extra = [sp.evidence_id for c in item.claims if c.id not in own for sp in c.sources]
+        if extra:  # a joined claim-backed part ("Melt the jaggery, then …") cites its claim
+            base.field_evidence["editor_claim"] = list(dict.fromkeys(extra))
+            speech = {ev.id: ev for ev in recording.evidence}
+            seen = {w.evidence_id for w in base.original_wording}
+            for e in dict.fromkeys(extra):
+                ev = speech.get(e)
+                if e not in seen and ev is not None and getattr(ev, "text", None):
+                    base.original_wording.append(OriginalWording(evidence_id=e, text=ev.text))
     else:
         speech = {ev.id: ev for ev in recording.evidence}
         evs = [sp.evidence_id for c in item.claims for sp in c.sources]
@@ -645,8 +757,10 @@ def run_editor(
             )
         items.append(_Item(d.masked, [d], [], False))
 
+    melts: list[_Item] = []
     for it, how in melt_steps(items, recipe, claims, allowed):
         items.append(it)
+        melts.append(it)
         diags.append(_diag("editor.melt_added", Severity.info, how, [c.id for c in it.claims]))
 
     # order: by the earliest draft each item cites; claim-only items by time among the drafts
@@ -678,11 +792,16 @@ def run_editor(
     if swapped:
         diags.append(_diag("editor.reordered", Severity.info, f"{swapped} neighbouring step pair(s) swapped"))
 
+    for how in place_melts(final, melts):
+        diags.append(_diag("editor.melt_placed", Severity.info, how))
     final, merged = merge_adjacent(final)
     for how in merged:
         diags.append(_diag("editor.adjacent_merged", Severity.info, how))
     for how in removed_parts_stay_removed(final, [line.name.lower() for line in recipe.ingredients]):
         diags.append(_diag("editor.removed_part", Severity.info, how))
+    final, tidied = tidy_objects(final, [line.name.lower() for line in recipe.ingredients])
+    for how in tidied:
+        diags.append(_diag("editor.tidied", Severity.info, how))
 
     rid = recording.recording_id
     new_steps: list[RecipeStep] = []
@@ -692,7 +811,7 @@ def run_editor(
         for d in it.drafts:
             for k, v in d.holders.items():
                 filled = filled.replace(k, v)
-        it.text = filled
+        it.text = optional_first(filled)
         step = _merge_steps(rid, n, it, recording, graph)
         new_steps.append(step)
         for d in it.drafts:
@@ -709,6 +828,13 @@ def run_editor(
         )
         if twin is not None and twin.step.id in old_to_new:
             old_to_new[d.step.id] = old_to_new[twin.step.id]
+    # a dropped draft's references go to the step now nearest before it (else the first step)
+    last = f"{rid}:step:1"
+    for d in all_drafts:
+        if d.step.id in old_to_new:
+            last = old_to_new[d.step.id]
+        else:
+            old_to_new[d.step.id] = last
     old_ids = {s.id for s in recipe.steps}
     recipe.steps = new_steps
     raw = recipe.model_dump_json()
