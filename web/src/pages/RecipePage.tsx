@@ -37,7 +37,12 @@ function useRecipeData(source: Source): Load {
         return
       }
       const ref = recordingId && runId ? { recording_id: recordingId, run_id: runId } : await getDemo()
-      const [recipe, media] = await Promise.all([getRecipe(ref.recording_id, ref.run_id), getMedia(ref.recording_id)])
+      // The recipe stands on its own: if the video can't be fetched, show it without the player.
+      const noVideo: MediaInfo = { video_url: null, poster_url: null, duration_ms: null }
+      const [recipe, media] = await Promise.all([
+        getRecipe(ref.recording_id, ref.run_id),
+        getMedia(ref.recording_id).catch(() => noVideo),
+      ])
       if (alive) setState({ status: 'ready', recipe, media })
     })().catch((err: unknown) => {
       if (alive) setState({ status: 'error', message: err instanceof Error ? err.message : 'Something went wrong' })

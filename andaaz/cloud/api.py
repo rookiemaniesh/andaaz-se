@@ -375,11 +375,28 @@ def _duration_ms(rid: str, item: dict[str, Any] | None) -> int | None:
     return None
 
 
+def _playable_key(rid: str, item: dict[str, Any] | None) -> str | None:
+    """The browser-safe video: a transcoded working copy, else the original ingest accepted as-is."""
+    working = f"{rid}/media/working.mp4"
+    if _exists(working):
+        return working
+    run = (item or {}).get("latest_run_id") or (os.environ.get("DEMO_RUN_ID")
+                                                if rid == _demo_recording_id() else None)
+    ingest = f"{rid}/runs/{run}/ingest.json"
+    if not (run and _exists(ingest)):
+        return None
+    ref = json.loads(_store().get_bytes(ingest)).get("payload", {}).get("working_ref") or ""
+    key = ref.split("://", 1)[-1].split("/", 1)[-1] if "://" in ref else ref
+    if key.startswith(f"{rid}/") and _exists(key):
+        return key
+    return None
+
+
 def media(event: dict[str, Any], *, rid: str) -> dict[str, Any]:
     item = _readable(event, _check_id(rid))
-    working = f"{rid}/media/working.mp4"
-    if not _exists(working):
-        raise HttpError(404, "not_ready", "the working copy is not ready yet")
+    working = _playable_key(rid, item)
+    if working is None:
+        raise HttpError(404, "not_ready", "the video is not ready yet")
     poster = f"{rid}/media/poster.jpg"
     return _json(200, {"video_url": _presign_get(working),
                        "poster_url": _presign_get(poster) if _exists(poster) else None,

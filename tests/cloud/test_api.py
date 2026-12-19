@@ -211,3 +211,24 @@ def test_demo_media_without_recording_row(env, monkeypatch):
                   Body=json.dumps({"payload": {"duration_ms": 90000}}).encode())
     status, out = call("GET", "/api/recordings/rec-demo/media")
     assert status == 200 and out["duration_ms"] == 90000 and out["poster_url"]
+
+
+def test_media_uses_original_when_ingest_kept_it(env, monkeypatch):
+    """H.264 uploads need no working copy: ingest's working_ref points at the original."""
+    rid = _create("user-a")["recording_id"]
+    s3 = boto3.client("s3")
+    boto3.resource("dynamodb").Table(RECORDINGS).update_item(
+        Key={"recording_id": rid}, UpdateExpression="SET latest_run_id = :r",
+        ExpressionAttributeValues={":r": "run-1"})
+    base = f"/api/recordings/{rid}"
+    assert call("GET", f"{base}/media", sub="user-a")[0] == 404  # ingest not finished
+    s3.put_object(Bucket=BUCKET, Key=f"{rid}/media/original.mp4", Body=b"v")
+    s3.put_object(Bucket=BUCKET, Key=f"{rid}/runs/run-1/ingest.json", Body=json.dumps(
+        {"payload": {"working_ref": f"{rid}/media/original.mp4", "duration_ms": 40000}}).encode())
+    status, out = call("GET", f"{base}/media", sub="user-a")
+    assert status == 200 and out["duration_ms"] == 40000
+    assert urlparse(out["video_url"]).path == f"/{rid}/media/original.mp4"
+    # A working_ref outside this recording is never served.
+    s3.put_object(Bucket=BUCKET, Key=f"{rid}/runs/run-1/ingest.json", Body=json.dumps(
+        {"payload": {"working_ref": "other-rec/media/original.mp4"}}).encode())
+    assert call("GET", f"{base}/media", sub="user-a")[0] == 404
