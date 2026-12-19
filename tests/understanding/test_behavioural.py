@@ -105,7 +105,7 @@ def test_aur_daala_keeps_a_second_addition(tmp_path):
     assert len(uses_a) == 1 and uses_a[0].amount.value == 30
     assert len(uses_b) == 2 and uses_b[1].amount.kind == "unknown"  # never a second invented 30 g
     notes = next(i for i in recipe_b.ingredients if i.name == "ghee").notes
-    assert notes == ["use: 30 g (reported)", "use: amount not stated (reported)"]
+    assert notes == ["use: 30 g (reported)", "use: amount unknown (not stated) (reported)"]
 
 
 def test_equal_separate_pours_are_not_merged(tmp_path):
@@ -363,7 +363,7 @@ def test_lagbhag_and_agar_are_preserved(tmp_path):
     )
     q = claims.claims[0].quantity
     assert q.kind == "household_count" and q.qualifier == "lagbhag" and q.value == 2
-    assert format_quantity(q) == "about 2 spoonfuls (lagbhag)"
+    assert format_quantity(q) == "about 2 spoonfuls (spoon size unknown), “lagbhag”"
     assert graph.actions[0].execution_status == ExecutionStatus.conditional  # not a completed addition
     step = recipe.steps[0]
     assert step.status == "conditional" and "Only if many guests are coming." in step.beginner_wording

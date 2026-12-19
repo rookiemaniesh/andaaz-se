@@ -36,7 +36,7 @@ def test_recorded_live_run_on_halwa(tmp_path):
 
     texts = [s.beginner_wording for s in recipe.steps]
     assert texts[0] == "Set aside 100 g of ghee for this batch."
-    assert any("2 spoonfuls of ghee" in t and "capacity is unknown" in t for t in texts)
+    assert any("2 spoonfuls of ghee (spoon size unknown)" in t for t in texts)
     assert any("until the rawness reduces" in t and "Keep sugar out at this stage." in t for t in texts)
     # "Baaki aakhir mein" must be either a planned step or a visible open issue, never silently lost
     rest_step = any("rest of" in t and "plan" in t for t in texts)

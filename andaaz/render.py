@@ -16,6 +16,7 @@ from decimal import Decimal
 from andaaz.extraction import QUALIFIER_KINDS
 from andaaz.model import ModelError, ModelRequest
 from andaaz.prompts import load_prompt
+from andaaz.quantities import display_quantity, is_exact
 from andaaz.runtime import RunContext
 from andaaz.schemas import (
     Action,
@@ -77,69 +78,31 @@ _FRACTION_WORDS = {
 
 
 # ---------------------------------------------------------------------------
-# Quantities (local; the engine's ``display_quantity`` replaces this at merge time)
+# Quantities: the engine's ``display_quantity`` renders values; batch references get names here
 # ---------------------------------------------------------------------------
 
 
 def _num(d: Decimal) -> str:
-    text = format(d.normalize(), "f")
-    return text
-
-
-def _plural(unit: str, value: Decimal) -> str:
-    u = unit.strip()
-    if u.lower() in _METRIC or value == 1:
-        return u
-    if u.endswith(("s", "x", "sh", "ch")):
-        return u + "es"
-    if u.endswith("y") and len(u) > 1 and u[-2] not in "aeiou":
-        return u[:-1] + "ies"
-    return u + "s"
-
-
-def _with_unit(value: Decimal, unit: str) -> str:
-    sep = "" if unit.lower() in {"%"} else " "
-    return f"{_num(value)}{sep}{_plural(unit, value)}"
+    return format(d.normalize(), "f")
 
 
 def format_quantity(q, labels: dict[str, str] | None = None, totals: dict[str, str] | None = None) -> str:
-    """Human-readable quantity. ``labels`` maps batch IDs to names, ``totals`` to their opening amounts."""
+    """``display_quantity`` with batch IDs replaced by names (``totals`` = opening amount text)."""
     labels = labels or {}
     totals = totals or {}
-    k = q.kind
-    if k == "exact":
-        return _with_unit(q.value, q.unit)
-    if k == "approximate":
-        qual = f" ({q.qualifier})" if q.qualifier else ""
-        return f"about {_with_unit(q.value, q.unit)}{qual}"
-    if k == "interval":
-        return f"{_num(q.low)}–{_with_unit(q.high, q.unit)}"
-    if k == "lower_bound":
-        return f"at least {_with_unit(q.value, q.unit)}"
-    if k == "upper_bound":
-        return f"at most {_with_unit(q.value, q.unit)}"
-    if k == "household_count":
-        text = _with_unit(q.value, q.unit)
-        if q.qualifier:
-            text = f"about {text} ({q.qualifier})"
-        if q.fill and q.fill not in {"unknown", "level"}:
-            text += f", {q.fill}"
-        return text
-    if k == "qualitative":
-        return f"“{q.phrase}”"
-    if k == "condition":
-        return f"until {q.condition}"
-    if k == "unknown":
-        return "amount not stated"
-    if k == "relative":
+    if q.kind == "relative":
         return _format_expr(q.expr, labels, totals)
-    return "amount not stated"
+    text = display_quantity(q)
+    qualifier = getattr(q, "qualifier", None)
+    if qualifier and qualifier.lower() not in text.lower():
+        text += f", “{qualifier}”"  # keep the cook's own hedge word (lagbhag)
+    return text
 
 
 def _batch_phrase(batch_ref: str, labels: dict[str, str], totals: dict[str, str]) -> str:
     label = labels.get(batch_ref, "batch")
     total = totals.get(batch_ref)
-    return f"the {total} of {label}" if total else f"the {label}"
+    return f"the original {total} of {label}" if total else f"the {label}"
 
 
 def _format_expr(expr, labels: dict[str, str], totals: dict[str, str]) -> str:
@@ -160,7 +123,7 @@ def _format_expr(expr, labels: dict[str, str], totals: dict[str, str]) -> str:
             return f"{word} of {inner}"
         return f"{_num(expr.factor)} × {inner}"
     if isinstance(expr, ExprQuantity):
-        return format_quantity(expr.quantity, labels, totals)
+        return display_quantity(expr.quantity)
     if isinstance(expr, ExprAdd):
         return " plus ".join(_format_expr(o, labels, totals) for o in expr.operands)
     if isinstance(expr, ExprSub):
@@ -661,17 +624,24 @@ def render_recipe(
                 continue
             label = labels.get(m.batch_ref, "ingredient")
             disp = format_quantity(m.amount, labels, totals)
+            evaluated = ledger.movement_amounts.get(m.id) if ledger is not None else None
+            if evaluated is not None and m.amount.kind == "relative" and is_exact(evaluated):
+                disp += f" ({display_quantity(evaluated)}, derived)"
+                field_evidence[f"derived:{m.id}"] = list(m.amount.sources)
             if m.amount.kind == "unknown":
                 objects.append(label)
                 unresolved.append(f"Amount of {label} not stated.")
             elif m.amount.kind == "relative":
                 objects.append(t.protect(disp))
             else:
-                objects.append(f"{t.protect(disp)} of {label}")
+                main, paren = disp, ""
+                split = re.match(r"^(.*?)( \([^()]*size unknown\))$", disp)
+                if split:
+                    main, paren = split.group(1), split.group(2)
+                objects.append(f"{t.protect(main)} of {label}{paren}")
             if m.amount.kind == "household_count" and m.amount.verified_capacity is None:
                 unit = m.amount.unit
-                tool = unit[:-3] if unit.endswith("ful") and len(unit) > 3 else unit
-                caveats.append(f"The {tool}'s capacity is unknown, so no weight is given")
+                caveats.append("No weight is given")
                 unresolved.append(f"{_cap(unit)} capacity unknown; no conversion to grams or millilitres.")
             if m.amount.kind == "qualitative":
                 unresolved.append(f"Amount of {label} given only as {disp}.")

@@ -91,8 +91,8 @@ def test_worked_output(pipeline):
     aside = _step(r, r"Set aside 100 g of ghee for this batch")
     assert aside.order == 1
 
-    first = _step(r, r"Add 2 spoonfuls of ghee")
-    assert "The spoon's capacity is unknown" in first.beginner_wording
+    first = _step(r, r"Add 2 spoonfuls of ghee \(spoon size unknown\)")
+    assert "No weight is given" in first.beginner_wording
     assert "reported" in first.beginner_wording
     assert not re.search(r"\d+\s*g\b", first.beginner_wording), "no gram conversion of spoonfuls"
     assert first.ingredients[0].quantity.kind == "household_count"
@@ -109,7 +109,7 @@ def test_worked_output(pipeline):
     assert any("did not specify a precise time or colour" in u for u in saute.unresolved)
     assert {w.evidence_id for w in saute.original_wording} == {"S3", "S4"}
 
-    rest = _step(r, r"Add the rest of the 100 g of ghee into the pan at the end")
+    rest = _step(r, r"Add the rest of the original 100 g of ghee into the pan at the end")
     assert "plan" in rest.beginner_wording and "does not show it being done" in rest.beginner_wording
     assert rest.order == max(s.order for s in r.steps)
     assert rest.ingredients[0].provenance == "derived"

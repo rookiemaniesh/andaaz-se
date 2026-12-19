@@ -31,38 +31,25 @@ from .helpers import CannedClient, make_ctx
 def test_format_quantity():
     labels, totals = {"g1": "ghee"}, {"g1": "100 g"}
     rel = lambda expr: QRelative.model_validate({"kind": "relative", "expr": expr})  # noqa: E731
+    def ref(version):
+        return {"op": "ref", "batch_ref": "g1", "version": version}
+
     cases = [
         (QExact(value=Decimal("100"), unit="g"), "100 g"),
         (QExact(value=Decimal("0.50"), unit="kg"), "0.5 kg"),
-        (QApprox(value=Decimal(2), unit="cup", qualifier="lagbhag"), "about 2 cups (lagbhag)"),
-        (QInterval(low=Decimal(2), high=Decimal(3), unit="spoonful"), "2–3 spoonfuls"),
-        (QHouseholdCount(value=Decimal("1.75"), unit="glass"), "1.75 glasses"),
-        (QHouseholdCount(value=Decimal(1), unit="katori"), "1 katori"),
-        (QHouseholdCount(value=Decimal(2), unit="pinch"), "2 pinches"),
-        (QQualitative(phrase="thoda sa"), "“thoda sa”"),
-        (QCondition(condition="the carrots are submerged"), "until the carrots are submerged"),
-        (QUnknown(), "amount not stated"),
-        (rel({"op": "remainder", "batch_ref": "g1"}), "the rest of the 100 g of ghee"),
-        (
-            rel(
-                {
-                    "op": "scale",
-                    "factor": 0.5,
-                    "operand": {"op": "ref", "batch_ref": "g1", "version": "original"},
-                }
-            ),
-            "half of the 100 g of ghee",
-        ),
-        (
-            rel(
-                {
-                    "op": "scale",
-                    "factor": 0.5,
-                    "operand": {"op": "ref", "batch_ref": "g1", "version": "before_action"},
-                }
-            ),
-            "half of what remains of the ghee",
-        ),
+        (QApprox(value=Decimal(2), unit="cup", qualifier="lagbhag"), "lagbhag 2 cups"),
+        (QInterval(low=Decimal(2), high=Decimal(3), unit="spoonful"), "2–3 spoonful"),
+        (QHouseholdCount(value=Decimal("1.75"), unit="glass"), "1.75 glasses (glass size unknown)"),
+        (QHouseholdCount(value=Decimal(2), unit="spoonful", qualifier="lagbhag"),
+         "about 2 spoonfuls (spoon size unknown), “lagbhag”"),
+        (QQualitative(phrase="thoda sa"), "thoda sa (amount not specified)"),
+        (QCondition(condition="the carrots are submerged"), "the carrots are submerged"),
+        (QUnknown(), "amount unknown"),
+        (rel({"op": "remainder", "batch_ref": "g1"}), "the rest of the original 100 g of ghee"),
+        (rel({"op": "scale", "factor": 0.5, "operand": ref("original")}),
+         "half of the original 100 g of ghee"),
+        (rel({"op": "scale", "factor": 0.5, "operand": ref("before_action")}),
+         "half of what remains of the ghee"),
     ]
     for q, expected in cases:
         assert format_quantity(q, labels, totals) == expected
