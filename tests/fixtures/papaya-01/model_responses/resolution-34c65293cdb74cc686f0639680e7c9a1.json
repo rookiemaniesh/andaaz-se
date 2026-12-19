@@ -1,8 +1,0 @@
-{
- "text": "```json\n{\n  \"entities\": [\n    {\n      \"local_id\": \"e1\",\n      \"kind\": \"ingredient_batch\",\n      \"label\": \"papaya\",\n      \"raw_terms\": [\"papaya\"],\n      \"claim_ids\": [\"papaya-01:c:S012000:1\", \"papaya-01:c:S024229:1\", \"papaya-01:c:S032720:1\"],\n      \"evidence_ids\": [\"VD-025000-b005-0\", \"VD-033500-b007-0\"]\n    },\n    {\n      \"local_id\": \"e2\",\n      \"kind\": \"container\",\n      \"label\": \"jar\",\n      \"raw_terms\": [\"jar\"],\n      \"claim_ids\": [\"papaya-01:c:S040360:1\"]\n    }\n  ],\n  \"occurrences\": [\n    {\n      \"local_id\": \"o1\",\n      \"predicate\": \"take\",\n      \"execution_status\": \"reported_completed\",\n      \"claim_ids\": [\"papaya-01:c:S012000:1\"],\n      \"movements\": [\n        {\n          \"batch_local_id\": \"e1\",\n          \"role\": \"starting_stock\",\n          \"amount\": {\n            \"basis\": \"claim\"\n          }\n        }\n      ]\n    },\n    {\n      \"local_id\": \"o2\",\n      \"predicate\": \"remove\",\n      \"execution_status\": \"observed\",\n      \"claim_ids\": [\"papaya-01:c:S024229:1\", \"papaya-01:c:S032720:1\"],\n      \"observation_ids\": [\"VD-025000-b005-0\", \"VD-033500-b007-0\"]\n    },\n    {\n      \"local_id\": \"o3\",\n      \"predicate\": \"take\",\n      \"execution_status\": \"planned\",\n      \"claim_ids\": [\"papaya-01:c:S040360:1\"]\n    },\n    {\n      \"local_id\": \"o4\",\n      \"predicate\": \"add\",\n      \"execution_status\": \"planned\",\n      \"claim_ids\": [\"papaya-01:c:S040360:2\"]\n    }\n  ],\n  \"corrections\": [],\n  \"uncertainties\": []\n}\n```",
- "model_id": "us.amazon.nova-2-lite-v1:0",
- "input_tokens": 4265,
- "output_tokens": 455,
- "latency_ms": 2195,
- "stop_reason": "end_turn"
-}

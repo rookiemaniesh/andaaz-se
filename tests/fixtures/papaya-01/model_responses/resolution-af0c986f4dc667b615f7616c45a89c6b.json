@@ -1,0 +1,8 @@
+{
+ "text": "```json\n{\n  \"entities\": [\n    {\n      \"local_id\": \"e1\",\n      \"kind\": \"ingredient_batch\",\n      \"label\": \"papaya\",\n      \"raw_terms\": [\"papaya\"],\n      \"claim_ids\": [\"papaya-01:c:S012000:1\", \"papaya-01:c:S012000:2\"],\n      \"evidence_ids\": [\"S012000\"]\n    }\n  ],\n  \"occurrences\": [\n    {\n      \"local_id\": \"o1\",\n      \"predicate\": \"take\",\n      \"claim_ids\": [\"papaya-01:c:S012000:1\"],\n      \"execution_status\": \"reported_completed\",\n      \"movements\": [\n        {\n          \"batch_local_id\": \"e1\",\n          \"role\": \"starting_stock\",\n          \"amount\": {\n            \"basis\": \"claim\",\n            \"claim_id\": \"papaya-01:c:S012000:1\"\n          }\n        }\n      ]\n    }\n  ],\n  \"corrections\": [],\n  \"uncertainties\": []\n}\n```",
+ "model_id": "us.amazon.nova-2-lite-v1:0",
+ "input_tokens": 3667,
+ "output_tokens": 221,
+ "latency_ms": 1938,
+ "stop_reason": "end_turn"
+}

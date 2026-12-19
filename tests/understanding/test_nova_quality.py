@@ -218,3 +218,54 @@ def test_hindi_cooking_verbs_keep_their_intent():
     assert intent_verb("dry", ["पानी सुखा देंगे"]) == "Cook down"
     assert intent_verb("melt", ["इसे गला लेना है"]) in {"Cook until soft", None}
     assert intent_verb("add", ["डाल दिया"]) is None
+
+
+# ---- 2b. the video answers what a pointing word points at --------------------------------------
+
+
+def test_unresolved_pointer_is_asked_of_the_video(monkeypatch):
+    from types import SimpleNamespace
+
+    import andaaz.pointing as pointing
+    import andaaz.video.inspect as inspect_mod
+    from andaaz.schemas import ObservationEvidence
+
+    rec = speech_recording("ye daal denge", recording_id="r")
+    c = _claim("r:c:1", "S1", "add", [("ingredient", "ye", "ye")])
+    resolve_referents([c], {"S1": 0}, set())
+    asked = []
+
+    def fake_inspect(ctx, req, index, manifest):
+        asked.append(req)
+        return [
+            ObservationEvidence(
+                id="VI-1",
+                start_ms=0,
+                end_ms=2000,
+                origin="inspection",
+                phase="transfer",
+                material_description="yellow paste",
+                visibility="clear",
+            )
+        ]
+
+    monkeypatch.setattr(pointing, "_load_media", lambda ctx: (SimpleNamespace(duration_ms=10_000), None))
+    monkeypatch.setattr(inspect_mod, "inspect_interval", fake_inspect)
+    seen, diags = pointing.inspect_pointers(SimpleNamespace(), rec, [c])
+    assert len(asked) == 1 and asked[0].candidate_intervals[0].start_ms == 0
+    ref = c.arguments[0]
+    assert ref.referent.basis == "visual" and ref.referent.observation_id == "VI-1"
+    assert ref.normalized is None  # appearance only: never a guessed name
+    assert [o.id for o in seen] == ["VI-1"] and diags[0].code == "pointing.resolved_visually"
+
+
+def test_text_only_runs_skip_the_video():
+    from types import SimpleNamespace
+
+    import andaaz.pointing as pointing
+
+    rec = speech_recording("ye daal denge", recording_id="r")
+    c = _claim("r:c:1", "S1", "add", [("ingredient", "ye", "ye")])
+    resolve_referents([c], {"S1": 0}, set())
+    seen, _ = pointing.inspect_pointers(SimpleNamespace(offline=True, model=None), rec, [c])
+    assert seen == [] and c.arguments[0].referent.basis == "unresolved"

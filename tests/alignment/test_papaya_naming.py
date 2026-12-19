@@ -113,4 +113,4 @@ def test_camera_only_materials_are_step_details_and_open_issues_not_ingredients(
     assert "egg" not in text and "cardamom pods" not in text and "Add the unnamed material" in text
     unidentified = [i for i in recipe.open_issues if i.id.startswith("render:unidentified:")]
     # two materials seen in the same moment give one question, not two
-    assert len(unidentified) == 2 and "at 1:12" in unidentified[0].description
+    assert len(unidentified) == 1 and "at 1:12" in unidentified[0].description

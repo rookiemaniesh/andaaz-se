@@ -361,6 +361,7 @@ def _ingredient_word(c: Claim) -> str | None:
 
 
 POINTED = "the ingredient the cook points to (not named)"
+IDLE_VERBS = {"go", "come", "see", "look", "watch", "show", "tell", "say", "start", "begin"}
 
 
 def base_removal(predicate: str) -> bool:
@@ -386,7 +387,8 @@ def _pointed(mentions: list[Claim]) -> list[Argument]:
         for x in c.arguments
         if x.role in {"ingredient", "portion"}
         and argument_refers(x)
-        and (x.referent is None or x.referent.basis == "unresolved")
+        and (x.referent is None or x.referent.basis in {"unresolved", "visual"})
+        and not (x.referent and x.referent.basis == "visual" and x.normalized)
     ]
 
 
@@ -919,6 +921,13 @@ def render_recipe(
     for a in ordered:
         if _is_stock_only(a) or (a.is_summary and a.child_ids):
             continue
+        if (
+            a.predicate.strip().lower() in IDLE_VERBS
+            and not a.movements
+            and not a.input_entity_ids
+            and not a.output_entity_ids
+        ):
+            continue  # "chaliye chulhe ki taraf": talk about the cook, not a cooking step
         order += 1
         sid = f"{recording.recording_id}:step:{order}"
         a_claims = [claim_by_id[c] for c in a.claim_ids if c in claim_by_id and c not in superseded]
@@ -1076,7 +1085,19 @@ def render_recipe(
         pointed = _pointed(mentions)
         if not objects and pointed:
             # "ussi ko daal denge" with nothing to resolve it to: say so, show the moment, never the pronoun
-            objects.append(POINTED)
+            looks = next(
+                (
+                    evidence[x.referent.observation_id].material_description
+                    for x in pointed
+                    if x.referent
+                    and x.referent.basis == "visual"
+                    and x.referent.observation_id in evidence
+                    and getattr(evidence[x.referent.observation_id], "material_description", None)
+                ),
+                None,
+            )
+            # seen but not named: its appearance, never a guessed name
+            objects.append(f"the {looks.strip().rstrip('.')} the cook adds (unnamed)" if looks else POINTED)
             at = (
                 min(x.referent.at_ms for x in pointed if x.referent and x.referent.at_ms is not None)
                 if any(x.referent and x.referent.at_ms is not None for x in pointed)

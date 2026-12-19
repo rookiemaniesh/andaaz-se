@@ -1344,13 +1344,39 @@ def _dedupe_occurrences(
                     )
                     continue
         prev = out[-1] if out else None
+        same_span = (
+            prev is not None
+            and cl
+            and prev[3]
+            and {x.evidence_id for c in cl for x in claims[c].sources}
+            <= {x.evidence_id for c in prev[3] for x in claims[c].sources}
+        )
+        if (
+            same_span
+            and _slug(prev[2].predicate) == _slug(o.predicate)
+            and not any(m.amount.basis != "unknown" for m in o.movements)
+            and (not o.input_local_ids or set(o.input_local_ids) <= set(prev[2].input_local_ids))
+        ):
+            # one sentence read as two claims ("…पाउडर डाल दे रही हूँ, कूट के डाली हूँ"): one step
+            prev[3].extend(c for c in cl if c not in prev[3])
+            prev[4].extend(x for x in obs if x not in prev[4])
+            diag(
+                "resolution.repeat_merged",
+                "same sentence, same action",
+                [prev[2].local_id, o.local_id],
+                Severity.info,
+            )
+            continue
         if (
             prev is not None
             and cl
             and prev[3]
             and _slug(prev[2].predicate) == _slug(o.predicate)
-            and o.input_local_ids
-            and sorted(prev[2].input_local_ids) == sorted(o.input_local_ids)
+            and (
+                (o.input_local_ids and sorted(prev[2].input_local_ids) == sorted(o.input_local_ids))
+                # "ye daal rahi hoon … daal deti hoon" with nothing named: the same addition again
+                or (not o.input_local_ids and not o.movements and prev[2].input_local_ids)
+            )
             and not any(
                 _REPEAT_CUE.search(speech_text.get(s.evidence_id, "")) for c in cl for s in claims[c].sources
             )

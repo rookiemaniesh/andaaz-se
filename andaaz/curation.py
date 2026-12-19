@@ -97,6 +97,7 @@ def is_dish(label: str, dish_words: set[str]) -> bool:
     return any(t in dish_words for t in _toks(label))
 
 
+IDLE_VERBS = {"go", "come", "see", "look", "watch", "show", "tell", "say", "start", "begin", "let's go"}
 CONNECTOR_WORDS = {"with", "and", "plus", "mixed", "in", "of"}
 CLAUSE_WORDS = {"है", "हैं", "हुआ", "हुई", "हुए", "था", "थी", "थे", "रहा", "रही", "रहे", "जो", "जितना"}
 

@@ -183,6 +183,45 @@ class XAsrSuggestion(Strict):
 
 
 ASR_PREFIX = "Possibly misheard: "
+FUNCTION_WORDS = {
+    "हूँ",
+    "हूं",
+    "है",
+    "हैं",
+    "रही",
+    "रहा",
+    "रहे",
+    "देती",
+    "देता",
+    "देंगे",
+    "दे",
+    "दी",
+    "दिया",
+    "का",
+    "के",
+    "की",
+    "को",
+    "कर",
+    "करके",
+    "उसका",
+    "इसका",
+    "उसकी",
+    "इसकी",
+    "उसे",
+    "इसे",
+    "में",
+    "से",
+    "तो",
+    "भी",
+    "ये",
+    "वो",
+    "यह",
+    "वह",
+    "और",
+    "लेना",
+    "लेते",
+    "लिया",
+}
 LOW_ASR_CONFIDENCE = 0.75
 LOW_WORD_CONFIDENCE = 0.5
 
@@ -519,7 +558,13 @@ def _asr_note(xc: XClaim, quoted: str, spans, recording: RecordingInput, diag) -
     heard, likely = a.heard.strip(), a.likely.strip()
     similar = SequenceMatcher(None, heard, likely).ratio()
     # a mishearing sounds alike but is not a spelling variant or another inflection of the same word
-    plausible = 0.4 <= similar < 0.8 and not (likely.startswith(heard) or heard.startswith(likely))
+    changed = set(heard.split()) ^ set(likely.split())
+    plausible = (
+        0.4 <= similar < 0.8
+        and not (likely.startswith(heard) or heard.startswith(likely))
+        and len(heard) >= 3
+        and bool(changed - FUNCTION_WORDS)  # a grammar or pronoun swap is not a mishearing worth asking
+    )
     if heard not in texts or not unsure or not plausible:
         diag("extraction.asr_suggestion_dropped", "suggested mishearing does not match the transcript", ids)
         return []
