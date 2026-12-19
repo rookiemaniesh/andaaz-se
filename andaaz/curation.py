@@ -96,6 +96,45 @@ def _toks(label: str) -> list[str]:
 RESULT_WORDS = {"ball", "balls", "dough", "batter", "mixture", "mix", "बॉल", "बॉल्स", "गोले"}
 
 
+LOOKS = {
+    "white",
+    "brown",
+    "yellow",
+    "orange",
+    "red",
+    "green",
+    "golden",
+    "dark",
+    "light",
+    "pale",
+    "creamy",
+    "thick",
+    "thin",
+    "granules",
+    "granular",
+    "paste",
+    "liquid",
+    "material",
+    "substance",
+    "pieces",
+    "flakes",
+    "mixture",
+    "food",
+    "small",
+    "of",
+    "yellow-orange",
+    "orange-yellow",
+    "reddish-brown",
+    "powder",
+}
+
+
+def is_appearance(label: str) -> bool:
+    """ "white granules", "thick yellow paste": what it looks like, not what it is."""
+    toks = _toks(label)
+    return bool(toks) and all(t in LOOKS for t in toks)
+
+
 def is_dish(label: str, dish_words: set[str]) -> bool:
     """The dish, or a form the dish takes while it is made ("balls", "dough")."""
     return any(t in dish_words or t in RESULT_WORDS for t in _toks(label))
@@ -155,6 +194,14 @@ def curate(
         )
         return made and not used
 
+    # "white granules" whose raw terms carry the cook's word ("dried coconut shavings"): use her word
+    for e in ing:
+        if is_appearance(e.label):
+            spoken = next((t for t in e.raw_terms if t.strip() and not is_appearance(t)), None)
+            if spoken:
+                diag("curation.named_from_speech", f"'{e.label}' is the spoken '{spoken}'", [e.id])
+                e.label = spoken.strip()
+    labels = [e.label for e in ing]
     components: list[Entity] = []
     for e in ing:
         why = None

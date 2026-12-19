@@ -361,7 +361,20 @@ def _ingredient_word(c: Claim) -> str | None:
 
 
 POINTED = "the ingredient the cook points to (not named)"
-IDLE_VERBS = {"go", "come", "see", "look", "watch", "show", "tell", "say", "start", "begin"}
+IDLE_VERBS = {
+    "go",
+    "come",
+    "see",
+    "look",
+    "watch",
+    "show",
+    "tell",
+    "say",
+    "start",
+    "begin",
+    "present",
+    "display",
+}
 
 
 _ABSTRACT = re.compile(r"\s+(flavou?r|taste|aroma|smell|colou?r|essence)$", re.I)
@@ -1305,6 +1318,17 @@ def render_recipe(
             )
         ):
             objects.append("everything")  # "उसमें सबको डाल देती हूँ": a quantifier, faithfully, not a name
+        if (
+            not objects
+            and transfer
+            and any(
+                re.search(
+                    r"(?<![\w\u0900-\u097F])(sab|sabko|सब|सबको|सारा)(?![\w\u0900-\u097F])", c.original_text
+                )
+                for c in mentions
+            )
+        ):
+            objects.append("everything")  # "ये सब डाल देंगे" read with no object
         if not objects and not mentions:
             objects += _visual_objects(a, evidence)
         if not objects and not transfer and any(x.role == "mixture" for c in mentions for x in c.arguments):

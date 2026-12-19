@@ -433,3 +433,15 @@ def test_combination_parts_and_the_dish_food_are_ingredients():
     assert _food_parts("custard powder milk") == ["custard powder", "milk"]
     assert _dish_food("Papaya ka halwa (papaya halwa)") == "papaya"
     assert _dish_food("Untitled recipe") is None
+
+
+def test_an_appearance_label_takes_the_cooks_word():
+    from andaaz.curation import is_appearance
+
+    assert is_appearance("white granules") and is_appearance("thick yellow paste")
+    assert not is_appearance("custard powder") and not is_appearance("dried coconut shavings")
+    ent = Entity(
+        id="w", kind="ingredient_batch", label="white granules", raw_terms=["dried coconut shavings"]
+    )
+    out = curate([_add("a1", "w")], [ent], set(DISH_WORDS), lambda *a, **k: None)
+    assert out[0].label == "dried coconut shavings"
