@@ -1729,6 +1729,14 @@ def harden_graph(
     entities = list(entities)
     by_id = {e.id: e for e in entities}
     speech_text = speech_text or {}
+    from andaaz.extraction import _kitchen_measure
+
+    for a in actions:  # "1 load of chunks" (often a camera count): not a kitchen measure, so no amount
+        for m in a.movements:
+            if m.amount.kind == "household_count" and not _kitchen_measure(m.amount.unit):
+                why = f"'{m.amount.unit}' is not a kitchen measure"
+                m.amount = QUnknown(reason=why, sources=m.amount.sources)
+                diag("resolution.unit_not_a_measure", "count of a non-measure dropped", [a.id])
 
     def find_ingredient(names: set[str]) -> Entity | None:
         for e in entities:

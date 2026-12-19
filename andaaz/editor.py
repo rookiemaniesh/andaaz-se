@@ -400,6 +400,32 @@ def melt_steps(items: list[_Item], recipe: RecipeOutput, claims: ClaimSet, allow
     return out
 
 
+_REMOVAL = re.compile(r"^\s*(remove|scoop|discard|take out|throw)\b", re.I)
+_PARTS = r"(seeds?|peel|skin|soft middle)"
+
+
+def removed_parts_stay_removed(items: list[_Item], foods: list[str]) -> list[str]:
+    """Once the seeds of the papaya are scooped out, a later "Grind the papaya seed" grinds the papaya:
+    a removed part is never the object of a later cooking step."""
+    notes: list[str] = []
+    removed: dict[str, str] = {}  # part -> food it came from
+    for it in items:
+        low = it.text.lower()
+        if _REMOVAL.search(low):
+            food = next((f for f in foods if re.search(rf"\b{re.escape(f)}\b", low)), None)
+            for part in re.findall(rf"\b{_PARTS}\b", low):
+                if food:
+                    removed[part.rstrip("s")] = food
+            continue
+        for part, food in removed.items():
+            rx = re.compile(rf"\bthe (?:{re.escape(food)} )?{re.escape(part)}s?\b", re.I)
+            if rx.search(it.text):
+                new = rx.sub(f"the {food}", it.text)
+                notes.append(f"'{it.text}' → '{new}' (the {part} was removed earlier)")
+                it.text = new
+    return notes
+
+
 _PARTICLES = {"down", "up", "out", "off", "well", "again", "through", "over"}
 _NO_MERGE_VERBS = {"add", "pour", "put", "sprinkle", "use", "mix", "take", "transfer"}
 
@@ -655,6 +681,8 @@ def run_editor(
     final, merged = merge_adjacent(final)
     for how in merged:
         diags.append(_diag("editor.adjacent_merged", Severity.info, how))
+    for how in removed_parts_stay_removed(final, [line.name.lower() for line in recipe.ingredients]):
+        diags.append(_diag("editor.removed_part", Severity.info, how))
 
     rid = recording.recording_id
     new_steps: list[RecipeStep] = []

@@ -18,6 +18,7 @@ from andaaz.schemas import (
     Entity,
     IngredientLine,
     Modality,
+    Movement,
     QHouseholdCount,
     QUnknown,
     RecipeOutput,
@@ -441,3 +442,33 @@ def test_a_bracketed_note_stays_on_its_word(tmp_path):
         tmp_path, ["Add the sugar (“हल्का सा”; amount not specified)."], [[c]], reply, ingredients=("sugar",)
     )
     assert recipe.steps[0].beginner_wording == "Add the sugar (“हल्का सा”; amount not specified)."
+
+
+def test_a_removed_part_is_not_ground_later(tmp_path):
+    cs = [_claim(f"c{i}", f"S{i}", "x", [("ingredient", "papita", "papaya")]) for i in (1, 2)]
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        ["Scoop out the seeds and the soft middle of the papaya.", "Grind the papaya seed."],
+        [[c] for c in cs],
+        None,
+    )
+    assert recipe.steps[1].beginner_wording == "Grind the papaya."
+
+
+def test_a_count_of_loads_is_no_amount():
+    from andaaz.resolution import harden_graph
+
+    act = Action(
+        id="a1",
+        predicate="add",
+        execution_status="observed",
+        movements=[
+            Movement(
+                id="m1", batch_ref="b", amount=QHouseholdCount(value=Decimal(1), unit="load"), role="use"
+            )
+        ],
+    )
+    harden_graph(
+        "t-01", [act], [Entity(id="b", kind="ingredient_batch", label="papaya")], {}, {}, lambda *a, **k: None
+    )
+    assert act.movements[0].amount.kind == "unknown"
