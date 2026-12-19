@@ -6,7 +6,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "aws-cdk-lib==2.279.0",
   "constructs==10.8.1",
-  "cdk-nag==3.1.0",
+  "cdk-nag==2.38.2",
 ]
 
 [dependency-groups]

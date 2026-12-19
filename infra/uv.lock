@@ -21,7 +21,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aws-cdk-lib", specifier = "==2.279.0" },
-    { name = "cdk-nag", specifier = "==3.1.0" },
+    { name = "cdk-nag", specifier = "==2.38.2" },
     { name = "constructs", specifier = "==10.8.1" },
 ]
 
@@ -111,17 +111,18 @@ wheels = [
 
 [[package]]
 name = "cdk-nag"
-version = "3.1.0"
+version = "2.38.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aws-cdk-lib" },
     { name = "constructs" },
     { name = "jsii" },
     { name = "publication" },
+    { name = "typeguard" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d8/5b/3734ab60e416b5e6c3815427134e3861aa9b38783610a257141e08a0cfac/cdk_nag-3.1.0.tar.gz", hash = "sha256:3cbf676d2ff7e2f559d0a6fe92d68470b12252f27017b37ebb7a3097d6f51dbf", size = 1424359, upload-time = "2026-11-20T17:36:43.777Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/37/c1/2caccd33f659d95c0a48a13c838ae885aa3a4ee6ed768d40848cc7eb4202/cdk_nag-2.38.2.tar.gz", hash = "sha256:a4d419062ea4d64c2892942214b9184b124eb2bc36d087982007b3455e1ac443", size = 777714, upload-time = "2026-04-27T17:33:08.813Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/fc/aa/7895220a5fae6c7e38aa7bbc9214012d17e6a09b8e8d8b0591ef9ba44b8f/cdk_nag-3.1.0-py3-none-any.whl", hash = "sha256:59ba408fbc345d1cfca2f9be9e1c20bd6b31e9c8cf524bbf4622f9429946bf4a", size = 1421803, upload-time = "2026-11-20T17:36:41.489Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/f5/ff45ffcf45d421a668c6a0a994d5e0491167d8ca432108a339e272e012e4/cdk_nag-2.38.2-py3-none-any.whl", hash = "sha256:d37f18ae9450f401bcc55d5d82138beee561486806579849cb9be25ff7565904", size = 771251, upload-time = "2026-04-27T17:33:05.04Z" },
 ]
 
 [[package]]

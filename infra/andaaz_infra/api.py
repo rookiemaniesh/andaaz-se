@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import jsii
 from aws_cdk import Duration, RemovalPolicy
-from aws_cdk import aws_apigateway as apigw_v1
 from aws_cdk import aws_apigatewayv2 as apigw
 from aws_cdk import aws_apigatewayv2_authorizers as authorizers
 from aws_cdk import aws_apigatewayv2_integrations as integrations
@@ -107,7 +105,6 @@ class Api(Construct):
         self.stage = apigw.HttpStage(
             self, "DefaultStage", http_api=self.http_api, stage_name="$default", auto_deploy=True,
             throttle=apigw.ThrottleSettings(rate_limit=25, burst_limit=50),
-            access_log_settings=_AccessLogs(access_logs),
             detailed_metrics_enabled=True,
         )
         integration = integrations.HttpLambdaIntegration("ApiIntegration", self.function)
@@ -121,21 +118,18 @@ class Api(Construct):
             )
         # Starting a run costs Bedrock/Lambda time: throttle it hard at the edge.
         cfn_stage: apigw.CfnStage = self.stage.node.default_child  # type: ignore[assignment]
+        cfn_stage.access_log_settings = apigw.CfnStage.AccessLogSettingsProperty(
+            destination_arn=access_logs.log_group_arn, format=ACCESS_LOG_FORMAT)
         cfn_stage.route_settings = {START_RUN_ROUTE: {"ThrottlingRateLimit": 1, "ThrottlingBurstLimit": 2}}
         for route in self.routes:
             cfn_stage.node.add_dependency(route)
 
 
-@jsii.implements(apigw.IAccessLogSettings)
-class _AccessLogs:
-    """Access log settings for HttpStage (JSON, no auth headers or bodies)."""
-
-    def __init__(self, log_group: logs.ILogGroup):
-        self.destination = apigw.LogGroupLogDestination(log_group)
-        self.format = apigw_v1.AccessLogFormat.custom(
-            '{"requestId":"$context.requestId","ip":"$context.identity.sourceIp",'
-            '"requestTime":"$context.requestTime","routeKey":"$context.routeKey",'
-            '"status":"$context.status","latency":"$context.responseLatency",'
-            '"integrationError":"$context.integrationErrorMessage",'
-            '"authorizerError":"$context.authorizer.error","sub":"$context.authorizer.claims.sub"}'
-        )
+# JSON access logs without auth headers or bodies.
+ACCESS_LOG_FORMAT = (
+    '{"requestId":"$context.requestId","ip":"$context.identity.sourceIp",'
+    '"requestTime":"$context.requestTime","routeKey":"$context.routeKey",'
+    '"status":"$context.status","latency":"$context.responseLatency",'
+    '"integrationError":"$context.integrationErrorMessage",'
+    '"authorizerError":"$context.authorizer.error","sub":"$context.authorizer.claims.sub"}'
+)

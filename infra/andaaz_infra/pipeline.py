@@ -1,11 +1,13 @@
 """Pipeline: one container image, one Lambda per stage, and the Step Functions workflow.
 
-    Ingest → Parallel(Transcribe ∥ FrameIndex → Discovery) → Extraction → Requests
-           → Map(Inspection, MaxConcurrency 4) → Verification → Resolution → Finalize
+    Ingest → Parallel(Transcribe ∥ FrameIndex → Discovery) → Understand → Finalize
+
+``Understand`` runs andaaz.pipeline.run_text_pipeline (extraction, alignment, resolution, replay,
+validation, render). The Parallel branch keeps peak concurrency at 2 (account Lambda limit is 10).
 
 Every task gets the small state ``{recording_id, run_id, source_key}``; artifacts stay in S3.
 Throttling and Lambda service errors retry with backoff; anything else is caught, recorded by
-``mark_failed`` and ends the execution in ``RunFailed``. A failed inspection only skips that request.
+``mark_failed`` and ends the execution in ``RunFailed``.
 """
 
 from __future__ import annotations
@@ -22,7 +24,6 @@ from aws_cdk import aws_stepfunctions_tasks as tasks
 from constructs import Construct
 
 from andaaz_infra.config import (
-    INSPECTION_MAX_CONCURRENCY,
     REPO_ROOT,
     STAGES,
     Settings,
@@ -80,6 +81,8 @@ class Pipeline(Construct):
             "RUNS_TABLE": runs.table_name,
             "BEDROCK_REGION": stack.region,
             "ANDAAZ_MAX_INSPECTION_REQUESTS": str(settings.max_inspection_requests),
+            "ANDAAZ_MODEL_SET": settings.model_set,
+            "ANDAAZ_TRANSCRIBE_PREFIX": "tmp/transcribe",
             "ANDAAZ_METRIC_NAMESPACE": "AndaazSe",
         }
         bedrock = iam.PolicyStatement(
@@ -129,21 +132,18 @@ class Pipeline(Construct):
 
     # ------------------------------------------------------------------ workflow
 
-    def _task(self, name: str, state_name: str, *, with_request: bool = False) -> tasks.LambdaInvoke:
+    def _task(self, name: str, state_name: str) -> tasks.LambdaInvoke:
         payload = {
             "recording_id": sfn.JsonPath.string_at("$.recording_id"),
             "run_id": sfn.JsonPath.string_at("$.run_id"),
+            "source_key": sfn.JsonPath.string_at("$.source_key"),
         }
-        if with_request:
-            payload["request_id"] = sfn.JsonPath.string_at("$.request_id")
-        else:
-            payload["source_key"] = sfn.JsonPath.string_at("$.source_key")
         spec = next(s for s in STAGES if s.name == name)
         task = tasks.LambdaInvoke(
             self, state_name, state_name=state_name, lambda_function=self.functions[name],
             payload=sfn.TaskInput.from_object(payload), payload_response_only=True,
             retry_on_service_exceptions=False,
-            result_path=sfn.JsonPath.DISCARD if with_request else f"$.results.{name}",
+            result_path=f"$.results.{name}",
             task_timeout=sfn.Timeout.duration(spec.timeout.plus(Duration.minutes(1))),
         )
         task.add_retry(errors=LAMBDA_SERVICE_ERRORS, interval=Duration.seconds(5), max_attempts=4,
@@ -175,32 +175,10 @@ class Pipeline(Construct):
                                      result_path=sfn.JsonPath.DISCARD))
         media.branch(self._task("transcribe", "Transcribe"))
         media.branch(self._task("frame_index", "FrameIndex").next(self._task("discovery", "Discovery")))
-        extraction = guarded(self._task("extraction", "Extraction"))
-        requests = guarded(self._task("requests", "Requests"))
-
-        inspect_map = guarded(sfn.Map(
-            self, "InspectRequests", state_name="InspectRequests",
-            items_path="$.results.requests.request_ids",
-            max_concurrency=INSPECTION_MAX_CONCURRENCY,
-            item_selector={
-                "recording_id": sfn.JsonPath.string_at("$.recording_id"),
-                "run_id": sfn.JsonPath.string_at("$.run_id"),
-                "request_id": sfn.JsonPath.string_at("$$.Map.Item.Value"),
-            },
-            result_path=sfn.JsonPath.DISCARD,
-        ))
-        inspect = self._task("inspection", "Inspect", with_request=True)
-        # One failed request leaves it uninspected (verification reports it); the run continues.
-        inspect.add_catch(sfn.Pass(self, "InspectionSkipped", state_name="InspectionSkipped"),
-                          errors=["States.ALL"], result_path="$.error")
-        inspect_map.item_processor(inspect)
-
-        verification = guarded(self._task("verification", "Verification"))
-        resolution = guarded(self._task("resolution", "Resolution"))
+        understand = guarded(self._task("understand", "Understand"))
         finalize = guarded(self._task("finalize", "Finalize"))
 
-        definition = (ingest.next(media).next(extraction).next(requests).next(inspect_map)
-                      .next(verification).next(resolution).next(finalize)
+        definition = (ingest.next(media).next(understand).next(finalize)
                       .next(sfn.Succeed(self, "Done", state_name="Done")))
 
         log_group = logs.LogGroup(self, "StateMachineLogs", retention=LOG_RETENTION,

@@ -14,6 +14,9 @@ from constructs import Construct
 from andaaz_infra.config import REPO_ROOT
 
 WEB_DIST = REPO_ROOT / "web" / "dist"
+# Local demo media is not ours to redistribute; the live demo streams from the data bucket via
+# /api/demo + /api/recordings/{rid}/media (see infra/scripts/publish-demo.sh).
+DIST_EXCLUDES = ["demo/*.mp4", "demo/frames/*", "demo/frames", "**/*.mp4"]
 
 # SPA fallback on the default (S3) behaviour only, so /api/* errors stay JSON.
 SPA_REWRITE = """
@@ -99,7 +102,6 @@ class Web(Construct):
             default_root_object="index.html",
             price_class=cf.PriceClass.PRICE_CLASS_200,  # includes India edge locations
             http_version=cf.HttpVersion.HTTP2_AND_3,
-            minimum_protocol_version=cf.SecurityPolicyProtocol.TLS_V1_2_2021,
             enable_logging=True, log_bucket=log_bucket, log_file_prefix="cloudfront/",
             default_behavior=cf.BehaviorOptions(
                 origin=origins.S3BucketOrigin.with_origin_access_control(self.site_bucket),
@@ -141,7 +143,8 @@ class Web(Construct):
         if deploy_dist:
             s3deploy.BucketDeployment(
                 self, "DeployAssets", destination_bucket=self.site_bucket,
-                sources=[s3deploy.Source.asset(str(WEB_DIST), exclude=["index.html", "config.json"])],
+                sources=[s3deploy.Source.asset(str(WEB_DIST),
+                                                exclude=["index.html", "config.json", *DIST_EXCLUDES])],
                 cache_control=[s3deploy.CacheControl.from_string("public, max-age=31536000, immutable")],
                 prune=False, memory_limit=512,
             )

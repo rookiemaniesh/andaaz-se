@@ -18,16 +18,20 @@ BEDROCK_ROUTED_REGIONS = ("us-east-1", "us-east-2", "us-west-2")
 EXTRA_BEDROCK_PROFILES = ("us.anthropic.claude-sonnet-4-6",)
 
 
-def default_models() -> list[str]:
-    """Bedrock model/profile IDs from ``DEFAULT_MODELS`` in andaaz/runtime.py (single source of truth)."""
+def model_sets() -> dict[str, dict[str, str]]:
+    """``MODEL_SETS`` from andaaz/runtime.py (single source of truth for Bedrock model IDs)."""
     tree = ast.parse(RUNTIME_PY.read_text())
     for node in tree.body:
         target = node.target if isinstance(node, ast.AnnAssign) else (
             node.targets[0] if isinstance(node, ast.Assign) else None)
-        if isinstance(target, ast.Name) and target.id == "DEFAULT_MODELS":
-            value = ast.literal_eval(node.value)
-            return sorted(set(value.values()))
-    raise RuntimeError("DEFAULT_MODELS not found in andaaz/runtime.py")
+        if isinstance(target, ast.Name) and target.id == "MODEL_SETS" and node.value is not None:
+            return ast.literal_eval(node.value)
+    raise RuntimeError("MODEL_SETS not found in andaaz/runtime.py")
+
+
+def default_models() -> list[str]:
+    """Every model ID in every set, so ANDAAZ_MODEL_SET can switch without an IAM change."""
+    return sorted({m for models in model_sets().values() for m in models.values()})
 
 
 def bedrock_profiles() -> list[str]:
@@ -69,16 +73,11 @@ STAGES: tuple[StageSpec, ...] = (
     StageSpec("transcribe", _h("transcribe"), 1024, Duration.minutes(15), Size.gibibytes(2), transcribe=True),
     StageSpec("frame_index", _h("frame_index"), 10240, Duration.minutes(15), Size.gibibytes(10)),
     StageSpec("discovery", _h("discovery"), 3008, Duration.minutes(15), Size.gibibytes(4), bedrock=True),
-    StageSpec("extraction", _h("extraction"), 2048, Duration.minutes(15), Size.gibibytes(1), bedrock=True),
-    StageSpec("requests", _h("requests"), 1024, Duration.minutes(5), Size.gibibytes(1)),
-    StageSpec("inspection", _h("inspection"), 3008, Duration.minutes(10), Size.gibibytes(2), bedrock=True),
-    StageSpec("verification", _h("verification"), 2048, Duration.minutes(15), Size.gibibytes(1), bedrock=True),
-    StageSpec("resolution", _h("resolution"), 2048, Duration.minutes(15), Size.gibibytes(1), bedrock=True),
-    StageSpec("finalize", _h("finalize"), 2048, Duration.minutes(15), Size.gibibytes(2), bedrock=True),
+    StageSpec("understand", _h("understand"), 3008, Duration.minutes(15), Size.gibibytes(2), bedrock=True),
+    StageSpec("finalize", _h("finalize"), 512, Duration.minutes(2), Size.mebibytes(512)),
     StageSpec("mark_failed", _h("mark_failed"), 512, Duration.minutes(1), Size.mebibytes(512)),
 )
 
-INSPECTION_MAX_CONCURRENCY = 4  # account Lambda concurrency is 10
 
 
 @dataclass(frozen=True)
@@ -93,6 +92,7 @@ class Settings:
     github_branch: str
     budget_usd: int
     max_inspection_requests: int
+    model_set: str
 
     @classmethod
     def from_context(cls, scope: Construct) -> Settings:
@@ -111,4 +111,9 @@ class Settings:
             github_branch=ctx("githubBranch", "main"),
             budget_usd=int(ctx("budgetUsd", "50")),
             max_inspection_requests=int(ctx("maxInspectionRequests", "30")),
+            model_set=ctx("modelSet", "nova"),
         )
+
+    def __post_init__(self) -> None:
+        if self.model_set not in model_sets():
+            raise ValueError(f"modelSet must be one of {sorted(model_sets())}, got {self.model_set!r}")

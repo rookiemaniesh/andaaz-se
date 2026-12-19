@@ -1,0 +1,20 @@
+{
+  "app": "uv run --frozen python app.py",
+  "watch": {"include": ["**"], "exclude": ["cdk.out", "tests", ".venv"]},
+  "context": {
+    "@aws-cdk/core:checkSecretUsage": true,
+    "@aws-cdk/aws-iam:minimizePolicies": true,
+    "@aws-cdk/aws-lambda:recognizeLayerVersion": true,
+    "@aws-cdk/aws-s3:createDefaultLoggingPolicy": true,
+    "@aws-cdk/aws-cloudfront:defaultSecurityPolicyTLSv1.2_2021": true,
+    "@aws-cdk/aws-stepfunctions-tasks:useNewS3UriParametersForBedrockInvokeModelTask": true,
+    "modelSet": "nova",
+    "maxMemoryMb": 10240,
+    "budgetUsd": 50,
+    "githubRepo": "rookiemaniesh/andaaz-se",
+    "githubBranch": "main",
+    "demoRecordingId": "papaya-01",
+    "demoRunId": "demo",
+    "demoTitle": "Papaya halwa"
+  }
+}
