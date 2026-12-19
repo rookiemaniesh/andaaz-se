@@ -648,7 +648,13 @@ def _frame_answers(monkeypatch, *answers):
     monkeypatch.setattr(ingest, "source_path", lambda *a, **k: "/dev/null")
 
 
-def _look_case(monkeypatch, ingredients, others, answer, vague="Put the yellow fruit (unnamed in narration) into the jar."):
+def _look_case(
+    monkeypatch,
+    ingredients,
+    others,
+    answer,
+    vague="Put the yellow fruit (unnamed in narration) into the jar.",
+):
     """``others``: (wording, evidence id) of the steps around the unnamed one, which cites S5."""
     from andaaz.visual_steps import resolve_vague_steps
 
@@ -656,7 +662,10 @@ def _look_case(monkeypatch, ingredients, others, answer, vague="Put the yellow f
     rec = speech_recording(*[f"line {i}" for i in range(1, 31)])
     steps = [
         RecipeStep(
-            id=f"t-01:step:{i}", order=i, beginner_wording=w, original_wording=[{"evidence_id": ev, "text": "x"}]
+            id=f"t-01:step:{i}",
+            order=i,
+            beginner_wording=w,
+            original_wording=[{"evidence_id": ev, "text": "x"}],
         )
         for i, (w, ev) in enumerate([*others, (vague, "S5")], 1)
     ]
@@ -696,3 +705,43 @@ def test_a_look_stays_a_look_when_it_is_ambiguous_far_away_or_does_not_fit(monke
     assert step.beginner_wording == look  # the papaya is handled a minute later
     step, _ = _look_case(monkeypatch, ["papaya", "milk"], [("Take the papaya.", "S4")], ("white powder", []))
     assert "papaya" not in step.beginner_wording  # a white powder is not the papaya
+
+
+def test_an_addition_between_two_cooks_folds_into_one_step(tmp_path):
+    cs = [_claim(f"c{i}", f"S{i}", "cook", [("mixture", "mixture", "mixture")]) for i in range(1, 4)]
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        [
+            "Cook the mixture.",
+            "Add the rice flour (“थोड़ा सा”; amount not specified).",
+            "Cook down the mixture.",
+        ],
+        [[c] for c in cs],
+        None,
+        ingredients=("rice flour",),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Add the rice flour (“थोड़ा सा”; amount not specified) and keep cooking down the mixture."
+    ]
+    assert set(recipe.steps[0].action_ids) == {"a1", "a2", "a3"} and "editor.addition_folded" in codes
+    assert {w.evidence_id for w in recipe.steps[0].original_wording} == {"S1", "S2", "S3"}  # still the cook's
+
+
+def test_no_fold_across_a_rule_a_new_stop_condition_or_another_pan(tmp_path):
+    def run(texts, statuses=None, ingredients=("rice flour", "sugar")):
+        cs = [_claim(f"c{i}", f"S{i}", "cook", [("mixture", "mixture", "mixture")]) for i in range(1, 4)]
+        recipe, codes, _ = _editor_case(
+            tmp_path, texts, [[c] for c in cs], None, ingredients=ingredients, statuses=statuses
+        )
+        return [s.beginner_wording for s in recipe.steps], codes
+
+    got, codes = run(["Cook the mixture.", "Do not add the sugar.", "Cook the mixture."], {2: "prohibited"})
+    assert len(got) == 3 and "editor.addition_folded" not in codes  # a prohibition in between
+    got, codes = run(["Cook the mixture.", "Add the rice flour.", "Cook the mixture until it thickens."])
+    assert len(got) == 3 and "editor.addition_folded" not in codes  # a new stop condition
+    got, codes = run(["Cook the mixture.", "Add the rice flour to the other pan.", "Cook the mixture."])
+    assert len(got) == 3 and "editor.addition_folded" not in codes  # a change of pan
+    got, codes = run(["Cook the mixture.", "Add the rice flour (optional).", "Cook the mixture."])
+    assert len(got) == 3 and "editor.addition_folded" not in codes  # an optional addition stays visible
+    got, codes = run(["Cook the mixture.", "Add the rice flour.", "Stir the mixture."])
+    assert len(got) == 3  # a different verb is a different step

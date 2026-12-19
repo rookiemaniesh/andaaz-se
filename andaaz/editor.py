@@ -608,6 +608,96 @@ def merge_adjacent(items: list[_Item]) -> tuple[list[_Item], list[str]]:
     return out, notes
 
 
+_ADDING = re.compile(r"^\s*(add|put|pour|sprinkle)\b", re.I)
+_KEEP_GOING = {
+    "cook": "cooking",
+    "stir": "stirring",
+    "simmer": "simmering",
+    "boil": "boiling",
+    "fry": "frying",
+    "roast": "roasting",
+    "heat": "heating",
+}
+_VESSEL = re.compile(
+    r"\b(?:(\w+)\s+)?(pan|pot|kadai|kadhai|karahi|wok|bowl|jar|tray|plate|vessel|saucepan|skillet|tawa)\b",
+    re.I,
+)
+_OTHER_VESSEL = {"another", "other", "second", "third", "new", "different", "separate", "clean", "bigger"}
+
+
+def _plain(it: _Item, amounts_ok: bool = False) -> bool:
+    """No rule, no condition, no stop cue, nothing optional or conditional, and (unless the step is
+    kept whole) no amount that a merge could lose."""
+    filled = it.text
+    for d in it.drafts:
+        for k, v in d.holders.items():
+            filled = filled.replace(k, v)
+    bare = _PLACEHOLDER.sub(" ", it.text)  # a note such as "(amount not specified)" is not a rule
+    return not (
+        _NEGATION.search(bare)
+        or _CONDITION.search(bare)
+        or re.search(r"\boptional", filled, re.I)
+        or any(
+            d.negated
+            or (d.holders and not amounts_ok)
+            or d.conditions
+            or d.step.stop_condition is not None
+            or d.step.status != "required"
+            for d in it.drafts
+        )
+    )
+
+
+def _vessels(*items: _Item) -> set[str] | None:
+    """The pans the steps name ("the pan", "the jar"); ``None`` when one of them is another pan."""
+    seen: set[str] = set()
+    for it in items:
+        for m in _VESSEL.finditer(it.text):
+            if (m.group(1) or "").lower() in _OTHER_VESSEL:
+                return None
+            seen.add(m.group(2).lower())
+    return seen
+
+
+def fold_additions(items: list[_Item]) -> tuple[list[_Item], list[str]]:
+    """ "Cook the mixture." / "Add the rice flour." / "Cook the mixture." is one continuing cook with an
+    addition: "Add the rice flour and keep cooking the mixture." Never across a prohibition, an amount
+    in a cooking step, a stop condition or condition word, an optional step, or a change of pan."""
+    out: list[_Item] = []
+    notes: list[str] = []
+    for it in items:
+        if len(out) >= 2:
+            a, b = out[-2], out[-1]
+            va, oa = _verb_object(a.text)
+            vc, oc = _verb_object(it.text)
+            vessels = _vessels(a, b, it)
+            if (
+                va in _KEEP_GOING
+                and va == vc
+                and oa == oc
+                and _ADDING.match(b.text)
+                and all(x.drafts for x in (a, b, it))
+                and _plain(a)
+                and _plain(it)
+                and _plain(b, amounts_ok=True)
+                and vessels is not None
+                and len(vessels) <= 1
+            ):
+                tail = max((a.text, it.text), key=len)  # "Cook down the mixture." keeps its particle
+                words = re.sub(r"[.!]+$", "", tail.strip()).split()
+                text = (
+                    f"{re.sub(r'[.!]+$', '', b.text.strip())} and keep "
+                    f"{_KEEP_GOING[va]} {' '.join(words[1:])}."
+                )
+                notes.append(f"'{a.text}' + '{b.text}' + '{it.text}' → '{text}'")
+                claims = a.claims + [c for x in (b, it) for c in x.claims if c not in a.claims]
+                drafts = a.drafts + [d for x in (b, it) for d in x.drafts if d not in a.drafts]
+                out[-2:] = [_Item(text, drafts, claims, True)]
+                continue
+        out.append(it)
+    return out, notes
+
+
 def _merge_steps(rid: str, n: int, item: _Item, recording: RecordingInput, graph: ActionGraph) -> RecipeStep:
     text = item.text
     if item.drafts:
@@ -836,6 +926,9 @@ def run_editor(
     final, merged = merge_adjacent(final)
     for how in merged:
         diags.append(_diag("editor.adjacent_merged", Severity.info, how))
+    final, folded = fold_additions(final)
+    for how in folded:
+        diags.append(_diag("editor.addition_folded", Severity.info, how))
     for how in removed_parts_stay_removed(final, [line.name.lower() for line in recipe.ingredients]):
         diags.append(_diag("editor.removed_part", Severity.info, how))
     final, tidied = tidy_objects(final, [line.name.lower() for line in recipe.ingredients])
