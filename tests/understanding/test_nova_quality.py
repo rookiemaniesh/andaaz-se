@@ -1,6 +1,7 @@
 """Short synthetic regressions for Nova output-quality failures: lenient structured output, pointing
 words, ingredient curation, titles, cooking verbs and transcript suggestions."""
 
+from types import SimpleNamespace
 from typing import Literal
 
 import pytest
@@ -283,3 +284,121 @@ def test_shapes_of_the_dish_are_not_ingredients():
 
     assert is_dish("balls", set()) and is_dish("coconut laddoo", set(DISH_WORDS))
     assert not is_dish("rice flour", set(DISH_WORDS))
+
+
+# ---- round 2: step text, duplicates, objects, verbs, ingredient lines ---------------------------
+
+
+def test_step_objects_are_tidied():
+    from andaaz.render import _tidy_objects
+
+    assert _tidy_objects(["the cardamom flavor", "the cardamom", "the unnamed material"]) == ["the cardamom"]
+    assert _tidy_objects(["the coconut", "the coconut"]) == ["the coconut"]
+    assert _tidy_objects([POINTED_TEXT, POINTED_TEXT]) == [POINTED_TEXT]
+
+
+POINTED_TEXT = "the ingredient the cook points to (not named)"
+
+
+def test_only_fats_and_sugars_melt():
+    from andaaz.render import _melt_check
+
+    assert _melt_check("Melt", ["the coconut"])[0] == "Cook"
+    assert _melt_check("Melt", ["the ghee"]) == ("Melt", ["the ghee"], None)
+    assert (
+        _melt_check("Melt", ["the jaggery", "the coconut"])[2]
+        == "Melt the jaggery and cook the coconut in it"
+    )
+
+
+def test_removal_names_the_part_not_the_fruit():
+    from andaaz.render import _removed_parts
+
+    c = _claim("c1", "S1", "remove", [("portion", "beech wala hissa", "middle part")])
+    c = c.model_copy(update={"original_text": "beej aur beech wala hissa nikaal diya"})
+    papaya = Entity(id="e1", kind="ingredient_batch", label="papaya")
+    assert _removed_parts([c], [papaya]) == ["the seeds", "the soft middle"]
+
+
+def test_a_vessel_alone_is_equipment_not_a_step():
+    from andaaz.render import _equipment_only
+
+    jar = Entity(id="j", kind="container", label="jar")
+    take = Action(
+        id="a1",
+        predicate="take",
+        execution_status="reported_completed",
+        input_entity_ids=["j"],
+        claim_ids=["c1"],
+    )
+    c = _claim("c1", "S1", "take", [("container", "jar", "jar")])
+    assert _equipment_only(take, {"j": jar}, {"c1": c})
+    c2 = _claim("c2", "S1", "take", [("ingredient", "papita", "papaya")])
+    assert not _equipment_only(take.model_copy(update={"claim_ids": ["c2"]}), {"j": jar}, {"c2": c2})
+
+
+def _merge(*specs):
+    from andaaz.resolution import merge_restatements
+
+    ents = {"g": Entity(id="g", kind="ingredient_batch", label="rice flour")}
+    actions, claims, evidence = [], {}, {}
+    for i, (status, text) in enumerate(specs):
+        sid = f"S{i}"
+        evidence[sid] = SimpleNamespace(start_ms=i * 5000)
+        c = _claim(f"c{i}", sid, "add", [("ingredient", "chawal ka aata", "rice flour")])
+        claims[c.id] = c.model_copy(update={"original_text": text})
+        actions.append(
+            Action(
+                id=f"a{i}",
+                predicate="add",
+                execution_status=status,
+                input_entity_ids=["g"],
+                claim_ids=[c.id],
+                evidence_ids=[sid],
+                before_ids=[f"a{i + 1}"] if i + 1 < len(specs) else [],
+            )
+        )
+    return merge_restatements(actions, [], [], ents, claims, evidence, lambda *a, **k: None)[0]
+
+
+def test_a_plan_and_its_execution_are_one_step():
+    kept = _merge(("planned", "chawal ka aata daalenge"), ("reported_completed", "chawal ka aata daal diya"))
+    assert len(kept) == 1 and kept[0].execution_status == "reported_completed"
+    assert kept[0].claim_ids == ["c1", "c0"] and kept[0].before_ids == []
+
+
+def test_a_second_addition_said_with_aur_stays():
+    kept = _merge(("reported_completed", "aata daala"), ("reported_completed", "aur aata daala"))
+    assert len(kept) == 2
+
+
+def test_an_ingredient_only_offered_is_optional():
+    from andaaz.render import _only_offered
+
+    c = _claim(
+        "c1",
+        "S1",
+        None,
+        [("ingredient", "chini", "sugar")],
+        kind=ClaimKind.instruction,
+        modality=Modality.optional,
+    )
+    sugar = Entity(id="s", kind="ingredient_batch", label="sugar")
+    assert _only_offered(sugar, [c], [])
+
+
+def test_named_ingredients_are_listed_unless_called_off():
+    from andaaz.render import _spoken_ingredients
+
+    said = _claim("c1", "S1", "add", [("ingredient", "batashe", "batasha")])
+    planned = _claim("c2", "S2", "add", [("ingredient", "chini", "sugar")], modality=Modality.announced)
+    refused = _claim(
+        "c3",
+        "S3",
+        "add",
+        [("ingredient", "chini", "sugar")],
+        kind=ClaimKind.prohibition,
+        modality=Modality.negated,
+    )
+    names = [n for n, _ in _spoken_ingredients([said, planned, refused], set())]
+    assert names == ["batasha"]
