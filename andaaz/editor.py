@@ -283,6 +283,34 @@ def _objects(c: Claim) -> list[str]:
     ]
 
 
+def _said_by(drafts: dict[str, _Draft], pool: dict[str, Claim], sources: list[str]) -> str:
+    cited = [
+        c for s in sources for c in (drafts[s].claims if s in drafts else [pool[s]] if s in pool else [])
+    ]
+    masked = " ".join(drafts[s].masked for s in sources if s in drafts)
+    return masked + " " + " ".join(c.translation_en or "" for c in cited)
+
+
+def strip_new_condition(
+    es: EditedStep, drafts: dict[str, _Draft], pool: dict[str, Claim]
+) -> tuple[EditedStep, str | None]:
+    """An "… and cook until melted" the sources never say is cut off rather than failing the whole step."""
+    said = _said_by(drafts, pool, es.sources)
+    for m in _CONDITION.finditer(es.text):
+        w = m.group(0).lower()
+        if w in {"only", "once"} or re.search(rf"\b{w}\b", said, re.I):
+            continue
+        head = es.text[: m.start()]
+        head = re.sub(r"(,?\s+and\s+\w+)?\s*$", "", head)  # "… and cook" goes with its clause
+        if len(head.split()) < 2:
+            return es, None
+        text = head.rstrip(" ,") + "."
+        return EditedStep(
+            text=text, sources=es.sources
+        ), f"'{es.text}' → '{text}' (condition not in the sources)"
+    return es, None
+
+
 def resolve_pronoun(
     es: EditedStep, drafts: dict[str, _Draft], pool: dict[str, Claim], allowed: set[str]
 ) -> tuple[EditedStep, str | None]:
@@ -361,6 +389,14 @@ def verify_step(
     conds = {c for d in cited for c in d.conditions}
     if conds - {m.lower() for m in _CONDITION.findall(bare)}:
         return False, "condition lost"
+    said = (
+        " ".join((c.translation_en or "") for d in cited for c in d.claims)
+        + " "
+        + " ".join((c.translation_en or "") for c in cited_claims)
+    )
+    new_conds = {m.lower() for m in _CONDITION.findall(bare)} - conds - {"only", "once"}
+    if any(not re.search(rf"\b{w}\b", said, re.I) for w in new_conds):
+        return False, "new condition"
     if _PRONOUN.search(bare) and not any(_PRONOUN.search(d.masked) for d in cited):
         return False, "unresolved pronoun"
     if not cited:  # a step added from claims must say what the claim says
@@ -381,7 +417,7 @@ def melt_steps(items: list[_Item], recipe: RecipeOutput, claims: ClaimSet, allow
         name = line.name.lower()
         if name not in MELTING or not re.search(rf"\b{re.escape(name)}\b", said):
             continue
-        if re.search(rf"\bmelt\w*\b[^.]*\b{re.escape(name)}\b|\b{re.escape(name)}\b[^.]*\bmelt", said):
+        if re.search(rf"\bmelts?\b[^.]*\b{re.escape(name)}\b|\b{re.escape(name)}\b[^.]*\bmelts?\b", said):
             continue
         terms = {name, *(t.lower() for t in line.raw_terms)}
         support = [
@@ -424,6 +460,108 @@ def removed_parts_stay_removed(items: list[_Item], foods: list[str]) -> list[str
                 notes.append(f"'{it.text}' → '{new}' (the {part} was removed earlier)")
                 it.text = new
     return notes
+
+
+def _mentions(text: str, name: str) -> bool:
+    return bool(re.search(rf"\b{re.escape(name)}\b", text, re.I))
+
+
+def _adds(text: str, name: str) -> bool:
+    m = re.match(r"^\s*(add|put|pour|take)\b(?P<obj>[^.]*?)(\b(to|into|in)\b|$|\.)", text, re.I)
+    return bool(m and _mentions(m.group("obj"), name))
+
+
+def place_melts(final: list[_Item], melts: list[_Item]) -> list[str]:
+    """A code-made "Melt the X" goes where its claim's time puts it, but never after the first step that
+    uses X; when that step follows directly, the two read as one: "Melt the X, then add …"."""
+    notes: list[str] = []
+    for m in melts:
+        if m not in final:
+            continue
+        name = re.sub(r"^Melt the |\.$", "", m.text)
+        others = [it for it in final if it is not m and not _NEGATION.search(it.text)]
+        # "Add the jaggery" puts it in (melting comes after); "add the coconut to the jaggery" uses it
+        adds = [it for it in others if _adds(it.text, name)]
+        users = [it for it in others if _mentions(it.text, name) and it not in adds]
+        if adds and final.index(m) < final.index(adds[0]):
+            final.remove(m)
+            final.insert(final.index(adds[0]) + 1, m)
+            notes.append(f"'{m.text}' moved after the {name} goes in")
+        if not users:
+            continue
+        first = users[0]
+        if final.index(m) > final.index(first):
+            final.remove(m)
+            final.insert(final.index(first), m)
+            notes.append(f"'{m.text}' moved before the first use of the {name}")
+        k = final.index(m)
+        nxt = final[k + 1] if k + 1 < len(final) else None
+        if nxt is first and not re.search(r"\bmelts?\b", first.text, re.I):
+            body = first.text[:1].lower() + first.text[1:]
+            final[k + 1] = _Item(f"Melt the {name}, then {body}", first.drafts, first.claims + m.claims, True)
+            final.pop(k)
+            notes.append(f"'Melt the {name}' joined to the step that uses it")
+    return notes
+
+
+_OPTIONAL_TAIL = re.compile(r"^(?P<body>.*?)\s*\(optional\)\s*(?P<end>[.!]?)\s*$", re.I)
+
+
+def optional_first(text: str) -> str:
+    """ "Add the rice flour (…) (optional)." → "Optionally, add the rice flour (…)." """
+    m = _OPTIONAL_TAIL.match(text)
+    if not m or not m.group("body"):
+        return text
+    body = m.group("body")
+    return f"Optionally, {body[:1].lower()}{body[1:]}{m.group('end') or '.'}"
+
+
+_VAGUE = re.compile(
+    r"^\s*(put|add|take|transfer|pour)\s+(everything|it all|all of it|(the\s+)?contents\s+of\s+the\s+\w+)"
+    r"(\s+(to|into|in)\s+the\s+[\w ]+)?\s*\.?\s*$",
+    re.I,
+)
+_GROUND = re.compile(r"^\s*(grind|blend|puree|mash)\s+the\s+([\w ]+?)\s*[.,]", re.I)
+_CRUSH_POWDER = re.compile(r"\b(crush|pound|grind)\s+the\s+(\w+)\s+powder\b", re.I)
+
+
+def tidy_objects(items: list[_Item], foods: list[str]) -> tuple[list[_Item], list[str]]:
+    """Name what vague steps move, or drop them; once a food is ground it is "the mixture".
+
+    - "Add the contents of the jar" after "Grind the papaya" → "Transfer the ground papaya to the pan."
+    - "Put everything." with no named object → dropped (no amount, rule or condition is lost).
+    - "Crush the cardamom powder" → "Crush the cardamom" (powder is what crushing makes).
+    - "Add the milk to the papaya" after the papaya was ground → "… to the mixture"."""
+    out: list[_Item] = []
+    notes: list[str] = []
+    ground: str | None = None
+    crushed: set[str] = set()
+    for it in items:
+        text = it.text
+        here = {m.group(2).lower() for m in _CRUSH_POWDER.finditer(text)}
+        new = text
+        for x in here:  # crushing makes the powder: before it, it is the cardamom itself
+            new = re.sub(rf"\b{re.escape(x)} powder\b", x, new, flags=re.I)
+        for x in crushed - here:  # after it, the powder is the crushed cardamom
+            new = re.sub(rf"\bthe {re.escape(x)} powder\b", f"the crushed {x}", new, flags=re.I)
+        crushed |= here
+        if ground and re.match(r"^\s*(add|pour|put)\b", new, re.I):
+            new = re.sub(rf"\b(to|into) the {re.escape(ground)}\b", r"\1 the mixture", new)
+        if _VAGUE.match(new):
+            protected = _PLACEHOLDER.search(new) or _NEGATION.search(new) or _CONDITION.search(new)
+            if ground and re.search(r"contents", new, re.I):
+                new = f"Transfer the ground {ground} to the pan."
+            elif not protected:
+                notes.append(f"'{text}' dropped: it names nothing to move")
+                continue
+        if new != text:
+            notes.append(f"'{text}' → '{new}'")
+            it.text = new
+        g = _GROUND.match(it.text + " ")
+        if g and g.group(2).lower() in foods:
+            ground = g.group(2).lower()
+        out.append(it)
+    return out, notes
 
 
 _PARTICLES = {"down", "up", "out", "off", "well", "again", "through", "over"}
@@ -499,6 +637,16 @@ def _merge_steps(rid: str, n: int, item: _Item, recording: RecordingInput, graph
             and all(d.step.status == "prohibited" or not d.step.action_ids for d in item.drafts)
         ):
             base.status = "prohibited"
+        own = {c.id for d in item.drafts for c in d.claims}
+        extra = [sp.evidence_id for c in item.claims if c.id not in own for sp in c.sources]
+        if extra:  # a joined claim-backed part ("Melt the jaggery, then …") cites its claim
+            base.field_evidence["editor_claim"] = list(dict.fromkeys(extra))
+            speech = {ev.id: ev for ev in recording.evidence}
+            seen = {w.evidence_id for w in base.original_wording}
+            for e in dict.fromkeys(extra):
+                ev = speech.get(e)
+                if e not in seen and ev is not None and getattr(ev, "text", None):
+                    base.original_wording.append(OriginalWording(evidence_id=e, text=ev.text))
     else:
         speech = {ev.id: ev for ev in recording.evidence}
         evs = [sp.evidence_id for c in item.claims for sp in c.sources]
@@ -581,6 +729,9 @@ def run_editor(
     if result is not None:
         placed: set[str] = set()
         for es in result.steps:
+            es, cut = strip_new_condition(es, by_did, pool)
+            if cut:
+                diags.append(_diag("editor.condition_removed", Severity.info, cut, es.sources))
             es, how = resolve_pronoun(es, by_did, pool, allowed)
             if how:
                 diags.append(_diag("editor.pronoun_resolved", Severity.info, how, es.sources))
@@ -645,8 +796,10 @@ def run_editor(
             )
         items.append(_Item(d.masked, [d], [], False))
 
+    melts: list[_Item] = []
     for it, how in melt_steps(items, recipe, claims, allowed):
         items.append(it)
+        melts.append(it)
         diags.append(_diag("editor.melt_added", Severity.info, how, [c.id for c in it.claims]))
 
     # order: by the earliest draft each item cites; claim-only items by time among the drafts
@@ -678,11 +831,16 @@ def run_editor(
     if swapped:
         diags.append(_diag("editor.reordered", Severity.info, f"{swapped} neighbouring step pair(s) swapped"))
 
+    for how in place_melts(final, melts):
+        diags.append(_diag("editor.melt_placed", Severity.info, how))
     final, merged = merge_adjacent(final)
     for how in merged:
         diags.append(_diag("editor.adjacent_merged", Severity.info, how))
     for how in removed_parts_stay_removed(final, [line.name.lower() for line in recipe.ingredients]):
         diags.append(_diag("editor.removed_part", Severity.info, how))
+    final, tidied = tidy_objects(final, [line.name.lower() for line in recipe.ingredients])
+    for how in tidied:
+        diags.append(_diag("editor.tidied", Severity.info, how))
 
     rid = recording.recording_id
     new_steps: list[RecipeStep] = []
@@ -692,7 +850,7 @@ def run_editor(
         for d in it.drafts:
             for k, v in d.holders.items():
                 filled = filled.replace(k, v)
-        it.text = filled
+        it.text = optional_first(filled)
         step = _merge_steps(rid, n, it, recording, graph)
         new_steps.append(step)
         for d in it.drafts:
@@ -709,6 +867,13 @@ def run_editor(
         )
         if twin is not None and twin.step.id in old_to_new:
             old_to_new[d.step.id] = old_to_new[twin.step.id]
+    # a dropped draft's references go to the step now nearest before it (else the first step)
+    last = f"{rid}:step:1"
+    for d in all_drafts:
+        if d.step.id in old_to_new:
+            last = old_to_new[d.step.id]
+        else:
+            old_to_new[d.step.id] = last
     old_ids = {s.id for s in recipe.steps}
     recipe.steps = new_steps
     raw = recipe.model_dump_json()

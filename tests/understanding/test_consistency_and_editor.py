@@ -472,3 +472,86 @@ def test_a_count_of_loads_is_no_amount():
         "t-01", [act], [Entity(id="b", kind="ingredient_batch", label="papaya")], {}, {}, lambda *a, **k: None
     )
     assert act.movements[0].amount.kind == "unknown"
+
+
+def test_a_late_melt_claim_still_melts_before_first_use_and_joins_it(tmp_path):
+    grate = _claim("c1", "S1", "grate", [("ingredient", "nariyal", "coconut")])
+    mix = _claim("c2", "S2", "add", [("ingredient", "nariyal", "coconut"), ("destination", "gud", "jaggery")])
+    shape = _claim("c3", "S3", "shape", [("other", "laddoo", "balls")])
+    melted = _claim("c9", "S7", "melt", [("ingredient", "gud", "jaggery")], text="गुड़ पिघल गया")  # said last
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        [
+            "Grate the coconut.",
+            "Add the coconut to the jaggery and stir until it becomes firm.",
+            "Shape the mixture into balls.",
+        ],
+        [[grate], [mix], [shape]],
+        None,
+        extra_claims=[melted],
+        ingredients=("coconut", "jaggery"),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Grate the coconut.",
+        "Melt the jaggery, then add the coconut to the jaggery and stir until it becomes firm.",
+        "Shape the mixture into balls.",
+    ]
+    assert "S7" in recipe.steps[1].field_evidence["editor_claim"]
+
+
+def test_optional_reads_first_and_vague_steps_are_named_or_dropped(tmp_path):
+    from andaaz.editor import optional_first
+
+    assert optional_first("Add the rice flour (“थोड़ा सा”; amount not specified) (optional).") == (
+        "Optionally, add the rice flour (“थोड़ा सा”; amount not specified)."
+    )
+    cs = [_claim(f"c{i}", f"S{i}", "x", [("ingredient", "papita", "papaya")]) for i in range(1, 8)]
+    recipe, _, _ = _editor_case(
+        tmp_path,
+        [
+            "Put everything.",
+            "Grind the papaya.",
+            "Crush the cardamom powder.",
+            "Add the contents of the jar.",
+            "Add the cardamom powder.",
+            "Add the milk to the papaya.",
+            "Cook the mixture.",
+        ],
+        [[c] for c in cs],
+        None,
+        ingredients=("papaya", "milk", "cardamom powder"),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Grind the papaya.",
+        "Crush the cardamom.",
+        "Transfer the ground papaya to the pan.",
+        "Add the crushed cardamom.",
+        "Add the milk to the mixture.",
+        "Cook the mixture.",
+    ]
+
+
+def test_the_editor_cannot_invent_a_stop_condition(tmp_path):
+    c = _claim("c1", "S1", "add", [("ingredient", "nariyal", "coconut"), ("destination", "gud", "jaggery")])
+    reply = {"steps": [{"text": "Add the coconut to the jaggery and cook until melted.", "sources": ["D1"]}]}
+    recipe, codes, _ = _editor_case(
+        tmp_path, ["Add the coconut to the jaggery."], [[c]], reply, ingredients=("coconut", "jaggery")
+    )
+    assert recipe.steps[0].beginner_wording == "Add the coconut to the jaggery."
+    assert "editor.condition_removed" in codes
+
+
+def test_melted_as_an_adjective_still_gets_the_melt_step(tmp_path):
+    mix = _claim("c1", "S2", "add", [("ingredient", "nariyal", "coconut"), ("destination", "gud", "jaggery")])
+    melted = _claim("c9", "S1", "melt", [("ingredient", "gud", "jaggery")], text="गुड़ पिघला")
+    recipe, _, _ = _editor_case(
+        tmp_path,
+        ["Add the coconut to the melted jaggery."],
+        [[mix]],
+        None,
+        extra_claims=[melted],
+        ingredients=("coconut", "jaggery"),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Melt the jaggery, then add the coconut to the melted jaggery."
+    ]
