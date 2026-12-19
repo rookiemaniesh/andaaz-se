@@ -268,12 +268,51 @@ def build_request(
     )
 
 
+MELTING = {"jaggery", "gur", "ghee", "butter", "sugar", "chocolate", "batasha"}
+_MELT_WORDS = re.compile(
+    r"पिघ|pighl|pighal|\bmelt|मेल्ट|गल(?:ा|ाना|ाने|ाओ|ाएं|ेगा|ेगी|\s)|\bgal(?:a|na|ne|ao)\b", re.I
+)
+_IT = re.compile(r"\bit\b", re.I)
+
+
+def _objects(c: Claim) -> list[str]:
+    return [
+        (x.normalized or x.text).strip().lower()
+        for x in c.arguments
+        if x.role in {"ingredient", "mixture", "portion"} and (x.normalized or x.text)
+    ]
+
+
+def resolve_pronoun(
+    es: EditedStep, drafts: dict[str, _Draft], pool: dict[str, Claim], allowed: set[str]
+) -> tuple[EditedStep, str | None]:
+    """ "melt it" → "melt the jaggery" when the cited claims make the listed ingredient unambiguous
+    (a melting verb prefers the one ingredient that melts); otherwise the text is left for the checks."""
+    if not _IT.search(es.text):
+        return es, None
+    cited = [
+        c for s in es.sources for c in (drafts[s].claims if s in drafts else [pool[s]] if s in pool else [])
+    ]
+    names = list(dict.fromkeys(o for c in cited for o in _objects(c) if o in allowed))
+    if len(names) > 1 and re.search(r"\bmelt", es.text, re.I):
+        names = [n for n in names if n in MELTING]
+    if len(names) != 1:
+        return es, None
+    text = _IT.sub(f"the {names[0]}", es.text)
+    return EditedStep(text=text, sources=es.sources), f"'it' read as '{names[0]}' from the cited claims"
+
+
 @dataclass
 class _Item:
     text: str
     drafts: list[_Draft]
     claims: list[Claim]
     edited: bool
+
+
+def _word_before(text: str, key: str) -> str:
+    words = re.findall(r"[\w\[\]]+", text[: text.find(key)])
+    return words[-1].lower() if words else ""
 
 
 def verify_step(
@@ -295,6 +334,14 @@ def verify_step(
     used = _PLACEHOLDER.findall(text)
     if any(k not in own for k in used) or len(used) != len(set(used)):
         return False, "placeholder not from a cited draft"
+    for d in cited:  # a note in brackets stays on the word it qualifies ("the sugar (a little)")
+        for key, held in d.holders.items():
+            if (
+                held.startswith("(")
+                and key in text
+                and _word_before(text, key) != _word_before(d.masked, key)
+            ):
+                return False, "bracketed note moved off its word"
     bare = _PLACEHOLDER.sub(" ", text)
     source_text = " ".join(_PLACEHOLDER.sub(" ", d.masked) for d in cited)
     have = sorted(m.group(0).lower() for m in _NUMBER.finditer(source_text))
@@ -323,6 +370,78 @@ def verify_step(
         if not named or not named & from_sources:
             return False, "added step does not name its claim's food"
     return True, "ok"
+
+
+def melt_steps(items: list[_Item], recipe: RecipeOutput, claims: ClaimSet, allowed: set[str]):
+    """A melting ingredient that is used, with the cook saying it melts ("gud pighla"), gets its own
+    "Melt the …" step citing that claim. Never without such a claim."""
+    out: list[tuple[_Item, str]] = []
+    said = " ".join(it.text.lower() for it in items)
+    for line in recipe.ingredients:
+        name = line.name.lower()
+        if name not in MELTING or not re.search(rf"\b{re.escape(name)}\b", said):
+            continue
+        if re.search(rf"\bmelt\w*\b[^.]*\b{re.escape(name)}\b|\b{re.escape(name)}\b[^.]*\bmelt", said):
+            continue
+        terms = {name, *(t.lower() for t in line.raw_terms)}
+        support = [
+            c
+            for c in claims.claims
+            if c.modality.value not in {"negated", "prohibited"}
+            and _MELT_WORDS.search(f"{c.original_text} {c.predicate or ''}")
+            and (
+                set(_objects(c)) & terms
+                or any(t in c.original_text.lower() for t in terms if not t.isascii())
+            )
+        ]
+        if support:
+            c = support[0]
+            out.append((_Item(f"Melt the {name}.", [], [c], False), f"'Melt the {name}' from claim {c.id}"))
+    return out
+
+
+_PARTICLES = {"down", "up", "out", "off", "well", "again", "through", "over"}
+_NO_MERGE_VERBS = {"add", "pour", "put", "sprinkle", "use", "mix", "take", "transfer"}
+
+
+def _verb_object(text: str) -> tuple[str, str]:
+    words = re.sub(r"[.!]+$", "", text.strip()).split()
+    if not words:
+        return "", ""
+    rest = [w.lower() for w in words[1:] if w.lower() not in _PARTICLES and w.lower() not in {"the", "a"}]
+    return words[0].lower(), " ".join(rest)
+
+
+def merge_adjacent(items: list[_Item]) -> tuple[list[_Item], list[str]]:
+    """Neighbouring steps with the same verb on the same object are one step: "Cook the mixture." +
+    "Cook down the mixture." → "Cook down the mixture." Never across a prohibition, an addition or a
+    different stop condition (any extra words, such as "until …", keep the steps apart)."""
+    out: list[_Item] = []
+    notes: list[str] = []
+    for it in items:
+        prev = out[-1] if out else None
+        if prev is not None:
+            v1, o1 = _verb_object(prev.text)
+            v2, o2 = _verb_object(it.text)
+            negated = any(_NEGATION.search(x.text) or any(d.negated for d in x.drafts) for x in (prev, it))
+            stops = {
+                json.dumps(d.step.stop_condition.model_dump(mode="json"), sort_keys=True)
+                for x in (prev, it)
+                for d in x.drafts
+                if d.step.stop_condition is not None
+            }
+            if v1 and v1 == v2 and o1 == o2 and v1 not in _NO_MERGE_VERBS and not negated and len(stops) <= 1:
+                keep = it.text if len(it.text) > len(prev.text) else prev.text
+                notes.append(f"'{prev.text}' + '{it.text}' → '{keep}'")
+                out[-1] = _Item(
+                    keep,
+                    prev.drafts + [d for d in it.drafts if d not in prev.drafts],
+                    prev.claims + [c for c in it.claims if c not in prev.claims],
+                    prev.edited or it.edited,
+                )
+                continue
+        out.append(it)
+    return out, notes
 
 
 def _merge_steps(rid: str, n: int, item: _Item, recording: RecordingInput, graph: ActionGraph) -> RecipeStep:
@@ -436,6 +555,9 @@ def run_editor(
     if result is not None:
         placed: set[str] = set()
         for es in result.steps:
+            es, how = resolve_pronoun(es, by_did, pool, allowed)
+            if how:
+                diags.append(_diag("editor.pronoun_resolved", Severity.info, how, es.sources))
             ok, why = verify_step(es, by_did, pool, allowed, vocabulary)
             keys = _PLACEHOLDER.findall(es.text)
             if ok and placed & set(keys):
@@ -497,6 +619,10 @@ def run_editor(
             )
         items.append(_Item(d.masked, [d], [], False))
 
+    for it, how in melt_steps(items, recipe, claims, allowed):
+        items.append(it)
+        diags.append(_diag("editor.melt_added", Severity.info, how, [c.id for c in it.claims]))
+
     # order: by the earliest draft each item cites; claim-only items by time among the drafts
     def anchor(it: _Item) -> tuple:
         if it.drafts:
@@ -525,6 +651,10 @@ def run_editor(
         k += 1
     if swapped:
         diags.append(_diag("editor.reordered", Severity.info, f"{swapped} neighbouring step pair(s) swapped"))
+
+    final, merged = merge_adjacent(final)
+    for how in merged:
+        diags.append(_diag("editor.adjacent_merged", Severity.info, how))
 
     rid = recording.recording_id
     new_steps: list[RecipeStep] = []
