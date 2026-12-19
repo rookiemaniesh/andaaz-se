@@ -19,11 +19,12 @@ never invented claims.
 from __future__ import annotations
 
 import json
+import os
 import re
 import unicodedata
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from difflib import SequenceMatcher
 from typing import Literal
@@ -583,6 +584,62 @@ def _numbers_in(q: XQuantity) -> list[Decimal]:
     return vals
 
 
+KITCHEN_MEASURES = {
+    "spoon",
+    "spoonful",
+    "tablespoon",
+    "teaspoon",
+    "tbsp",
+    "tsp",
+    "chamach",
+    "chammach",
+    "cup",
+    "katori",
+    "bowl",
+    "glass",
+    "pinch",
+    "chutki",
+    "fistful",
+    "handful",
+    "mutthi",
+    "ladle",
+    "karchi",
+    "piece",
+    "tukda",
+    "slice",
+    "packet",
+    "pack",
+    "scoop",
+    "drop",
+    "bunch",
+    "clove",
+    "pod",
+    "stick",
+    "can",
+    "tin",
+    "jar",
+    "plate",
+    "bottle",
+    "mug",
+    "vati",
+    "small",
+    "medium",
+    "large",
+    "whole",
+    "half",
+    "leaf",
+    "sachet",
+}
+
+
+def _kitchen_measure(unit: str) -> bool:
+    """A household count measures something only in a vessel, utensil or piece (Devanagari kept)."""
+    if not unit.isascii():
+        return True
+    words = re.findall(r"[a-z]+", unit.lower())
+    return any(w in KITCHEN_MEASURES or w.rstrip("s") in KITCHEN_MEASURES for w in words)
+
+
 def convert_quantity(q: XQuantity, sources: list[str], quoted: str) -> tuple[object, list[str], list[str]]:
     """Return (Quantity, diagnostic codes, unsupported-conversion notes)."""
     codes: list[str] = []
@@ -633,6 +690,11 @@ def convert_quantity(q: XQuantity, sources: list[str], quoted: str) -> tuple[obj
         return QLowerBound(value=q.value, unit=q.unit, sources=sources), codes, notes
     if k == "upper_bound" and need(q.value, q.unit):
         return QUpperBound(value=q.value, unit=q.unit, sources=sources), codes, notes
+    if k == "household_count" and need(q.value, q.unit) and not _kitchen_measure(q.unit):
+        # "1 load of papaya": a count of something that is not a vessel or piece measures nothing
+        codes.append("extraction.unit_not_a_measure")
+        notes.append(f"{q.unit!r} is not a kitchen measure; the amount is left unstated")
+        return QQualitative(phrase=q.phrase or quoted[:40], sources=sources), codes, notes
     if k == "household_count" and need(q.value, q.unit):
         return (
             QHouseholdCount(value=q.value, unit=q.unit, fill=q.fill, qualifier=q.qualifier, sources=sources),
@@ -883,12 +945,22 @@ def _diag(code: str, sev: Severity, msg: str, ids: list[str]) -> Diagnostic:
     return Diagnostic(code=code, severity=sev, message=msg, ids=ids, stage=Stage.extraction)
 
 
-def _run_chunk(ctx: RunContext, recording: RecordingInput, chunk: Chunk, n_chunks: int, depth: int = 0):
-    """One chunk, salvaging valid claims; a failed or truncated chunk is split in half once."""
+def _run_chunk(
+    ctx: RunContext, recording: RecordingInput, chunk: Chunk, n_chunks: int, depth: int = 0, sample: int = 0
+):
+    """One chunk, salvaging valid claims; a failed or truncated chunk is split in half once.
+    ``sample`` > 0 is an independent extra reading for self-consistency voting (never split)."""
     from andaaz.structured_items import complete_items
 
     ids = [ev.id for ev in chunk.focus]
     request = build_request(recording, chunk, n_chunks)
+    if sample:
+        request = replace(
+            request,
+            user_text=request.user_text + f"\n\n(Independent reading {sample + 1}.)",
+            temperature=SAMPLE_TEMPERATURE,
+        )
+        depth = max(depth, 1)
     try:
         res = complete_items(ctx.model, request, XClaimSet)
     except ModelError as exc:
@@ -951,6 +1023,115 @@ def _run_chunk(ctx: RunContext, recording: RecordingInput, chunk: Chunk, n_chunk
     )
 
 
+SAMPLE_TEMPERATURE = 0.4
+
+
+def extraction_samples() -> int:
+    """Independent readings per chunk (``ANDAAZ_EXTRACTION_SAMPLES``, default 3; 1 turns voting off)."""
+    try:
+        return max(1, min(5, int(os.environ.get("ANDAAZ_EXTRACTION_SAMPLES", "3"))))
+    except ValueError:
+        return 3
+
+
+_NUMERIC = {"exact", "approximate", "range", "household_count"}
+
+
+def _features(b: _Built) -> tuple[set[str], str, str, frozenset]:
+    c = b.claim
+    objs = frozenset(
+        (x.normalized or x.text).strip().lower()
+        for x in c.arguments
+        if x.role in {"ingredient", "portion", "mixture"} and not x.referring and (x.normalized or x.text)
+    )
+    return {s.evidence_id for s in c.sources}, c.kind.value, (c.predicate or "").strip().lower(), objs
+
+
+def _agree(a: _Built, b: _Built) -> bool:
+    ea, ka, pa, oa = _features(a)
+    eb, kb, pb, ob = _features(b)
+    if not (ea & eb) or ka != kb:
+        return False
+    return pa == pb or bool(oa & ob) or (not oa and not ob and not pa and not pb)
+
+
+def _majority(values: list, default):
+    counts: dict[str, list] = {}
+    for v in values:
+        counts.setdefault(json.dumps(v, sort_keys=True, default=str), []).append(v)
+    best = max(counts.values(), key=len)
+    return best[0] if len(best) >= 2 else default
+
+
+def vote_claims(samples: list[list[_Built]]) -> tuple[list[_Built], list[Diagnostic]]:
+    """Keep what independent readings agree on: a claim found by at least 2 of 3 readings (by span
+    overlap plus kind and verb or object), with object, quantity and status voted across them. A claim
+    from one reading survives only with an exact number or a prohibition the others missed."""
+    n = len(samples)
+    if n <= 1:
+        return (samples[0] if samples else []), []
+    need = 2 if n >= 3 else 1
+    clusters: list[list[tuple[int, _Built]]] = []
+    for k, built in enumerate(samples):
+        for b in built:
+            home = next((cl for cl in clusters if all(j != k for j, _ in cl) and _agree(cl[0][1], b)), None)
+            if home is None:
+                clusters.append([(k, b)])
+            else:
+                home.append((k, b))
+    kept: list[_Built] = []
+    diags: list[Diagnostic] = []
+    for cl in clusters:
+        rep_b = cl[0][1]
+        c = rep_b.claim
+        if len(cl) >= need:
+            members = [b.claim for _, b in cl]
+            if len(cl) >= 2:
+                q = _majority(
+                    [m.quantity.model_dump(mode="json") if m.quantity else None for m in members], "keep"
+                )
+                if q != "keep":
+                    src = next(
+                        m
+                        for m in members
+                        if (m.quantity.model_dump(mode="json") if m.quantity else None) == q
+                    )
+                    c.quantity = src.quantity
+                mod = _majority([m.modality.value for m in members], None)
+                if mod and mod != c.modality.value:
+                    c.modality = next(m.modality for m in members if m.modality.value == mod)
+                objs = _majority([sorted(_features(b)[3]) for _, b in cl], None)
+                if objs is not None and sorted(_features(rep_b)[3]) != objs:
+                    donor = next(b for _, b in cl if sorted(_features(b)[3]) == objs)
+                    c.arguments = donor.claim.arguments
+            kept.append(rep_b)
+            continue
+        numeric = c.quantity is not None and c.quantity.kind in _NUMERIC
+        offered = c.modality in {Modality.optional, Modality.conditional} and any(
+            x.role == "ingredient" for x in c.arguments
+        )
+        if numeric or c.kind == ClaimKind.prohibition or offered:
+            kept.append(rep_b)
+            diags.append(
+                _diag(
+                    "extraction.vote_single_kept",
+                    Severity.info,
+                    "found by one reading only; kept for its number, prohibition or optional ingredient",
+                    [s.evidence_id for s in c.sources],
+                )
+            )
+            continue
+        diags.append(
+            _diag(
+                "extraction.vote_dropped",
+                Severity.info,
+                f"found by {len(cl)} of {n} readings: '{c.original_text[:60]}'",
+                [s.evidence_id for s in c.sources],
+            )
+        )
+    return kept, diags
+
+
 def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[ClaimSet]:
     if ctx.model is None:
         raise ModelError("extract_claims needs a model client (FixtureClient in offline mode)")
@@ -965,17 +1146,61 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
     work = [c for c in chunks if c.focus]
     # clients answering from an ordered queue (tests) declare parallel_safe = False
     workers = min(MAX_PARALLEL, max(1, len(work))) if getattr(ctx.model, "parallel_safe", True) else 1
-    with ThreadPoolExecutor(max_workers=workers) as pool:
-        outcomes = list(pool.map(lambda c: _run_chunk(ctx, recording, c, len(chunks)), work))
-    for chunk, (parts, d, ids, failed_ids) in zip(work, outcomes, strict=True):
-        diags += d
-        model_ids |= ids
-        failed += failed_ids
-        for part, parsed in parts:
-            built, questions, d2 = _convert_chunk(recording, part, parsed)
-            diags += d2
-            all_built += [(chunk.index, b) for b in built]
-            raw_questions += [(chunk.index, q) for q in questions]
+    n_samples = extraction_samples() if getattr(ctx.model, "parallel_safe", True) else 1
+    jobs = [(c, k) for c in work for k in range(n_samples)]
+    with ThreadPoolExecutor(
+        max_workers=workers if n_samples == 1 else min(MAX_PARALLEL * 2, len(jobs))
+    ) as pool:
+        results = list(pool.map(lambda j: _run_chunk(ctx, recording, j[0], len(chunks), sample=j[1]), jobs))
+    by_chunk: dict[int, list] = {}
+    for (chunk, k), res in zip(jobs, results, strict=True):
+        by_chunk.setdefault(chunk.index, []).append((k, res))
+    readings_used: list[int] = []
+    for chunk in work:
+        readings: list[list[_Built]] = []
+        failed_diags: list[Diagnostic] = []
+        first_ok = None
+        for k, (parts, d, ids, failed_ids) in by_chunk[chunk.index]:
+            if failed_ids:
+                if k == 0:
+                    failed_diags = d  # reported only if no other reading of this chunk succeeds
+                continue  # a missing extra reading (e.g. offline fixtures) only weakens the vote
+            if first_ok is None:
+                diags += d
+            model_ids |= ids
+            if failed_ids:
+                continue
+            built_k: list[_Built] = []
+            for part, parsed in parts:
+                built, questions, d2 = _convert_chunk(recording, part, parsed)
+                if first_ok is None or k == first_ok:
+                    diags += d2
+                    raw_questions += [(chunk.index, q) for q in questions]
+                for b in built:
+                    if k:
+                        b.local_id = f"s{k}.{b.local_id}"
+                        b.corrects_local = f"s{k}.{b.corrects_local}" if b.corrects_local else None
+                built_k += built
+            if first_ok is None:
+                first_ok = k
+            readings.append(built_k)
+        if not readings:
+            diags += failed_diags
+            failed += by_chunk[chunk.index][0][1][3]
+            continue
+        readings_used.append(len(readings))
+        voted, dv = vote_claims(readings)
+        diags += dv
+        all_built += [(chunk.index, b) for b in voted]
+    if n_samples > 1:
+        diags.append(
+            _diag(
+                "extraction.self_consistency",
+                Severity.info,
+                f"{n_samples} readings per chunk; readings available per chunk: {readings_used}",
+                [],
+            )
+        )
 
     # Stable IDs and cross-chunk deduplication (same span + same content = same claim).
     builts = [b for _, b in all_built]

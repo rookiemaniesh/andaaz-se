@@ -1,0 +1,342 @@
+"""Short synthetic regressions for self-consistency extraction, video-time ordering, the verified
+editor pass and ingredient-line amounts."""
+
+from decimal import Decimal
+from types import SimpleNamespace
+
+from andaaz.editor import dedupe_prohibitions, run_editor
+from andaaz.extraction import XQuantity, _Built, convert_quantity, vote_claims
+from andaaz.render import _said_amount, _time_order
+from andaaz.schemas import (
+    Action,
+    ActionGraph,
+    Argument,
+    Claim,
+    ClaimContext,
+    ClaimKind,
+    ClaimSet,
+    Entity,
+    IngredientLine,
+    Modality,
+    QHouseholdCount,
+    QUnknown,
+    RecipeOutput,
+    RecipeStep,
+    SourceSpan,
+)
+from tests.understanding.helpers import CannedClient, make_ctx, speech_recording
+
+
+def _claim(
+    cid,
+    span,
+    predicate,
+    args,
+    kind=ClaimKind.action_mention,
+    modality=Modality.reported_completed,
+    text="synthetic",
+    quantity=None,
+):
+    return Claim(
+        id=cid,
+        sources=[SourceSpan(evidence_id=span)],
+        original_text=text,
+        context=ClaimContext.current_batch,
+        kind=kind,
+        modality=modality,
+        predicate=predicate,
+        arguments=[Argument(role=r, text=t, normalized=n) for r, t, n in args],
+        quantity=quantity,
+    )
+
+
+def _built(c: Claim) -> _Built:
+    return _Built(claim=c, local_id=c.id, corrects_local=None, sort_key=(c.sources[0].evidence_id,))
+
+
+# ---- self-consistency voting ----------------------------------------------------------------------
+
+
+def test_two_readings_out_of_three_keep_a_claim_and_vote_its_object():
+    # "grind the seed": one reading attaches the wrong object; the other two say papaya
+    papaya = _claim("a", "S3", "grind", [("ingredient", "papita", "papaya")])
+    seed = _claim("b", "S3", "grind", [("ingredient", "beej", "seed")])
+    kept, _ = vote_claims([[_built(seed)], [_built(papaya)], [_built(papaya.model_copy(deep=True))]])
+    assert len(kept) == 1
+    assert [a.normalized for a in kept[0].claim.arguments] == ["papaya"]
+
+
+def test_a_claim_from_one_reading_is_dropped_unless_it_carries_a_number_rule_or_option():
+    lone = _claim("a", "S1", "dissolve", [("mixture", "mixture", "mixture")])
+    rule = _claim(
+        "b",
+        "S2",
+        "add",
+        [("ingredient", "chini", "sugar")],
+        kind=ClaimKind.prohibition,
+        modality=Modality.prohibited,
+    )
+    sugar = _claim(
+        "c",
+        "S4",
+        "add",
+        [("ingredient", "chini", "sugar")],
+        kind=ClaimKind.instruction,
+        modality=Modality.optional,
+    )
+    kept, diags = vote_claims([[_built(lone), _built(rule), _built(sugar)], [], []])
+    assert {b.claim.id for b in kept} == {"b", "c"}  # optional sugar survives on one reading
+    assert any(d.code == "extraction.vote_dropped" for d in diags)
+
+
+def test_a_load_is_not_a_kitchen_measure():
+    q, codes, _ = convert_quantity(
+        XQuantity(kind="household_count", phrase="ek load", value=Decimal(1), unit="load"), ["S1"], "ek load"
+    )
+    assert q.kind == "qualitative" and "extraction.unit_not_a_measure" in codes
+    q, _, _ = convert_quantity(
+        XQuantity(kind="household_count", phrase="ek chammach", value=Decimal(1), unit="spoonful"),
+        ["S1"],
+        "ek chammach",
+    )
+    assert q.kind == "household_count"
+
+
+# ---- video-time ordering ---------------------------------------------------------------------------
+
+
+def test_steps_follow_video_time_and_coating_follows_shaping():
+    ev = {f"S{i}": SimpleNamespace(start_ms=i * 1000) for i in range(1, 5)}
+    claims = {
+        "c1": _claim("c1", "S1", "grate", [("ingredient", "nariyal", "coconut")]),
+        "c2": _claim("c2", "S2", "coat", [("ingredient", "nariyal", "coconut")]),
+        "c3": _claim("c3", "S3", "shape", [("other", "laddoo", "balls")]),
+        "c4": _claim("c4", "S4", "melt", [("ingredient", "gud", "jaggery")]),
+    }
+    acts = [  # the model's own display order is reversed; time must win
+        Action(
+            id=f"a{i}",
+            predicate=claims[f"c{i}"].predicate,
+            claim_ids=[f"c{i}"],
+            execution_status="reported_completed",
+            display_order=10 - i,
+        )
+        for i in (1, 2, 3, 4)
+    ]
+    order = [a.id for a in _time_order(acts, claims, ev)]
+    assert order == ["a1", "a3", "a2", "a4"]
+
+
+# ---- editor ----------------------------------------------------------------------------------------
+
+
+def _editor_case(
+    tmp_path, texts, step_claims, editor_reply, extra_claims=(), ingredients=("papaya",), statuses=None
+):
+    rec = speech_recording(*[f"line {i}" for i in range(1, 8)])
+    claims = [c for cs in step_claims for c in cs] + list(extra_claims)
+    actions, steps = [], []
+    for i, (text, cs) in enumerate(zip(texts, step_claims, strict=True), 1):
+        status = (statuses or {}).get(i, "required")
+        if status != "prohibited":
+            actions.append(
+                Action(
+                    id=f"a{i}",
+                    predicate="x",
+                    claim_ids=[c.id for c in cs],
+                    execution_status="reported_completed",
+                )
+            )
+        steps.append(
+            RecipeStep(
+                id=f"t-01:step:{i}",
+                order=i,
+                beginner_wording=text,
+                status=status,
+                action_ids=[f"a{i}"] if status != "prohibited" else [],
+                original_wording=[{"evidence_id": c.sources[0].evidence_id, "text": "x"} for c in cs],
+            )
+        )
+    recipe = RecipeOutput(
+        recording_id="t-01",
+        steps=steps,
+        ingredients=[
+            IngredientLine(batch_id=f"b{i}", name=n, total=QUnknown(), display="?", provenance="spoken")
+            for i, n in enumerate(ingredients)
+        ],
+    )
+    graph = ActionGraph(
+        recording_id="t-01",
+        actions=actions,
+        entities=[Entity(id="b0", kind="ingredient_batch", label=ingredients[0])],
+    )
+    client = CannedClient({"render": [editor_reply]} if editor_reply is not None else {})
+    diags = run_editor(make_ctx(tmp_path, client, "t-01"), rec, ClaimSet(claims=claims), graph, recipe)
+    return recipe, {d.code: d for d in diags}, diags
+
+
+def test_editor_fixes_the_verb_and_drops_a_repeated_rule(tmp_path):
+    scoop = _claim("c1", "S1", "remove", [("ingredient", "beej", "seeds")], text="beej nikaal do")
+    no1 = _claim("c2", "S2", "add", [("ingredient", "chini", "sugar")], kind=ClaimKind.prohibition)
+    no2 = _claim("c3", "S5", "add", [("ingredient", "chini", "sugar")], kind=ClaimKind.prohibition)
+    reply = {
+        "steps": [
+            {"text": "Scoop out the seeds and the soft middle.", "sources": ["D1"]},
+            {"text": "Do not add sugar.", "sources": ["D2"]},
+        ]
+    }
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        ["Peel the seeds and the soft middle.", "Do not add the sugar.", "Do not add the sugar."],
+        [[scoop], [no1], [no2]],
+        reply,
+        statuses={2: "prohibited", 3: "prohibited"},
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Scoop out the seeds and the soft middle.",
+        "Do not add sugar.",
+    ]
+    assert "editor.duplicate_prohibition" in codes and recipe.steps[1].status == "prohibited"
+
+
+def test_editor_never_drops_a_protected_amount_ghee_step_survives(tmp_path):
+    ghee = _claim("c1", "S2", "add", [("ingredient", "ghee", "ghee")])
+    melt = _claim("c2", "S1", "add", [("ingredient", "gud", "jaggery")])
+    reply = {
+        "steps": [{"text": "Add the jaggery.", "sources": ["D1"]}],
+        "dropped": [{"id": "D2", "reason": "x"}],
+    }
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        ["Add the jaggery.", "Add about 1 spoonful of ghee (spoon size unknown)."],
+        [[melt], [ghee]],
+        reply,
+        ingredients=("jaggery", "ghee"),
+    )
+    texts = [s.beginner_wording for s in recipe.steps]
+    assert texts == ["Add the jaggery.", "Add about 1 spoonful of ghee (spoon size unknown)."]
+    assert "editor.fallback" in codes
+
+
+def test_editor_adds_the_jaggery_melt_only_when_a_claim_says_it(tmp_path):
+    add = _claim("c1", "S1", "add", [("ingredient", "gud", "jaggery")])
+    melted = _claim(
+        "c9", "S2", "melt", [("ingredient", "gud", "jaggery")], text="gud pighla", kind=ClaimKind.outcome
+    )
+    shape = _claim("c2", "S3", "shape", [("other", "laddoo", "balls")])
+    reply = {
+        "steps": [
+            {"text": "Add the jaggery.", "sources": ["D1"]},
+            {"text": "Melt the jaggery.", "sources": ["c9"]},
+            {"text": "Fry the cashews.", "sources": ["c9"]},  # unsupported: rejected
+            {"text": "Shape the mixture into balls.", "sources": ["D2"]},
+        ]
+    }
+    recipe, codes, diags = _editor_case(
+        tmp_path,
+        ["Add the jaggery.", "Shape the mixture into balls."],
+        [[add], [shape]],
+        reply,
+        extra_claims=[melted],
+        ingredients=("jaggery", "coconut"),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Add the jaggery.",
+        "Melt the jaggery.",
+        "Shape the mixture into balls.",
+    ]
+    assert recipe.steps[1].field_evidence["editor_claim"] == ["S2"]
+    assert any(d.code == "editor.step_rejected" and "cashews" in d.message for d in diags)
+
+
+def test_editor_rejects_new_amounts_ingredients_and_lost_prohibitions(tmp_path):
+    a = _claim("c1", "S1", "grind", [("ingredient", "papita", "papaya")])
+    b = _claim("c2", "S2", "add", [("ingredient", "paani", "water")], kind=ClaimKind.prohibition)
+    reply = {
+        "steps": [
+            {"text": "Grind 2 cups of papaya with sugar.", "sources": ["D1"]},
+            {"text": "Add water.", "sources": ["D2"]},
+        ]
+    }
+    recipe, codes, _ = _editor_case(
+        tmp_path, ["Grind the papaya.", "Do not add water."], [[a], [b]], reply, statuses={2: "prohibited"}
+    )
+    assert [s.beginner_wording for s in recipe.steps] == ["Grind the papaya.", "Do not add water."]
+    assert "editor.step_rejected" in codes
+
+
+def test_without_a_model_the_drafts_stand_and_rules_are_deduplicated(tmp_path):
+    c = _claim("c1", "S1", "add", [("ingredient", "chini", "sugar")], kind=ClaimKind.prohibition)
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        ["Do not add sugar.", "Do not add the sugar."],
+        [[c], [c.model_copy(update={"id": "c2"})]],
+        None,
+        statuses={1: "prohibited", 2: "prohibited"},
+    )
+    assert [s.beginner_wording for s in recipe.steps] == ["Do not add sugar."]
+    assert "editor.failed" in codes
+
+
+def test_dedupe_ignores_rules_with_amounts():
+    d = [
+        SimpleNamespace(did="D1", masked="Do not add [[Q1]] sugar.", negated=True, holders={"[[Q1]]": "2"}),
+        SimpleNamespace(did="D2", masked="Do not add [[Q2]] sugar.", negated=True, holders={"[[Q2]]": "3"}),
+    ]
+    keep, gone = dedupe_prohibitions(d)
+    assert len(keep) == 2 and not gone
+
+
+# ---- ingredient-line amounts -----------------------------------------------------------------------
+
+
+def test_the_spoken_amount_reaches_the_ingredient_line():
+    q = QHouseholdCount(value=Decimal(1), unit="spoonful", qualifier="about", sources=["S1"])
+    ghee = _claim("c1", "S1", "add", [("ingredient", "ghee", "ghee")], quantity=q)
+    other = _claim("c2", "S2", "add", [("ingredient", "gud", "jaggery")])
+    assert _said_amount(["ghee"], [ghee, other], set()) == q
+    assert _said_amount(["jaggery"], [ghee, other], set()) is None
+
+
+def test_editor_may_swap_neighbours_but_not_coat_before_shaping(tmp_path):
+    cs = [_claim(f"c{i}", f"S{i}", "x", [("ingredient", "nariyal", "coconut")]) for i in range(1, 5)]
+    reply = {
+        "steps": [
+            {"text": "Crush the coconut.", "sources": ["D2"]},
+            {"text": "Add the coconut.", "sources": ["D1"]},
+            {"text": "Roll the balls in the coconut.", "sources": ["D4"]},
+            {"text": "Shape the mixture into balls.", "sources": ["D3"]},
+        ]
+    }
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        [
+            "Add the coconut.",
+            "Crush the coconut.",
+            "Shape the mixture into balls.",
+            "Roll the balls in the coconut.",
+        ],
+        [[c] for c in cs],
+        reply,
+        ingredients=("coconut",),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Crush the coconut.",
+        "Add the coconut.",
+        "Shape the mixture into balls.",
+        "Roll the balls in the coconut.",
+    ]
+    assert "editor.reordered" in codes
+
+
+def test_where_something_sits_is_not_an_ingredient_name():
+    from andaaz.curation import is_participle
+
+    assert is_participle("stuck in jar") and is_participle("left in the pan")
+    assert not is_participle("rice flour") and not is_participle("custard powder milk")
+
+
+def test_a_place_phrase_is_not_a_step_object():
+    from andaaz.render import _tidy_objects
+
+    assert _tidy_objects(["the stuck in jar", "the sugar"]) == ["the sugar"]

@@ -142,6 +142,8 @@ def is_dish(label: str, dish_words: set[str]) -> bool:
 
 IDLE_VERBS = {"go", "come", "see", "look", "watch", "show", "tell", "say", "start", "begin", "let's go"}
 CONNECTOR_WORDS = {"with", "and", "plus", "mixed", "in", "of"}
+PLACE_WORDS = {"in", "on", "inside", "from", "at", "to", "into", "onto"}
+IRREGULAR_PARTICIPLES = {"stuck", "left", "kept", "put", "held", "spilt", "spilled", "lying"}
 CLAUSE_WORDS = {"है", "हैं", "हुआ", "हुई", "हुए", "था", "थी", "थे", "रहा", "रही", "रहे", "जो", "जितना"}
 
 
@@ -153,6 +155,10 @@ def is_participle(label: str) -> bool:
         return True
     if CLAUSE_WORDS & set(toks):  # "जो भी जार में लगा हुआ है": a clause, not a name
         return True
+    if len(toks) >= 2 and toks[0].isascii() and toks[1] in PLACE_WORDS and (
+        toks[0].endswith(("ed", "ing")) or toks[0] in IRREGULAR_PARTICIPLES
+    ):
+        return True  # "stuck in jar", "left in the pan": where something is, not what it is
     return len(toks) == 1 and toks[0].isascii() and toks[0].endswith("ed") and toks[0] not in {"seed"}
 
 
