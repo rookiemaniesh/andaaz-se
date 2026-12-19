@@ -50,8 +50,13 @@ def discover_scenes(ctx, manifest, index, *, model_id=None, save=True):
     return art
 
 
-def run_text_pipeline(ctx, recording, associations=None, *, wording_pass=False, align=True):
+WIRED: dict = {}  # what the understand handler handed the text pipeline
+
+
+def run_text_pipeline(ctx, recording, associations=None, *, wording_pass=False, align=True, manifest=None,
+                      frame_index=None):
     assert align and any(e.kind == "observation" for e in recording.evidence)
+    WIRED.update(manifest=manifest, frame_index=frame_index)
     recipe = RecipeOutput(recording_id=ctx.recording_id, title=recording.title or "Halwa")
     ctx.store.put_bytes(ctx.run_key("recipe.json"), recipe.model_dump_json().encode(), "application/json")
     return SimpleNamespace(recipe=_art(ctx, Stage.render, recipe), claims=_art(ctx, Stage.extraction,

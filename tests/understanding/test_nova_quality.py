@@ -251,12 +251,17 @@ def test_unresolved_pointer_is_asked_of_the_video(monkeypatch):
 
     monkeypatch.setattr(pointing, "_load_media", lambda ctx: (SimpleNamespace(duration_ms=10_000), None))
     monkeypatch.setattr(inspect_mod, "inspect_interval", fake_inspect)
+    import andaaz.video.ingest as ingest_mod
+
+    monkeypatch.setattr(ingest_mod, "source_path", lambda ctx, manifest: "/dev/null")
     seen, diags = pointing.inspect_pointers(SimpleNamespace(), rec, [c])
     assert len(asked) == 1 and asked[0].candidate_intervals[0].start_ms == 0
     ref = c.arguments[0]
     assert ref.referent.basis == "visual" and ref.referent.observation_id == "VI-1"
     assert ref.normalized is None  # appearance only: never a guessed name
     assert [o.id for o in seen] == ["VI-1"] and diags[0].code == "pointing.resolved_visually"
+    assert diags[-1].code == "pointing.summary"
+    assert diags[-1].message.startswith("asked 1, answered 1, named 0, appearance-only 1, unresolved 0")
 
 
 def test_text_only_runs_skip_the_video():
@@ -268,7 +273,9 @@ def test_text_only_runs_skip_the_video():
     c = _claim("r:c:1", "S1", "add", [("ingredient", "ye", "ye")])
     resolve_referents([c], {"S1": 0}, set())
     seen, _ = pointing.inspect_pointers(SimpleNamespace(offline=True, model=None), rec, [c])
+    seen, diags = pointing.inspect_pointers(SimpleNamespace(offline=True, model=None), rec, [c])
     assert seen == [] and c.arguments[0].referent.basis == "unresolved"
+    assert diags[-1].code == "pointing.summary" and "unresolved 1" in diags[-1].message
 
 
 def test_shapes_of_the_dish_are_not_ingredients():

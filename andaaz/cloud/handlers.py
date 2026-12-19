@@ -276,7 +276,8 @@ def understand(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any
                             "application/json")
         StatusWriter(ctx.store).update(ctx.recording_id, ctx.run_id, status="running",
                                        stage=Stage.extraction, progress=PROGRESS[Stage.extraction])
-        result = resolve("run_text_pipeline")(ctx, recording, align=True)
+        result = resolve("run_text_pipeline")(ctx, recording, align=True,
+                                              manifest=manifest, frame_index=index)
         recipe: RecipeOutput = result.recipe.payload
         return {"artifact": result.keys.get("recipe", ctx.run_key("recipe.json")),
                 "evidence": len(recording.evidence), "claims": len(result.claims.payload.claims),
