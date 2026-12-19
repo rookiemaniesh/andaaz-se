@@ -174,6 +174,9 @@ class BedrockClient:
         }
         if request.system:
             kwargs["system"] = [{"text": request.system}]
+        if "amazon.nova" in model_id and request.temperature == 0:
+            # greedy decoding: temperature 0 alone still samples on Nova; topK=1 makes reruns repeatable
+            kwargs["additionalModelRequestFields"] = {"inferenceConfig": {"topK": 1}}
         if tool:
             kwargs["toolConfig"] = {"tools": [tool], "toolChoice": {"tool": {"name": _TOOL}}}
         start = time.monotonic()

@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Literal
 
+from pydantic import field_validator
+
 from andaaz import numwords
 from andaaz.model import ModelError, ModelRequest
 from andaaz.prompts import load_prompt
@@ -68,6 +70,7 @@ from andaaz.schemas import (
 from andaaz.schemas import Claim as _Claim
 
 PROMPT_NAME = "extraction"
+PROMPT_VERSION = "v2"
 MAX_FOCUS_SPANS = 28
 CONTEXT_OVERLAP = 3
 SILENCE_BOUNDARY_MS = 4000
@@ -77,6 +80,11 @@ QUALIFIER_KINDS = {ClaimKind.condition, ClaimKind.prohibition, ClaimKind.outcome
 
 # Relative-amount encoding shared with Pass 2 (``resolution.bind_relative``).
 REMAINDER_NOTE = "remainder:"
+REMAINDER_CUE = re.compile(
+    r"(?<![\w\u0900-\u097F])(baaki|baki|बाकी|बाक़ी|bacha hua|bachi hui|बचा हुआ|बची हुई|the rest|remaining)"
+    r"(?![\w\u0900-\u097F])",
+    re.I,
+)
 REFERENCE_NOTE = "reference:"
 
 
@@ -90,11 +98,41 @@ class XQuote(Strict):
     quote: str
 
 
+ARGUMENT_ROLES = ("ingredient", "tool", "container", "mixture", "destination", "source", "portion", "other")
+# roles Nova invents, mapped onto the contract; anything else becomes "other" rather than failing a chunk
+ROLE_SYNONYMS = {
+    "object": "ingredient",
+    "food": "ingredient",
+    "item": "ingredient",
+    "material": "ingredient",
+    "theme": "ingredient",
+    "patient": "ingredient",
+    "vessel": "container",
+    "utensil": "tool",
+    "instrument": "tool",
+    "target": "destination",
+    "location": "destination",
+    "goal": "destination",
+    "origin": "source",
+    "part": "portion",
+    "amount": "other",
+    "quantity": "other",
+}
+
+
 class XArgument(Strict):
     role: Literal["ingredient", "tool", "container", "mixture", "destination", "source", "portion", "other"]
     text: str
     normalized: str | None = None
     candidates: list[str] = []
+
+    @field_validator("role", mode="before")
+    @classmethod
+    def _known_role(cls, v):
+        if isinstance(v, str):
+            v = v.strip().lower()
+            return v if v in ARGUMENT_ROLES else ROLE_SYNONYMS.get(v, "other")
+        return v
 
 
 class XQuantity(Strict):
@@ -269,7 +307,7 @@ def evidence_block(items: list[TextEvidence], role: str) -> str:
 
 
 def build_request(recording: RecordingInput, chunk: Chunk, n_chunks: int) -> ModelRequest:
-    prompt = load_prompt(PROMPT_NAME)
+    prompt = load_prompt(PROMPT_NAME, PROMPT_VERSION)
     parts = [
         f"Recording: {recording.recording_id} (language hint: {recording.language_hint or 'unknown'}). "
         f"Chunk {chunk.index + 1} of {n_chunks}.",
@@ -455,12 +493,15 @@ def convert_quantity(q: XQuantity, sources: list[str], quoted: str) -> tuple[obj
 
     k = q.kind
     hedge = hedge_word(quoted)
+    # a romanised hedge ("lagbhag") is kept as said; a Devanagari one reads "about" in English text
+    # (the cook's own words stay in the step's original wording)
+    said = q.qualifier or hedge
+    english = said if said and said.isascii() else ("about" if said else None)
     if hedge and k == "exact":
         k = "approximate"
-        q = q.model_copy(update={"qualifier": q.qualifier or hedge})
         codes.append("extraction.hedged_amount")
-    elif hedge and k == "household_count" and not q.qualifier:
-        q = q.model_copy(update={"qualifier": hedge})
+    if k in {"approximate", "household_count"} and said:
+        q = q.model_copy(update={"qualifier": english})
     metric = numwords.canonical_metric_unit(q.unit)
     if metric is not None and metric != q.unit:
         q = q.model_copy(update={"unit": metric})
@@ -633,6 +674,14 @@ def _convert_chunk(
                 else:
                     diag(code, "quantity downgraded to the quoted phrase", sources)
             unc_notes += notes
+        elif cue := REMAINDER_CUE.search(quoted):
+            # "Baaki aakhir mein": the rest of an earlier amount, even when the model left quantity empty
+            quantity = QRelative(
+                expr=ExprUnresolved(note=f"{REMAINDER_NOTE} {cue.group(0)}"), sources=sources
+            )
+            diag(
+                "extraction.remainder_cue", "remainder word kept as a relative amount", sources, Severity.info
+            )
         cue = None
         if xc.cue is not None:
             cue = SensoryCue(
@@ -813,7 +862,7 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
     questions = _build_questions(claims, raw_questions, local_map)
 
     payload = ClaimSet(claims=claims, questions=questions, failed_spans=failed)
-    prompt = load_prompt(PROMPT_NAME)
+    prompt = load_prompt(PROMPT_NAME, PROMPT_VERSION)
     env = ctx.envelope(
         Stage.extraction, model_id=",".join(sorted(model_ids)) or None, prompt_version=prompt.id
     )

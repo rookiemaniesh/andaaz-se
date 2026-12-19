@@ -279,7 +279,7 @@ def base_phrase(phrase: str) -> str:
 
 
 def _verb(predicate: str) -> str:
-    p = base_phrase(predicate.strip().lower())
+    p = base_phrase(predicate.strip().lower().replace("_", " "))
     return {"saute": "Sauté", "sauté": "Sauté"}.get(p, _cap(p))
 
 
@@ -299,9 +299,33 @@ _GRAMMAR_CHECKS = [
         ),
         "vessel as ingredient",
     ),
-    (re.compile(r"^(Add|Pour|Put|Transfer)\s*\.", re.I), "verb without object"),
+    (re.compile(r"^(Add|Pour|Put|Transfer|Take|Remove|Grind|Crush)\s*\.", re.I), "verb without object"),
+    (re.compile(r"\bthe (everything|all|it|this|these|those)\b", re.I), "article before pronoun"),
     (re.compile(r"\.\.|\s[,.]"), "punctuation"),
 ]
+
+
+_NO_ARTICLE = (
+    "everything",
+    "all ",
+    "contents",
+    "it ",
+    "this ",
+    "these ",
+    "those ",
+    "some ",
+    "the ",
+    "a ",
+    "an ",
+)
+
+
+def noun_phrase(label: str) -> str:
+    """ "the sugar", but "everything in the jar" and "some milk" keep their own determiner."""
+    low = label.lower()
+    return (
+        label if low.startswith(_NO_ARTICLE) or low in {"it", "this", "everything", "all"} else f"the {label}"
+    )
 
 
 def grammar_issues(text: str) -> list[str]:
@@ -727,7 +751,7 @@ def render_recipe(
                 disp += f" ({display_quantity(evaluated)}, derived)"
                 field_evidence[f"derived:{m.id}"] = list(m.amount.sources)
             if m.amount.kind == "unknown":
-                objects.append(f"the {label}")
+                objects.append(noun_phrase(label))
                 unresolved.append(f"Amount of {label} not stated.")
             elif m.amount.kind == "qualitative":
                 objects.append(
@@ -760,17 +784,39 @@ def render_recipe(
             )
             field_evidence[f"quantity:{m.batch_ref}"] = list(m.amount.sources)
         transfer = is_transfer(a.predicate)
+        vessel_in = None
         if not objects:
-            for eid in a.input_entity_ids:
-                ent = entities.get(eid)
-                if ent is None or (transfer and ent.kind.value in {"container", "tool"}):
-                    continue  # a vessel is where things go, never what is added
+            inputs = [entities[e] for e in a.input_entity_ids if e in entities]
+            food = [e for e in inputs if e.kind.value not in {"container", "tool"}]
+            for ent in food or ([] if transfer else inputs):
                 prep = f"{ent.preparation_state} " if ent.preparation_state else ""
-                objects.append(f"the {prep}{ent.label}")
+                objects.append(noun_phrase(f"{prep}{ent.label}"))
+            # a vessel is where things go, never what is added: "Roast the carrot in the pan"
+            vessel_in = next((e.label for e in inputs if e.kind.value == "container"), None) if food else None
         if not objects and transfer:
-            objects += list(dict.fromkeys(f"the {w}" for c in mentions if (w := _ingredient_word(c))))
+            objects += list(dict.fromkeys(noun_phrase(w) for c in mentions if (w := _ingredient_word(c))))
         if not objects and not mentions:
             objects += _visual_objects(a, evidence)
+        if not objects and not transfer and any(x.role == "mixture" for c in mentions for x in c.arguments):
+            objects.append("the mixture")
+        if not objects and not transfer:
+            objects += list(
+                dict.fromkeys(
+                    noun_phrase(x.normalized)
+                    for c in mentions
+                    for x in c.arguments
+                    if x.role in {"container", "tool"}
+                    and x.normalized
+                    and x.normalized.isascii()
+                    and len(x.normalized.split()) <= 3
+                )
+            )[:1]
+        if (
+            not objects
+            and not transfer
+            and any(x.role == "ingredient" for c in mentions for x in c.arguments)
+        ):
+            objects.append("it")  # the cook pointed at it ("ये", "इसको") without naming it
         moved = bool(a.movements) or transfer or (not mentions and bool(objects))
         if not objects and transfer:
             objects.append("the ingredient (not named)")
@@ -779,8 +825,12 @@ def render_recipe(
             objects.append(f"the {entities[a.destination_id].label}")
             moved = False
         sentence = f"{verb} {' and '.join(objects)}" if objects else verb
+        if a.execution_status == ExecutionStatus.negated:
+            sentence = f"Do not {sentence[0].lower()}{sentence[1:]}"
         if a.destination_id and a.destination_id in entities and moved:
             sentence += f" into the {entities[a.destination_id].label}"
+        elif vessel_in and not transfer:
+            sentence += f" in the {vessel_in}"
         if cue is not None:
             cond = _strip_lead(cue.interpretation or cue.phrase, "until")
             sentence += f" until {cond}"
@@ -881,7 +931,13 @@ def render_recipe(
             prev.field_evidence["prohibition"].extend(s.evidence_id for s in c.sources)
             continue
         if host is not None:
-            if sentence not in step_templates[host.id].parts:
+            ing = _ingredient_word(c)
+            restated = (
+                host.status == "prohibited"
+                and ing is not None
+                and ing.lower() in step_templates[host.id].fill().lower()
+            )
+            if sentence not in step_templates[host.id].parts and not restated:
                 step_templates[host.id].add(sentence)
             host.original_wording = _merge_wording(host.original_wording, original_wording([c.id]), ev_time)
             host.field_evidence.setdefault("prohibition", []).extend(s.evidence_id for s in c.sources)
@@ -984,6 +1040,25 @@ def render_recipe(
 
     # ---- open issues --------------------------------------------------------------
     issues: list[OpenIssue] = []
+    # a standing "do not add X" next to a step that adds X is surfaced, never left silently contradictory
+    for st in steps:
+        if st.status != "prohibited" or st.action_ids:
+            continue
+        said = st.beginner_wording.lower()
+        for other in steps:
+            if other.status == "prohibited" or not other.action_ids:
+                continue
+            for name in {labels.get(i.batch_id, "").lower() for i in other.ingredients} - {""}:
+                if f"do not add {name}" in said or f"keep {name} out" in said:
+                    issues.append(
+                        OpenIssue(
+                            id=f"render:contradiction:{st.order}:{other.order}",
+                            subject_id=other.id,
+                            field="execution_status",
+                            description=f"Step {st.order} says not to add {name}, but step "
+                            f"{other.order} adds it; check the clip before following either.",
+                        )
+                    )
     for u in graph.uncertainties:
         issues.append(
             OpenIssue(
@@ -1111,7 +1186,9 @@ def _visual_objects(a: Action, evidence: dict) -> list[str]:
         if ob.ingredient_candidates:
             text += f" (possibly {' or '.join(ob.ingredient_candidates)})"
         out.append(text)
-    return out
+    if len(set(out)) > 1:
+        return ["the mixture"]  # several shifting descriptions: do not guess one of them
+    return [f"the {x}" for x in out[:1]]
 
 
 def _merge_wording(a: list[OriginalWording], b: list[OriginalWording], ev_time) -> list[OriginalWording]:
