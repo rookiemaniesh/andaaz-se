@@ -1769,7 +1769,7 @@ def render_recipe(
             notes.append("Different opening amounts were declared; see open issues.")
         else:
             q = QUnknown(reason="total not stated")
-            display = "total not stated"
+            display = ""  # nothing said: the name alone
             ev_ids = list(ent.sources)
         for a in ordered:
             for m in a.movements:
@@ -1834,7 +1834,7 @@ def render_recipe(
                 total=QUnknown(reason="total not stated"),
                 display=(f"{shown} (optional)" if shown else "(optional)")
                 if optional
-                else (shown or "total not stated"),
+                else (shown or ""),
                 provenance="spoken",
                 evidence_ids=[s.evidence_id for s in c.sources],
                 notes=["named by the cook; no step shows how much"]
@@ -1860,7 +1860,7 @@ def render_recipe(
                 batch_id=f"{recording.recording_id}:dish:{re.sub(r'[^a-z0-9]+', '-', main)}",
                 name=main,
                 total=QUnknown(reason="total not stated"),
-                display="total not stated",
+                display="",
                 provenance="spoken",
                 notes=["named in the dish's name; the cook points to it without naming it in a step"],
             ),
