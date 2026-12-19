@@ -889,7 +889,12 @@ def _run_chunk(ctx: RunContext, recording: RecordingInput, chunk: Chunk, n_chunk
         res = complete_items(ctx.model, request, XClaimSet)
     except ModelError as exc:
         res, error = None, str(exc)[:200]
-    if res is not None and not (res.truncated and len(chunk.focus) > 2 and depth == 0):
+    # a chunk of real speech with no claims at all is a silent failure, not an empty passage
+    spoken = sum(1 for ev in chunk.focus if isinstance(ev, SpeechEvidence) and len(ev.text.split()) >= 3)
+    empty = res is not None and not res.value.claims and spoken >= 3
+    if empty:
+        error = "no claims from a chunk of speech"
+    if res is not None and not empty and not (res.truncated and len(chunk.focus) > 2 and depth == 0):
         d = [
             _diag("extraction.item_dropped", Severity.warning, f"{x.path}: {x.error[:160]}", ids)
             for x in res.dropped
@@ -905,7 +910,7 @@ def _run_chunk(ctx: RunContext, recording: RecordingInput, chunk: Chunk, n_chunk
         second = Chunk(
             chunk.index, chunk.focus[half:], (chunk.context + chunk.focus[:half])[-CONTEXT_OVERLAP:]
         )
-        note = "truncated" if res is not None else error
+        note = error if res is None or empty else "truncated"
         parts, d, model_ids, failed = (
             [],
             [
@@ -926,6 +931,13 @@ def _run_chunk(ctx: RunContext, recording: RecordingInput, chunk: Chunk, n_chunk
             model_ids |= m2
             failed += f2
         return parts, d, model_ids, failed
+    if empty:  # asked twice, still nothing: keep the empty answer, say so
+        return (
+            [(chunk, res.value)],
+            [_diag("extraction.chunk_empty", Severity.warning, error, ids)],
+            set(),
+            [],
+        )
     msg = "truncated output" if res is not None else error
     return (
         [],

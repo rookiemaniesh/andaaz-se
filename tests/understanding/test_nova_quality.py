@@ -269,3 +269,10 @@ def test_text_only_runs_skip_the_video():
     resolve_referents([c], {"S1": 0}, set())
     seen, _ = pointing.inspect_pointers(SimpleNamespace(offline=True, model=None), rec, [c])
     assert seen == [] and c.arguments[0].referent.basis == "unresolved"
+
+
+def test_shapes_of_the_dish_are_not_ingredients():
+    from andaaz.curation import is_dish
+
+    assert is_dish("balls", set()) and is_dish("coconut laddoo", set(DISH_WORDS))
+    assert not is_dish("rice flour", set(DISH_WORDS))

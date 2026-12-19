@@ -93,8 +93,12 @@ def _toks(label: str) -> list[str]:
     return [t.lower() for t in _TOK.findall(label)]
 
 
+RESULT_WORDS = {"ball", "balls", "dough", "batter", "mixture", "mix", "बॉल", "बॉल्स", "गोले"}
+
+
 def is_dish(label: str, dish_words: set[str]) -> bool:
-    return any(t in dish_words for t in _toks(label))
+    """The dish, or a form the dish takes while it is made ("balls", "dough")."""
+    return any(t in dish_words or t in RESULT_WORDS for t in _toks(label))
 
 
 IDLE_VERBS = {"go", "come", "see", "look", "watch", "show", "tell", "say", "start", "begin", "let's go"}
