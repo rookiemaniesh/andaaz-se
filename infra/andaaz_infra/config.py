@@ -102,7 +102,7 @@ class Settings:
 
         return cls(
             alert_email=ctx("alertEmail") or None,
-            max_memory_mb=int(ctx("maxMemoryMb", "10240")),
+            max_memory_mb=int(ctx("maxMemoryMb", "3008")),
             web_dev_origins=[o for o in ctx("webDevOrigins", "http://localhost:5173").split(",") if o],
             demo_recording_id=ctx("demoRecordingId"),
             demo_run_id=ctx("demoRunId"),

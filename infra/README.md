@@ -97,7 +97,7 @@ After that, pushes to `main` deploy through `.github/workflows/deploy.yml` (OIDC
 |---|---|---|
 | `alertEmail` | – | Email for alarms and the budget. Without it, no SNS subscription or budget is created |
 | `modelSet` | `nova` | Sets `ANDAAZ_MODEL_SET` on the Lambdas (`nova` or `claude`). IAM already covers both sets |
-| `maxMemoryMb` | `10240` | Memory cap per function. Use `3008` if the account still has the new-account limit |
+| `maxMemoryMb` | `3008` | Memory cap per function (new accounts are limited to 3008 MB; use `10240` once raised) |
 | `budgetUsd` | `50` | Monthly budget. Alerts fire at half the budget and at the full amount |
 | `demoRecordingId` / `demoRunId` / `demoTitle` | `papaya-01` / `demo` / `Papaya halwa` | What `GET /api/demo` returns. The recording is publicly readable |
 | `skipWebDist` | `false` | Deploy without `web/dist` (only `config.json` is deployed) |

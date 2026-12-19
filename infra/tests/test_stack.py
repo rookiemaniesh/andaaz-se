@@ -107,9 +107,10 @@ def test_lambdas_use_one_container_image(tpl):
 
 
 def test_heavy_stages_sized_for_video(tpl):
+    # Default is the new-account cap (3008 MB); raise with -c maxMemoryMb=10240 when allowed.
     tpl.has_resource_properties("AWS::Lambda::Function", {
         "ImageConfig": {"Command": ["andaaz.cloud.handlers.ingest"]},
-        "MemorySize": 10240, "Timeout": 900, "EphemeralStorage": {"Size": 10240}})
+        "MemorySize": 3008, "Timeout": 900, "EphemeralStorage": {"Size": 10240}})
 
 
 def test_memory_cap_context():
