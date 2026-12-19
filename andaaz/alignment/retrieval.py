@@ -86,12 +86,27 @@ _WEIGHTS = {
     "visual_only_unpaired": ("action", 0.1),
     "editorial_role": ("editorial", 0.0),
 }
-SEMANTIC_PREFIXES = ("visual_label", "source_binding", "mixture_component", "appearance_compatible",
-                     "appearance_weak", "destination", "tool", "listed_ingredients", "group_run")
+SEMANTIC_PREFIXES = (
+    "visual_label",
+    "source_binding",
+    "mixture_component",
+    "appearance_compatible",
+    "appearance_weak",
+    "destination",
+    "tool",
+    "listed_ingredients",
+    "group_run",
+)
 
 
-IDENTITY_PREFIXES = ("visual_label", "source_binding", "mixture_component", "appearance_compatible",
-                     "appearance_weak", "gesture_overlap")
+IDENTITY_PREFIXES = (
+    "visual_label",
+    "source_binding",
+    "mixture_component",
+    "appearance_compatible",
+    "appearance_weak",
+    "gesture_overlap",
+)
 
 
 def _score(reasons: list[str], timing_closeness: float) -> float:
@@ -121,8 +136,9 @@ def build_queries(index: RecordingIndex) -> list[Query]:
         c = rec.claim
         gesture = InteractionRole.immediate_gesture in c.interactions or rec.family == "point"
         if gesture:
-            queries.append(Query(f"Q:{c.id}:pointing", "pointing", AssociationRelation.points_to,
-                                 [c.id], rec))
+            queries.append(
+                Query(f"Q:{c.id}:pointing", "pointing", AssociationRelation.points_to, [c.id], rec)
+            )
             continue
         if not rec.executable:
             continue  # negated, prohibited, habitual or hypothetical: no demonstration search
@@ -131,14 +147,20 @@ def build_queries(index: RecordingIndex) -> list[Query]:
         if c.kind == ClaimKind.summary or InteractionRole.repetition_or_summary in c.interactions:
             queries.append(Query(f"Q:{c.id}:group", "group", AssociationRelation.summarizes, [c.id], rec))
             continue
-        if (c.kind in {ClaimKind.outcome, ClaimKind.condition}
-                or InteractionRole.state_condition in c.interactions):
-            queries.append(Query(f"Q:{c.id}:state", "state", AssociationRelation.shows_state_before,
-                                 [c.id], rec))
+        if (
+            c.kind in {ClaimKind.outcome, ClaimKind.condition}
+            or InteractionRole.state_condition in c.interactions
+        ):
+            queries.append(
+                Query(f"Q:{c.id}:state", "state", AssociationRelation.shows_state_before, [c.id], rec)
+            )
             continue
         if rec.family:
-            rel = (AssociationRelation.demonstrates_transfer if rec.family == "transfer"
-                   else AssociationRelation.demonstrates)
+            rel = (
+                AssociationRelation.demonstrates_transfer
+                if rec.family == "transfer"
+                else AssociationRelation.demonstrates
+            )
             queries.append(Query(f"Q:{c.id}:occurrence", "occurrence", rel, [c.id], rec))
     return queries
 
@@ -148,8 +170,13 @@ def build_queries(index: RecordingIndex) -> list[Query]:
 # ---------------------------------------------------------------------------
 
 
-def _temporal(index: RecordingIndex, rec: ClaimRecord, window: int,
-              reasons: dict[tuple[str, ...], list[str]], families: set[str] | None = None) -> None:
+def _temporal(
+    index: RecordingIndex,
+    rec: ClaimRecord,
+    window: int,
+    reasons: dict[tuple[str, ...], list[str]],
+    families: set[str] | None = None,
+) -> None:
     if rec.interval is None:
         return
     s, e = rec.interval
@@ -158,12 +185,20 @@ def _temporal(index: RecordingIndex, rec: ClaimRecord, window: int,
         if families is not None and v.family not in families:
             continue
         f = index.timeline.features(rec.claim, v.obs)
-        tag = "temporal_overlap" if f and f.overlap_ms > 0 else f"temporal_neighbour:{f.signed_start_diff_ms if f else '?'}"
+        tag = (
+            "temporal_overlap"
+            if f and f.overlap_ms > 0
+            else f"temporal_neighbour:{f.signed_start_diff_ms if f else '?'}"
+        )
         reasons[(oid,)].append(tag)
 
 
-def _semantic(index: RecordingIndex, rec: ClaimRecord, reasons: dict[tuple[str, ...], list[str]],
-              families: set[str] | None = None) -> None:
+def _semantic(
+    index: RecordingIndex,
+    rec: ClaimRecord,
+    reasons: dict[tuple[str, ...], list[str]],
+    families: set[str] | None = None,
+) -> None:
     def ok(oid: str) -> bool:
         return families is None or index.visual[oid].family in families
 
@@ -193,7 +228,9 @@ def _semantic(index: RecordingIndex, rec: ClaimRecord, reasons: dict[tuple[str, 
                 reasons[(oid,)].append(f"tool:{rec.tool}")
 
 
-def _occurrence_raw(index: RecordingIndex, q: Query, cfg: RetrievalConfig) -> dict[tuple[str, ...], list[str]]:
+def _occurrence_raw(
+    index: RecordingIndex, q: Query, cfg: RetrievalConfig
+) -> dict[tuple[str, ...], list[str]]:
     rec = q.record
     assert rec is not None
     reasons: dict[tuple[str, ...], list[str]] = defaultdict(list)
@@ -214,7 +251,11 @@ def _occurrence_raw(index: RecordingIndex, q: Query, cfg: RetrievalConfig) -> di
         v = index.visual[key[0]]
         if v.is_replay:
             reasons[key].append(f"editorial_role:{v.obs.editorial_role}")
-        if rec.family and v.family == rec.family and not any(r.startswith("action_family") for r in reasons[key]):
+        if (
+            rec.family
+            and v.family == rec.family
+            and not any(r.startswith("action_family") for r in reasons[key])
+        ):
             reasons[key].append(f"action_family:{rec.family}")
     return reasons
 
@@ -257,8 +298,9 @@ def build_groups(index: RecordingIndex, gap_ms: int) -> dict[str, tuple[str, ...
     return groups
 
 
-def _group_raw(index: RecordingIndex, q: Query, cfg: RetrievalConfig,
-               groups: dict[str, tuple[str, ...]]) -> dict[tuple[str, ...], list[str]]:
+def _group_raw(
+    index: RecordingIndex, q: Query, cfg: RetrievalConfig, groups: dict[str, tuple[str, ...]]
+) -> dict[tuple[str, ...], list[str]]:
     rec = q.record
     assert rec is not None
     reasons: dict[tuple[str, ...], list[str]] = defaultdict(list)
@@ -269,6 +311,7 @@ def _group_raw(index: RecordingIndex, q: Query, cfg: RetrievalConfig,
             # contiguous sub-run whose members do not contradict every listed ingredient
             def fits(oid: str) -> bool:
                 return any(index.appearance(i, oid) != "conflict" for i in rec.ingredients)
+
             best: list[str] = []
             cur: list[str] = []
             for oid in members:
@@ -286,8 +329,11 @@ def _group_raw(index: RecordingIndex, q: Query, cfg: RetrievalConfig,
             if rec.destination and dest == rec.destination:
                 r.append(f"destination:{dest}")
             if rec.ingredients:
-                fit = sum(1 for oid in var if any(index.appearance(i, oid) in {"compatible", "weak"}
-                                                  for i in rec.ingredients))
+                fit = sum(
+                    1
+                    for oid in var
+                    if any(index.appearance(i, oid) in {"compatible", "weak"} for i in rec.ingredients)
+                )
                 if fit:
                     r.append(f"listed_ingredients:{fit}/{len(var)}")
             if rec.interval:
@@ -296,8 +342,11 @@ def _group_raw(index: RecordingIndex, q: Query, cfg: RetrievalConfig,
                 g1 = index.visual[var[-1]].obs.end_ms
                 if g0 < e + cfg.temporal_window_ms and g1 > s - cfg.temporal_window_ms:
                     r.append("temporal_neighbour:group")
-    return {k: v for k, v in reasons.items() if any(x.startswith(("destination", "listed_ingredients",
-                                                                   "temporal")) for x in v)}
+    return {
+        k: v
+        for k, v in reasons.items()
+        if any(x.startswith(("destination", "listed_ingredients", "temporal")) for x in v)
+    }
 
 
 def _state_raw(index: RecordingIndex, q: Query, cfg: RetrievalConfig) -> dict[tuple[str, ...], list[str]]:
@@ -322,14 +371,19 @@ def _state_raw(index: RecordingIndex, q: Query, cfg: RetrievalConfig) -> dict[tu
 # ---------------------------------------------------------------------------
 
 
-def _filter(index: RecordingIndex, rec: ClaimRecord | None, keys: list[tuple[str, ...]],
-            suppressed: set[str]) -> tuple[list[tuple[str, ...]], dict[str, str], set[str], list[str]]:
+def _filter(
+    index: RecordingIndex, rec: ClaimRecord | None, keys: list[tuple[str, ...]], suppressed: set[str]
+) -> tuple[list[tuple[str, ...]], dict[str, str], set[str], list[str]]:
     """Apply state filters. Returns kept keys, exclusions, assumptions relied on and filter names."""
     if rec is None:
         return keys, {}, set(), []
     kept, excluded, used, names = [], {}, set(), []
     stage = rec.stage if rec.stage and rec.stage.assumption_id not in suppressed else None
-    dest = rec.destination if rec.destination_assumption and rec.destination_assumption not in suppressed else None
+    dest = (
+        rec.destination
+        if rec.destination_assumption and rec.destination_assumption not in suppressed
+        else None
+    )
     if stage:
         names.append(f"stage={stage.value} [{stage.assumption_id}]")
         used.add(stage.assumption_id)
@@ -344,8 +398,10 @@ def _filter(index: RecordingIndex, rec: ClaimRecord | None, keys: list[tuple[str
                 labels = [h for h in index.stage_labels(oid) if h.assumption_id not in suppressed]
                 used |= {h.assumption_id for h in labels}
                 if labels and all(h.value != stage.value for h in labels):
-                    reason = (f"stage_filter:{'/'.join(h.value for h in labels)}!={stage.value} "
-                              f"[{','.join(h.assumption_id for h in labels)}]")
+                    reason = (
+                        f"stage_filter:{'/'.join(h.value for h in labels)}!={stage.value} "
+                        f"[{','.join(h.assumption_id for h in labels)}]"
+                    )
             if dest and reason is None and v.target and v.target != dest:
                 reason = f"vessel_filter:{v.target}!={dest} [{rec.destination_assumption}]"
             if reason:
@@ -357,8 +413,14 @@ def _filter(index: RecordingIndex, rec: ClaimRecord | None, keys: list[tuple[str
     return kept, excluded, used, names
 
 
-def _suppression(index: RecordingIndex, rec: ClaimRecord | None, raw: dict[tuple[str, ...], list[str]],
-                 excluded: dict[str, str], used: set[str], cfg: RetrievalConfig) -> set[str]:
+def _suppression(
+    index: RecordingIndex,
+    rec: ClaimRecord | None,
+    raw: dict[tuple[str, ...], list[str]],
+    excluded: dict[str, str],
+    used: set[str],
+    cfg: RetrievalConfig,
+) -> set[str]:
     if rec is None or cfg.second_pass == "never" or not used:
         return set()
     disputed = index.disputed_assumptions()
@@ -411,8 +473,14 @@ def _relation(q: Query, index: RecordingIndex, key: tuple[str, ...]) -> Associat
     return q.relation
 
 
-def retrieve(recording: RecordingInput, claims: list[Claim], context: ContextSnapshot | None = None,
-             config: RetrievalConfig | None = None, *, index: RecordingIndex | None = None) -> RetrievalResult:
+def retrieve(
+    recording: RecordingInput,
+    claims: list[Claim],
+    context: ContextSnapshot | None = None,
+    config: RetrievalConfig | None = None,
+    *,
+    index: RecordingIndex | None = None,
+) -> RetrievalResult:
     cfg = config or RetrievalConfig()
     idx = index or RecordingIndex(recording, claims, context)
     queries = build_queries(idx)
@@ -432,8 +500,14 @@ def retrieve(recording: RecordingInput, claims: list[Claim], context: ContextSna
         origin = {k: "with_state" for k in kept1}
         for k in kept2 or []:
             origin.setdefault(k, "without_disputed")
-        scored = sorted(origin, key=lambda k: (-_score(raw[k], _closeness(idx, rec, k, cfg.temporal_window_ms)),
-                                               idx.visual[k[0]].obs.start_ms, k))
+        scored = sorted(
+            origin,
+            key=lambda k: (
+                -_score(raw[k], _closeness(idx, rec, k, cfg.temporal_window_ms)),
+                idx.visual[k[0]].obs.start_ms,
+                k,
+            ),
+        )
         # diversity-preserving limit: best per (destination, side of speech, pass) first
         chosen: list[tuple[str, ...]] = []
         seen_buckets: set[tuple] = set()
@@ -459,25 +533,46 @@ def retrieve(recording: RecordingInput, claims: list[Claim], context: ContextSna
             reasons = list(dict.fromkeys(raw[k]))
             if len(k) == 1 and any(r.startswith(IDENTITY_PREFIXES) for r in reasons):
                 semantic_hits.update(k)
-            candidates.append(CandidateAssociation(
-                id=f"{q.id}/{'/'.join(k)}", query_id=q.id, claim_ids=list(q.claim_ids),
-                observation_ids=list(k), proposed_relation=_relation(q, idx, k), retrieval_reasons=reasons,
-                search_pass=origin[k],
-                suppressed_assumption_ids=sorted(suppressed) if origin[k] == "without_disputed" else [],
-                context_version=idx.context.id,
-                visual_start_minus_speech_start_ms=f.signed_start_diff_ms if f else None,
-                overlap_ms=f.overlap_ms if f else None, gap_ms=f.gap_ms if f else None,
-                timing_uncertainty_ms=f.uncertainty_ms if f else None, rank=rank, pruned=pruned,
-                prune_reason=(f"budget:max_candidates={cfg.max_candidates}; rank {rank} below kept "
-                              f"candidates in its time/vessel bucket") if pruned else None))
-        traces.append(RetrievalTrace(
-            query_id=q.id, claim_ids=list(q.claim_ids), question=q.question, filters=names,
-            with_state_ids=["/".join(k) for k in kept1],
-            without_disputed_ids=["/".join(k) for k in kept2] if kept2 is not None else None,
-            suppressed_assumption_ids=sorted(suppressed),
-            only_in_second_pass=["/".join(k) for k in (kept2 or []) if k not in kept1],
-            excluded=excluded, pruned_ids=pruned_ids,
-            top_changed=(top1 != top_all) if kept2 is not None else None))
+            candidates.append(
+                CandidateAssociation(
+                    id=f"{q.id}/{'/'.join(k)}",
+                    query_id=q.id,
+                    claim_ids=list(q.claim_ids),
+                    observation_ids=list(k),
+                    proposed_relation=_relation(q, idx, k),
+                    retrieval_reasons=reasons,
+                    search_pass=origin[k],
+                    suppressed_assumption_ids=sorted(suppressed) if origin[k] == "without_disputed" else [],
+                    context_version=idx.context.id,
+                    visual_start_minus_speech_start_ms=f.signed_start_diff_ms if f else None,
+                    overlap_ms=f.overlap_ms if f else None,
+                    gap_ms=f.gap_ms if f else None,
+                    timing_uncertainty_ms=f.uncertainty_ms if f else None,
+                    rank=rank,
+                    pruned=pruned,
+                    prune_reason=(
+                        f"budget:max_candidates={cfg.max_candidates}; rank {rank} below kept "
+                        f"candidates in its time/vessel bucket"
+                    )
+                    if pruned
+                    else None,
+                )
+            )
+        traces.append(
+            RetrievalTrace(
+                query_id=q.id,
+                claim_ids=list(q.claim_ids),
+                question=q.question,
+                filters=names,
+                with_state_ids=["/".join(k) for k in kept1],
+                without_disputed_ids=["/".join(k) for k in kept2] if kept2 is not None else None,
+                suppressed_assumption_ids=sorted(suppressed),
+                only_in_second_pass=["/".join(k) for k in (kept2 or []) if k not in kept1],
+                excluded=excluded,
+                pruned_ids=pruned_ids,
+                top_changed=(top1 != top_all) if kept2 is not None else None,
+            )
+        )
 
     for q in queries:
         if q.question == "occurrence":
@@ -497,10 +592,16 @@ def retrieve(recording: RecordingInput, claims: list[Claim], context: ContextSna
         q = Query(f"Q:rev:{oid}", "reverse", AssociationRelation.demonstrates_transfer, [], None, oid)
         queries.append(q)
         found: list[tuple[str, str]] = []
-        def resembles(rec: ClaimRecord) -> bool:
-            return rec.family == "transfer" and any(
-                i in v.visual_labels or idx.appearance(i, oid) in {"compatible", "weak"}
-                for i in rec.ingredients)
+
+        def resembles(rec: ClaimRecord, v=v, oid=oid) -> bool:
+            return (
+                rec.family == "transfer"
+                and rec.claim.kind != ClaimKind.summary
+                and any(
+                    i in v.visual_labels or idx.appearance(i, oid) in {"compatible", "weak"}
+                    for i in rec.ingredients
+                )
+            )
 
         for cid in idx.pending:
             rec = idx.claim_records[cid]
@@ -508,24 +609,47 @@ def retrieve(recording: RecordingInput, claims: list[Claim], context: ContextSna
                 found.append((cid, "reverse:fulfils_intention"))
         for rec in idx.claim_records.values():
             c = rec.claim
-            if (c.modality == Modality.reported_completed and rec.executable and rec.interval
-                    and rec.interval[0] >= v.obs.end_ms and resembles(rec)):
+            if (
+                c.modality == Modality.reported_completed
+                and rec.executable
+                and rec.interval
+                and rec.interval[0] >= v.obs.end_ms
+                and resembles(rec)
+            ):
                 found.append((c.id, "reverse:later_report"))
         for cid, why in found:
             f = idx.timeline.features(idx.claims[cid], v.obs)
-            candidates.append(CandidateAssociation(
-                id=f"{q.id}/{cid}", query_id=q.id, claim_ids=[cid], observation_ids=[oid],
-                proposed_relation=AssociationRelation.demonstrates_transfer, retrieval_reasons=[why],
+            candidates.append(
+                CandidateAssociation(
+                    id=f"{q.id}/{cid}",
+                    query_id=q.id,
+                    claim_ids=[cid],
+                    observation_ids=[oid],
+                    proposed_relation=AssociationRelation.demonstrates_transfer,
+                    retrieval_reasons=[why],
+                    context_version=idx.context.id,
+                    visual_start_minus_speech_start_ms=f.signed_start_diff_ms if f else None,
+                    overlap_ms=f.overlap_ms if f else None,
+                    gap_ms=f.gap_ms if f else None,
+                    timing_uncertainty_ms=f.uncertainty_ms if f else None,
+                )
+            )
+        candidates.append(
+            CandidateAssociation(
+                id=f"{q.id}/visual_only",
+                query_id=q.id,
+                claim_ids=[],
+                observation_ids=[oid],
+                proposed_relation=AssociationRelation.demonstrates_transfer,
+                retrieval_reasons=["visual_only_unpaired"],
                 context_version=idx.context.id,
-                visual_start_minus_speech_start_ms=f.signed_start_diff_ms if f else None,
-                overlap_ms=f.overlap_ms if f else None, gap_ms=f.gap_ms if f else None,
-                timing_uncertainty_ms=f.uncertainty_ms if f else None))
-        candidates.append(CandidateAssociation(
-            id=f"{q.id}/visual_only", query_id=q.id, claim_ids=[], observation_ids=[oid],
-            proposed_relation=AssociationRelation.demonstrates_transfer,
-            retrieval_reasons=["visual_only_unpaired"], context_version=idx.context.id))
-        traces.append(RetrievalTrace(query_id=q.id, question="reverse",
-                                     with_state_ids=[oid], claim_ids=[c for c, _ in found]))
+            )
+        )
+        traces.append(
+            RetrievalTrace(
+                query_id=q.id, question="reverse", with_state_ids=[oid], claim_ids=[c for c, _ in found]
+            )
+        )
 
     intentions = []
     by_claim: dict[str, list[str]] = defaultdict(list)
@@ -537,8 +661,11 @@ def retrieve(recording: RecordingInput, claims: list[Claim], context: ContextSna
     return RetrievalResult(idx, queries, candidates, traces, intentions, groups)
 
 
-def retrieve_candidates(recording: RecordingInput, claims: list[Claim],
-                        context: ContextSnapshot | None = None,
-                        config: RetrievalConfig | None = None) -> list[CandidateAssociation]:
+def retrieve_candidates(
+    recording: RecordingInput,
+    claims: list[Claim],
+    context: ContextSnapshot | None = None,
+    config: RetrievalConfig | None = None,
+) -> list[CandidateAssociation]:
     """Public contract (docs/ARCHITECTURE.md): candidate associations with reasons and passes."""
     return retrieve(recording, claims, context, config).candidates

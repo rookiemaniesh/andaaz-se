@@ -24,8 +24,9 @@ def _execution_queries(idx: RecordingIndex):
     return [q for q in build_queries(idx) if q.question in {"occurrence", "pointing"}]
 
 
-def nearest_midpoint(recording: RecordingInput, claims: list[Claim],
-                     context: ContextSnapshot | None = None) -> Prediction:
+def nearest_midpoint(
+    recording: RecordingInput, claims: list[Claim], context: ContextSnapshot | None = None
+) -> Prediction:
     idx = RecordingIndex(recording, claims, context)
     out: Prediction = {}
     for q in _execution_queries(idx):
@@ -38,8 +39,12 @@ def nearest_midpoint(recording: RecordingInput, claims: list[Claim],
     return out
 
 
-def fixed_window(recording: RecordingInput, claims: list[Claim], context: ContextSnapshot | None = None,
-                 window_ms: int = 5000) -> Prediction:
+def fixed_window(
+    recording: RecordingInput,
+    claims: list[Claim],
+    context: ContextSnapshot | None = None,
+    window_ms: int = 5000,
+) -> Prediction:
     idx = RecordingIndex(recording, claims, context)
     out: Prediction = {}
     for q in _execution_queries(idx):
@@ -53,8 +58,9 @@ def fixed_window(recording: RecordingInput, claims: list[Claim], context: Contex
     return out
 
 
-def window_availability(recording: RecordingInput, claims: list[Claim], gold: Prediction,
-                        window_ms: int) -> tuple[int, int]:
+def window_availability(
+    recording: RecordingInput, claims: list[Claim], gold: Prediction, window_ms: int
+) -> tuple[int, int]:
     """How many gold targets fall inside the window at all (candidate recall, not correctness)."""
     idx = RecordingIndex(recording, claims)
     hit = total = 0
@@ -68,8 +74,14 @@ def window_availability(recording: RecordingInput, claims: list[Claim], gold: Pr
     return hit, total
 
 
-def guarded_proxy(recording: RecordingInput, claims: list[Claim], context: ContextSnapshot | None = None, *,
-                  use_stage: bool = True, overlap_tiebreak: bool = False) -> Prediction:
+def guarded_proxy(
+    recording: RecordingInput,
+    claims: list[Claim],
+    context: ContextSnapshot | None = None,
+    *,
+    use_stage: bool = True,
+    overlap_tiebreak: bool = False,
+) -> Prediction:
     idx = RecordingIndex(recording, claims, context)
     out: Prediction = {}
     for q in _execution_queries(idx):
@@ -111,7 +123,11 @@ def guarded_proxy(recording: RecordingInput, claims: list[Claim], context: Conte
         if len(top) == 1:
             out[q.claim_ids[0]] = top[0]
         elif overlap_tiebreak:
-            over = [o for o in top if (f := idx.timeline.features(rec.claim, idx.visual[o].obs)) and f.overlap_ms > 0]
+            over = [
+                o
+                for o in top
+                if (f := idx.timeline.features(rec.claim, idx.visual[o].obs)) and f.overlap_ms > 0
+            ]
             out[q.claim_ids[0]] = over[0] if len(over) == 1 else None
         else:
             out[q.claim_ids[0]] = None
@@ -130,9 +146,11 @@ class Score:
     wrong_ids: list[str] = field(default_factory=list)
 
     def row(self) -> str:
-        return (f"correct {self.correct}/{self.eligible}, wrong {self.wrong}/{self.eligible}, "
-                f"missed {self.missed}/{self.eligible}, open kept {self.open_kept}/{self.open_total}, "
-                f"open forced {self.open_forced}/{self.open_total}")
+        return (
+            f"correct {self.correct}/{self.eligible}, wrong {self.wrong}/{self.eligible}, "
+            f"missed {self.missed}/{self.eligible}, open kept {self.open_kept}/{self.open_total}, "
+            f"open forced {self.open_forced}/{self.open_total}"
+        )
 
 
 def score(pred: Prediction, gold: Prediction) -> Score:

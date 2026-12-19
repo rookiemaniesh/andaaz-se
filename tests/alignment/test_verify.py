@@ -21,8 +21,13 @@ def link(v, claim, question="occurrence"):
 
 
 def assoc(v, claim, obs):
-    return next(a for a in v.associations if a.claim_ids == [claim] and a.observation_ids == [obs]
-                and not a.association_id.startswith("A/Q:rev"))
+    return next(
+        a
+        for a in v.associations
+        if a.claim_ids == [claim]
+        and a.observation_ids == [obs]
+        and not a.association_id.startswith("A/Q:rev")
+    )
 
 
 @pytest.mark.parametrize("name", ["halwa", "kheer", "soup", "chaat", "pickle", "water"])
@@ -66,8 +71,9 @@ def test_missing_cardamom_stays_unresolved_and_jaggery_pour_is_not_reused(ctx):
     assert link(v, "C-jaggery") == "V-jaggery"
 
 
-@pytest.mark.parametrize("target", ["V-rice", "V-carrot", "V-jaggery", "V-saffron", "V-dryfruit", "V-milk",
-                                    "V-garnish"])
+@pytest.mark.parametrize(
+    "target", ["V-rice", "V-carrot", "V-jaggery", "V-saffron", "V-dryfruit", "V-milk", "V-garnish"]
+)
 def test_removing_the_target_abstains_instead_of_substituting(ctx, target):
     case = load_case("kheer")
     claim = next(c for c, o in case.expected["links"].items() if o == target)
@@ -75,7 +81,9 @@ def test_removing_the_target_abstains_instead_of_substituting(ctx, target):
     assert link(v, claim) is None
 
 
-@pytest.mark.parametrize("target", ["V-onion", "V-salt1", "V-turm1", "V-fenu", "V-turm2", "V-chilli", "V-salt2"])
+@pytest.mark.parametrize(
+    "target", ["V-onion", "V-salt1", "V-turm1", "V-fenu", "V-turm2", "V-chilli", "V-salt2"]
+)
 def test_pickle_removal_never_substitutes(ctx, target):
     case = load_case("pickle")
     claim = next(c for c, o in case.expected["links"].items() if o == target)
@@ -100,8 +108,14 @@ def test_swapped_stage_labels_are_reopened_and_resolved_by_grounded_neighbours(c
 def test_copied_stage_cue_counts_once(ctx):
     case = swapped(load_case("pickle"))
     from andaaz.schemas import ContextHypothesis
-    copy = ContextHypothesis(subject_id="V-salt1", attribute="stage", value="final",
-                             assumption_id="A:summary:V-salt1", origin_ids=["phase:V-salt1"])
+
+    copy = ContextHypothesis(
+        subject_id="V-salt1",
+        attribute="stage",
+        value="final",
+        assumption_id="A:summary:V-salt1",
+        origin_ids=["phase:V-salt1"],
+    )
     case.context = case.context.model_copy(update={"hypotheses": [*case.context.hypotheses, copy]})
     v = run(ctx, case)
     assert link(v, "C-salt1") == "V-salt1"
@@ -117,8 +131,10 @@ def test_without_landmarks_a_swapped_label_stays_open_not_wrong(ctx):
 
 def test_reversed_landmark_opens_instead_of_flipping(ctx):
     case = load_case("pickle")
-    lms = [lm.model_copy(update={"stages_before": lm.stages_after, "stages_after": lm.stages_before})
-           for lm in case.context.landmarks]
+    lms = [
+        lm.model_copy(update={"stages_before": lm.stages_after, "stages_after": lm.stages_before})
+        for lm in case.context.landmarks
+    ]
     case.context = case.context.model_copy(update={"landmarks": lms})
     v = run(ctx, case)
     for claim, wrong in (("C-salt1", "V-salt2"), ("C-salt2", "V-salt1")):
@@ -126,11 +142,23 @@ def test_reversed_landmark_opens_instead_of_flipping(ctx):
 
 
 def test_same_stage_lookalike_without_source_continuity_is_not_verified(ctx):
-    case = load_case("pickle").without("V-salt1").with_obs(
-        id="V-look", start_ms=35900, end_ms=36500, action_hint="add", target_track="bowl-radish",
-        material_description="white granules", count=1, visibility="partial", phase="marinate",
-        limitations=["source outside view"],
-        support=[{"frame_id": "F36100", "pts_ms": 36100, "claim": "white granules land in bowl"}])
+    case = (
+        load_case("pickle")
+        .without("V-salt1")
+        .with_obs(
+            id="V-look",
+            start_ms=35900,
+            end_ms=36500,
+            action_hint="add",
+            target_track="bowl-radish",
+            material_description="white granules",
+            count=1,
+            visibility="partial",
+            phase="marinate",
+            limitations=["source outside view"],
+            support=[{"frame_id": "F36100", "pts_ms": 36100, "claim": "white granules land in bowl"}],
+        )
+    )
     v = run(ctx, case)
     assert link(v, "C-salt1") is None
     a = assoc(v, "C-salt1", "V-look")
@@ -149,14 +177,18 @@ def test_unknown_appearance_differs_from_conflict(ctx):
 
 
 def test_brown_loads_stay_open_even_when_one_is_removed(ctx):
-    for case in (load_case("pickle"), load_case("pickle").without("V-brown1"),
-                 load_case("pickle").without("V-brown2")):
+    for case in (
+        load_case("pickle"),
+        load_case("pickle").without("V-brown1"),
+        load_case("pickle").without("V-brown2"),
+    ):
         assert link(run(ctx, case), "C-powder") is None
 
 
 def test_positive_control_survives_missing_context(ctx):
     case = load_case("halwa").replace_obs("V1", ingredient_candidates=[])
     from andaaz.schemas import ContextSnapshot
+
     case.context = ContextSnapshot(id="empty")
     v = run(ctx, case)
     assert link(v, "C2") == "V1"
@@ -180,9 +212,15 @@ def test_refusing_everything_fails_the_coverage_gate(ctx):
 
 
 def test_subtitle_and_speech_assisted_label_are_not_independent_witnesses(ctx):
-    case = load_case("halwa").with_obs(id="V-sa", start_ms=20000, end_ms=21000, action_hint="add",
-                                       target_track="pan-1", ingredient_candidates=["ghee"],
-                                       speech_assisted=True)
+    case = load_case("halwa").with_obs(
+        id="V-sa",
+        start_ms=20000,
+        end_ms=21000,
+        action_hint="add",
+        target_track="pan-1",
+        ingredient_candidates=["ghee"],
+        speech_assisted=True,
+    )
     v = run(ctx, case)
     a = assoc(v, "C2", "V1")
     fd = v.decision(a.association_id, "ingredient")
@@ -208,6 +246,7 @@ def test_water_pours_stay_ambiguous_and_wrong_destinations_are_rejected(ctx):
 def test_water_retrospective_report_verifies_the_first_pour(ctx):
     case = load_case("water")
     from andaaz.schemas import Scope
+
     case.claims = [case.claims[0].model_copy(update={"scope": Scope(temporal="earlier")})]
     v = run(ctx, case)
     assert link(v, "C-water") == "V-pan1"

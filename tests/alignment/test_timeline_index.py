@@ -37,20 +37,29 @@ def test_kheer_leads_and_lags_without_a_constant_offset(ctx):
 
 
 def test_stream_clock_never_from_narrated_additions():
-    narrated = [SyncAnchor(55600, 36000, "narrated_action"), SyncAnchor(57100, 40800, "narrated_action"),
-                SyncAnchor(58800, 45300, "narrated_action")]
+    narrated = [
+        SyncAnchor(55600, 36000, "narrated_action"),
+        SyncAnchor(57100, 40800, "narrated_action"),
+        SyncAnchor(58800, 45300, "narrated_action"),
+    ]
     out = assess_stream_clock(narrated)
     assert out.status == "clock_uncertain" and out.rejected_anchors == 3 and out.offset_ms is None
     physical = [SyncAnchor(t, t + 120, "audible_visible_event") for t in (1000, 20000, 40000)]
     assert assess_stream_clock(physical).status == "constant_offset"
-    drifting = [SyncAnchor(1000, 1000, "audible_visible_event"), SyncAnchor(2000, 2300, "audible_visible_event"),
-                SyncAnchor(3000, 3900, "audible_visible_event")]
+    drifting = [
+        SyncAnchor(1000, 1000, "audible_visible_event"),
+        SyncAnchor(2000, 2300, "audible_visible_event"),
+        SyncAnchor(3000, 3900, "audible_visible_event"),
+    ]
     assert assess_stream_clock(drifting).status == "clock_uncertain"
 
 
 def test_chunk_mapping_recovers_source_time_and_dedupes_overlap():
-    spans = [ChunkSpan("c0", 0, 29000, 31000, "namak daalo"), ChunkSpan("c1", 28000, 1000, 3050, "namak daalo"),
-             ChunkSpan("c1", 28000, 5000, 6000, "ab mila do")]
+    spans = [
+        ChunkSpan("c0", 0, 29000, 31000, "namak daalo"),
+        ChunkSpan("c1", 28000, 1000, 3050, "namak daalo"),
+        ChunkSpan("c1", 28000, 5000, 6000, "ab mila do"),
+    ]
     out = map_chunk_spans(spans)
     assert [(m["start_ms"], m["end_ms"]) for m in out] == [(29000, 31000), (33000, 34000)]
     assert len(out[0]["chunks"]) == 2
@@ -58,8 +67,14 @@ def test_chunk_mapping_recovers_source_time_and_dedupes_overlap():
 
 def test_cut_makes_cooking_duration_unknown():
     case = load_case("soup")
-    rec = case.recording.model_copy(update={"evidence": [*case.recording.evidence, GapEvidence(
-        id="cut-1", start_ms=55000, end_ms=55040, gap_kind="cut")]})
+    rec = case.recording.model_copy(
+        update={
+            "evidence": [
+                *case.recording.evidence,
+                GapEvidence(id="cut-1", start_ms=55000, end_ms=55040, gap_kind="cut"),
+            ]
+        }
+    )
     tl = Timeline.build(rec)
     assert not tl.elapsed(52000, 62000).cooking_duration_known
     assert tl.elapsed(43000, 47000).cooking_duration_known
@@ -68,8 +83,14 @@ def test_cut_makes_cooking_duration_unknown():
 
 
 def test_index_keeps_speech_assisted_labels_apart_and_raw_descriptions():
-    case = load_case("halwa").with_obs(id="V-sa", start_ms=3300, end_ms=7200, action_hint="add",
-                                       ingredient_candidates=["ghee"], speech_assisted=True)
+    case = load_case("halwa").with_obs(
+        id="V-sa",
+        start_ms=3300,
+        end_ms=7200,
+        action_hint="add",
+        ingredient_candidates=["ghee"],
+        speech_assisted=True,
+    )
     idx = RecordingIndex(case.recording, case.claims, case.context)
     assert "V1" in idx.by_ingredient_visual["ghee"]
     assert "V-sa" in idx.by_ingredient_speech["ghee"] and "V-sa" not in idx.by_ingredient_visual["ghee"]

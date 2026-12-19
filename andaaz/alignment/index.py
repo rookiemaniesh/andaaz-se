@@ -30,8 +30,12 @@ from andaaz.schemas import (
 )
 
 REPLAY_ROLES = {"replay", "recap", "preview", "outcome_illustration"}
-NON_EXECUTION_CONTEXTS = {ClaimContext.habitual, ClaimContext.hypothetical, ClaimContext.other_recipe,
-                          ClaimContext.anecdote}
+NON_EXECUTION_CONTEXTS = {
+    ClaimContext.habitual,
+    ClaimContext.hypothetical,
+    ClaimContext.other_recipe,
+    ClaimContext.anecdote,
+}
 NON_EXECUTION_MODALITIES = {Modality.negated, Modality.prohibited}
 
 
@@ -105,8 +109,9 @@ def _source_visible(obs: ObservationEvidence) -> bool | None:
 
 
 class RecordingIndex:
-    def __init__(self, recording: RecordingInput, claims: list[Claim],
-                 context: ContextSnapshot | None = None):
+    def __init__(
+        self, recording: RecordingInput, claims: list[Claim], context: ContextSnapshot | None = None
+    ):
         self.recording = recording
         self.timeline = Timeline.build(recording)
         self.claims: dict[str, Claim] = {c.id: c for c in claims}
@@ -146,8 +151,13 @@ class RecordingIndex:
                     self.by_stage[h.value].add(sid)
         for obs in self.timeline.observations.values():
             if obs.phase and not self.hypotheses.get((obs.id, "stage")):
-                h = ContextHypothesis(subject_id=obs.id, attribute="stage", value=obs.phase,
-                                      assumption_id=f"A:stage:{obs.id}", origin_ids=[f"phase:{obs.id}"])
+                h = ContextHypothesis(
+                    subject_id=obs.id,
+                    attribute="stage",
+                    value=obs.phase,
+                    assumption_id=f"A:stage:{obs.id}",
+                    origin_ids=[f"phase:{obs.id}"],
+                )
                 self.hypotheses[(obs.id, "stage")].append(h)
                 self.by_stage[obs.phase].add(obs.id)
         self.bindings: dict[str, list] = defaultdict(list)  # track -> bindings
@@ -158,8 +168,9 @@ class RecordingIndex:
             self.bindings[track].append((ing, b))
             for oid in self.by_source.get(track, ()):
                 self.by_source_binding[ing].add(oid)
-        self.mixtures = {self.canon(k): [lexicon.normalize_ingredient(x) or x for x in v]
-                         for k, v in ctx.mixtures.items()}
+        self.mixtures = {
+            self.canon(k): [lexicon.normalize_ingredient(x) or x for x in v] for k, v in ctx.mixtures.items()
+        }
         for track, comps in self.mixtures.items():
             for comp in comps:
                 self.by_mixture[comp].update(self.by_source.get(track, set()))
@@ -182,12 +193,17 @@ class RecordingIndex:
         self.pending: dict[str, PendingIntention] = {}
         for rec in self.claim_records.values():
             c = rec.claim
-            future = (c.modality in {Modality.announced, Modality.intended}
-                      or InteractionRole.future_intention in c.interactions)
+            future = (
+                c.modality in {Modality.announced, Modality.intended}
+                or InteractionRole.future_intention in c.interactions
+            )
             if future and c.context not in NON_EXECUTION_CONTEXTS:
                 self.pending[c.id] = PendingIntention(
-                    claim_id=c.id, proposed_action=c.predicate, ingredients=rec.ingredients,
-                    expected_destination=rec.destination)
+                    claim_id=c.id,
+                    proposed_action=c.predicate,
+                    ingredients=rec.ingredients,
+                    expected_destination=rec.destination,
+                )
 
     # ------------------------------------------------------------------ build helpers
 
@@ -213,10 +229,18 @@ class RecordingIndex:
         speech_labels = labels if obs.speech_assisted else set()
         roots = {f"frame:{f.frame_id}" for f in obs.support} or {obs.id}
         rec = VisualRecord(
-            obs=obs, family=fam, source=self.canon(obs.source_track), target=self.canon(obs.target_track),
-            tool=self.canon(obs.tool_track), description=obs.material_description,
-            visual_labels=visual_labels, speech_labels=speech_labels, roots=roots,
-            is_replay=obs.editorial_role in REPLAY_ROLES, source_visible=_source_visible(obs))
+            obs=obs,
+            family=fam,
+            source=self.canon(obs.source_track),
+            target=self.canon(obs.target_track),
+            tool=self.canon(obs.tool_track),
+            description=obs.material_description,
+            visual_labels=visual_labels,
+            speech_labels=speech_labels,
+            roots=roots,
+            is_replay=obs.editorial_role in REPLAY_ROLES,
+            source_visible=_source_visible(obs),
+        )
         self.visual[obs.id] = rec
         self.intervals.append((obs.start_ms, obs.end_ms, obs.id))
         if fam:
@@ -229,8 +253,11 @@ class RecordingIndex:
             self.raw_descriptions[obs.id] = obs.material_description
             for tok in lexicon.tokens(obs.material_description):
                 self.by_appearance[tok].add(obs.id)
-        for track, idx in ((rec.tool, self.by_tool), (rec.source, self.by_source),
-                           (rec.target, self.by_destination)):
+        for track, idx in (
+            (rec.tool, self.by_tool),
+            (rec.source, self.by_source),
+            (rec.target, self.by_destination),
+        ):
             if track:
                 idx[track].add(obs.id)
         if obs.state_description or fam in {"heat", "mix", "squeeze", "rest"}:
@@ -270,18 +297,30 @@ class RecordingIndex:
         roots: set[str] = set()
         for s in c.sources:
             roots |= self.roots(s.evidence_id)
-        executable = (c.context not in NON_EXECUTION_CONTEXTS
-                      and c.modality not in NON_EXECUTION_MODALITIES
-                      and c.kind not in {ClaimKind.prohibition})
+        executable = (
+            c.context not in NON_EXECUTION_CONTEXTS
+            and c.modality not in NON_EXECUTION_MODALITIES
+            and c.kind not in {ClaimKind.prohibition}
+        )
         family = lexicon.action_family(c.predicate) or lexicon.action_family(c.translation_en)
         if family not in lexicon.ACTION_FAMILIES:
             family = None
         if family is None and ings and c.kind in {ClaimKind.action_mention, ClaimKind.instruction}:
             family = "transfer"  # an ingredient named in an action mention without a usable verb
-        return ClaimRecord(claim=c, family=family, ingredients=ings,
-                           raw_ingredients=raw, destination=dest, destination_assumption=dest_assumption,
-                           tool=tool, stage=stage, interval=self.timeline.disclosure_interval(c),
-                           co_mentioned=co, roots=roots, executable=executable)
+        return ClaimRecord(
+            claim=c,
+            family=family,
+            ingredients=ings,
+            raw_ingredients=raw,
+            destination=dest,
+            destination_assumption=dest_assumption,
+            tool=tool,
+            stage=stage,
+            interval=self.timeline.disclosure_interval(c),
+            co_mentioned=co,
+            roots=roots,
+            executable=executable,
+        )
 
     # ------------------------------------------------------------------ queries
 
@@ -352,7 +391,8 @@ class RecordingIndex:
             else:
                 continue
             if rec.is_replay or self.timeline.gaps_between(
-                    rec.obs.start_ms, anchor.obs.start_ms, ("possible_replay",)):
+                rec.obs.start_ms, anchor.obs.start_ms, ("possible_replay",)
+            ):
                 continue
             used.append(lm.observation_id)
             excluded |= bad
@@ -367,8 +407,9 @@ class RecordingIndex:
             out |= set(lm.stages_before) | set(lm.stages_after)
         return out
 
-    def stage_cues(self, obs_id: str, claim: ClaimRecord | None = None,
-                   neighbour_window_ms: int = 6000) -> list[StageCue]:
+    def stage_cues(
+        self, obs_id: str, claim: ClaimRecord | None = None, neighbour_window_ms: int = 6000
+    ) -> list[StageCue]:
         cues: list[StageCue] = []
         for h in self.stage_labels(obs_id):
             origins = frozenset(h.origin_ids or [h.assumption_id])
@@ -383,16 +424,21 @@ class RecordingIndex:
                     continue
                 for ing in claim.co_mentioned:
                     hits = ing in n.visual_labels or self.appearance(ing, nid) == "compatible"
-                    lookalike = any(self.appearance(q, nid) in {"compatible", "weak"}
-                                    for q in claim.ingredients)
+                    lookalike = any(
+                        self.appearance(q, nid) in {"compatible", "weak"} for q in claim.ingredients
+                    )
                     if hits and not lookalike:
-                        cues.append(StageCue(claim.stage.value, "neighbour", frozenset({f"obs:{nid}"}),
-                                             basis=(nid, ing)))
+                        cues.append(
+                            StageCue(
+                                claim.stage.value, "neighbour", frozenset({f"obs:{nid}"}), basis=(nid, ing)
+                            )
+                        )
                         break
         return cues
 
-    def grounded_stage(self, obs_id: str, claim: ClaimRecord | None = None
-                       ) -> tuple[str | None, str, list[StageCue]]:
+    def grounded_stage(
+        self, obs_id: str, claim: ClaimRecord | None = None
+    ) -> tuple[str | None, str, list[StageCue]]:
         """Return (stage, state, cues). ``state`` is grounded, disputed, provisional or none.
 
         Labels and neighbour cues support one stage; a landmark supports every stage it allows and
@@ -453,16 +499,27 @@ class RecordingIndex:
         known = {a.id: a for a in cur.assumptions}
         for (_sid, _attr), hyps in self.hypotheses.items():
             for h in hyps:
-                known.setdefault(h.assumption_id, Assumption(
-                    id=h.assumption_id, proposition=f"{h.subject_id} {h.attribute} = {h.value}",
-                    origin=",".join(h.origin_ids) or "context", status=h.status))
+                known.setdefault(
+                    h.assumption_id,
+                    Assumption(
+                        id=h.assumption_id,
+                        proposition=f"{h.subject_id} {h.attribute} = {h.value}",
+                        origin=",".join(h.origin_ids) or "context",
+                        status=h.status,
+                    ),
+                )
         new_assumptions = []
         for aid, a in known.items():
             if aid in assumption_updates and assumption_updates[aid] != a.status:
                 a = a.model_copy(update={"status": assumption_updates[aid], "version": a.version + 1})
             new_assumptions.append(a)
-        snap = cur.model_copy(update={
-            "id": f"{cur.id.split(':v')[0]}:v{cur.version + 1}", "version": cur.version + 1,
-            "parent_id": cur.id, "assumptions": new_assumptions})
+        snap = cur.model_copy(
+            update={
+                "id": f"{cur.id.split(':v')[0]}:v{cur.version + 1}",
+                "version": cur.version + 1,
+                "parent_id": cur.id,
+                "assumptions": new_assumptions,
+            }
+        )
         self.snapshots.append(snap)
         return snap

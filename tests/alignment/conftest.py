@@ -34,17 +34,23 @@ class Case:
 
     def without(self, *obs_ids: str) -> Case:
         ev = [e for e in self.recording.evidence if e.id not in obs_ids]
-        return Case(self.recording.model_copy(update={"evidence": ev}), self.claims, self.context, self.expected)
+        return Case(
+            self.recording.model_copy(update={"evidence": ev}), self.claims, self.context, self.expected
+        )
 
     def with_obs(self, **fields) -> Case:
         from andaaz.schemas import ObservationEvidence
 
         ev = [*self.recording.evidence, ObservationEvidence(**fields)]
-        return Case(self.recording.model_copy(update={"evidence": ev}), self.claims, self.context, self.expected)
+        return Case(
+            self.recording.model_copy(update={"evidence": ev}), self.claims, self.context, self.expected
+        )
 
     def replace_obs(self, obs_id: str, **update) -> Case:
         ev = [e.model_copy(update=update) if e.id == obs_id else e for e in self.recording.evidence]
-        return Case(self.recording.model_copy(update={"evidence": ev}), self.claims, self.context, self.expected)
+        return Case(
+            self.recording.model_copy(update={"evidence": ev}), self.claims, self.context, self.expected
+        )
 
 
 def _claim(c: dict) -> Claim:
@@ -54,12 +60,20 @@ def _claim(c: dict) -> Claim:
         args.append(Argument(role="ingredient", text=ing))
     if c.get("dest"):
         args.append(Argument(role="destination", text=c["dest"], ref=c["dest"]))
-    return Claim(id=c["id"], sources=[SourceSpan(evidence_id=s) for s in c["src"]],
-                 original_text=c.get("text", ""), context=c.get("context", "current_batch"),
-                 kind=c.get("kind", "action_mention"), modality=c.get("modality", "reported_completed"),
-                 predicate=c.get("predicate"), arguments=args, quantity=c.get("quantity"),
-                 interactions=c.get("interactions", []), scope=c.get("scope", {}),
-                 cue=c.get("cue"))
+    return Claim(
+        id=c["id"],
+        sources=[SourceSpan(evidence_id=s) for s in c["src"]],
+        original_text=c.get("text", ""),
+        context=c.get("context", "current_batch"),
+        kind=c.get("kind", "action_mention"),
+        modality=c.get("modality", "reported_completed"),
+        predicate=c.get("predicate"),
+        arguments=args,
+        quantity=c.get("quantity"),
+        interactions=c.get("interactions", []),
+        scope=c.get("scope", {}),
+        cue=c.get("cue"),
+    )
 
 
 def load_case(name: str) -> Case:
@@ -73,20 +87,34 @@ def load_case(name: str) -> Case:
         ev.append({"kind": "gap", **g})
     for d in raw.get("displayed", []):
         ev.append({"kind": "displayed_text", **d})
-    rec = RecordingInput.model_validate({"recording_id": raw["recording_id"],
-                                         "duration_ms": raw.get("duration_ms"), "evidence": ev})
+    rec = RecordingInput.model_validate(
+        {"recording_id": raw["recording_id"], "duration_ms": raw.get("duration_ms"), "evidence": ev}
+    )
     claims = [_claim(c) for c in raw["claims"]]
     ctx = dict(raw.get("context", {}))
     ctx.setdefault("id", f"ctx-{raw['recording_id']}")
     hyps = list(ctx.pop("hypotheses", []))
     for c in raw["claims"]:
         if c.get("stage"):
-            hyps.append({"subject_id": c["id"], "attribute": "stage", "value": c["stage"],
-                         "assumption_id": f"A:claim-stage:{c['id']}", "status": "supported"})
+            hyps.append(
+                {
+                    "subject_id": c["id"],
+                    "attribute": "stage",
+                    "value": c["stage"],
+                    "assumption_id": f"A:claim-stage:{c['id']}",
+                    "status": "supported",
+                }
+            )
         if c.get("vessel"):
-            hyps.append({"subject_id": c["id"], "attribute": "vessel", "value": c["vessel"],
-                         "assumption_id": f"A:claim-vessel:{c['id']}", "status": c.get("vessel_status",
-                                                                                         "supported")})
+            hyps.append(
+                {
+                    "subject_id": c["id"],
+                    "attribute": "vessel",
+                    "value": c["vessel"],
+                    "assumption_id": f"A:claim-vessel:{c['id']}",
+                    "status": c.get("vessel_status", "supported"),
+                }
+            )
     context = ContextSnapshot.model_validate({**ctx, "hypotheses": [ContextHypothesis(**h) for h in hyps]})
     return Case(rec, claims, context, raw.get("expected", {}))
 

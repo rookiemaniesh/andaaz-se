@@ -12,8 +12,23 @@ import re
 # Prefixes keep Romanised Hindi inflections searchable ("daal", "daala", "daalenge").
 ACTION_FAMILIES: dict[str, tuple[str, ...]] = {
     "transfer": (
-        "add", "pour", "put", "sprinkle", "drop", "scoop", "transfer", "load", "tip", "empty",
-        "daal", "dal", "dalo", "dala", "dale", "garnish", "topping",
+        "add",
+        "pour",
+        "put",
+        "sprinkle",
+        "drop",
+        "scoop",
+        "transfer",
+        "load",
+        "tip",
+        "empty",
+        "daal",
+        "dal",
+        "dalo",
+        "dala",
+        "dale",
+        "garnish",
+        "topping",
     ),
     "mix": ("mix", "stir", "chala", "fold", "toss", "whisk", "mila"),
     "heat": ("boil", "ubal", "heat", "roast", "bhun", "fry", "tal", "simmer", "cook", "paka", "saute"),
@@ -29,16 +44,50 @@ ACTION_FAMILIES: dict[str, tuple[str, ...]] = {
 _FAMILY_ORDER = ["squeeze", "cover", "point", "mix", "heat", "cut", "wash", "taste", "rest", "transfer"]
 
 INGREDIENT_SYNONYMS: dict[str, str] = {
-    "namak": "salt", "noon": "salt", "haldi": "turmeric", "gud": "jaggery", "gur": "jaggery",
-    "chawal": "rice", "chaawal": "rice", "gajar": "carrot", "carrots": "carrot", "doodh": "milk",
-    "paani": "water", "pani": "water", "elaichi": "cardamom", "kesar": "saffron", "methi": "fenugreek",
-    "pyaz": "onion", "pyaaz": "onion", "onions": "onion", "jeera": "cumin", "tamatar": "tomato",
-    "tomatoes": "tomato", "adrak": "ginger", "lahsun": "garlic", "rai": "mustard seeds",
-    "sarson": "mustard seeds", "til": "sesame", "kalonji": "nigella", "mirch": "chilli",
-    "lal mirch": "red chilli", "kadi patta": "curry leaves", "curry patta": "curry leaves",
-    "saunf": "fennel", "dhania": "coriander", "mooli": "radish", "cheeni": "sugar", "tel": "oil",
-    "dry fruits": "dry fruit", "meva": "dry fruit", "nuts": "dry fruit", "kala namak": "black salt",
-    "amchur": "mango powder", "pudina": "mint", "nimbu sat": "citric acid", "kali mirch": "black pepper",
+    "namak": "salt",
+    "noon": "salt",
+    "haldi": "turmeric",
+    "gud": "jaggery",
+    "gur": "jaggery",
+    "chawal": "rice",
+    "chaawal": "rice",
+    "gajar": "carrot",
+    "carrots": "carrot",
+    "doodh": "milk",
+    "paani": "water",
+    "pani": "water",
+    "elaichi": "cardamom",
+    "kesar": "saffron",
+    "methi": "fenugreek",
+    "pyaz": "onion",
+    "pyaaz": "onion",
+    "onions": "onion",
+    "jeera": "cumin",
+    "tamatar": "tomato",
+    "tomatoes": "tomato",
+    "adrak": "ginger",
+    "lahsun": "garlic",
+    "rai": "mustard seeds",
+    "sarson": "mustard seeds",
+    "til": "sesame",
+    "kalonji": "nigella",
+    "mirch": "chilli",
+    "lal mirch": "red chilli",
+    "kadi patta": "curry leaves",
+    "curry patta": "curry leaves",
+    "saunf": "fennel",
+    "dhania": "coriander",
+    "mooli": "radish",
+    "cheeni": "sugar",
+    "tel": "oil",
+    "dry fruits": "dry fruit",
+    "meva": "dry fruit",
+    "nuts": "dry fruit",
+    "kala namak": "black salt",
+    "amchur": "mango powder",
+    "pudina": "mint",
+    "nimbu sat": "citric acid",
+    "kali mirch": "black pepper",
 }
 
 # Default appearance hypotheses: colours and forms a viewer could see. Context can extend these.
@@ -82,8 +131,23 @@ APPEARANCE: dict[str, list[str]] = {
 }
 
 COLOURS = {
-    "white", "yellow", "red", "brown", "green", "orange", "black", "pink", "purple", "grey",
-    "gray", "golden", "beige", "clear", "transparent", "pale", "dark",
+    "white",
+    "yellow",
+    "red",
+    "brown",
+    "green",
+    "orange",
+    "black",
+    "pink",
+    "purple",
+    "grey",
+    "gray",
+    "golden",
+    "beige",
+    "clear",
+    "transparent",
+    "pale",
+    "dark",
 }
 _SOFT_COLOURS = {"pale", "dark"}  # modifiers: never decisive on their own
 
@@ -132,14 +196,38 @@ def appearance_words(ingredient: str, hints: dict[str, list[str]] | None = None)
 
 
 FORMS = {
-    "liquid", "powder", "granules", "granular", "crystals", "pieces", "seeds", "strands", "leaves",
-    "slices", "sliced", "grains", "lumps", "flakes", "threads", "shreds", "grated", "chopped",
-    "cloves", "pods", "semi-solid", "nuts", "slivers", "peppercorns", "paste", "chunks",
+    "liquid",
+    "powder",
+    "granules",
+    "granular",
+    "crystals",
+    "pieces",
+    "seeds",
+    "strands",
+    "leaves",
+    "slices",
+    "sliced",
+    "grains",
+    "lumps",
+    "flakes",
+    "threads",
+    "shreds",
+    "grated",
+    "chopped",
+    "cloves",
+    "pods",
+    "semi-solid",
+    "nuts",
+    "slivers",
+    "peppercorns",
+    "paste",
+    "chunks",
 }
 
 
-def appearance_match(ingredient: str, description: str | None,
-                     hints: dict[str, list[str]] | None = None) -> str:
+def appearance_match(
+    ingredient: str, description: str | None, hints: dict[str, list[str]] | None = None
+) -> str:
     """Compare a raw visual description with an ingredient's appearance hypotheses.
 
     Returns ``unknown`` (no description or no hypotheses), ``conflict`` (a definite colour or

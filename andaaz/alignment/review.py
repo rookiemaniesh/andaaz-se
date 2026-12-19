@@ -51,41 +51,69 @@ Inspector = Callable[[VisualRequest], list[ObservationEvidence]]
 
 # issue -> (neutral question, requested evidence). Ordered by how much a wrong answer costs.
 QUESTIONS: dict[str, tuple[str, list[str]]] = {
-    "contested_reuse": ("Does this pour carry one material or a mixture, and is there a separate load "
-                        "before or after it?", ["before", "interaction", "after"]),
-    "competing_candidates": ("Across these intervals, what moves, from which vessel, into which vessel? "
-                             "Does any one show a withdrawal and reload, or does none fit?",
-                             ["before", "interaction", "after", "full_scene"]),
-    "stage_disputed": ("Retrieve wider views on both sides: which preparation does the receiving vessel "
-                       "hold at this moment, and what happens just before and after?",
-                       ["before", "after", "full_scene", "state"]),
-    "stage_unverified": ("Which neighbouring actions in the same vessel bracket this moment?",
-                         ["before", "after", "full_scene"]),
-    "source_continuity": ("Where does the spoon or material come from, and is it visible continuously "
-                          "until release?", ["before", "interaction", "full_scene"]),
-    "identity_conflict": ("Trace the source bowl or packet: what is it, and is it the same one throughout?",
-                          ["before", "interaction", "tool_marking"]),
-    "brief_transfer": ("Decode ordered frames around the interaction: is a release and arrival visible?",
-                       ["before", "interaction", "after"]),
-    "amount_conflict": ("How many distinct loads enter the vessel, and does the tool return to refill?",
-                        ["interaction", "tool_marking"]),
-    "mixture_movement": ("Was this material added on its own earlier, or is it only visible inside the "
-                         "mixture being moved?", ["before", "interaction"]),
-    "appearance_hidden": ("What does the material look like at the source and as it is released?",
-                          ["before", "interaction"]),
+    "contested_reuse": (
+        "Does this pour carry one material or a mixture, and is there a separate load before or after it?",
+        ["before", "interaction", "after"],
+    ),
+    "competing_candidates": (
+        "Across these intervals, what moves, from which vessel, into which vessel? "
+        "Does any one show a withdrawal and reload, or does none fit?",
+        ["before", "interaction", "after", "full_scene"],
+    ),
+    "stage_disputed": (
+        "Retrieve wider views on both sides: which preparation does the receiving vessel "
+        "hold at this moment, and what happens just before and after?",
+        ["before", "after", "full_scene", "state"],
+    ),
+    "stage_unverified": (
+        "Which neighbouring actions in the same vessel bracket this moment?",
+        ["before", "after", "full_scene"],
+    ),
+    "source_continuity": (
+        "Where does the spoon or material come from, and is it visible continuously until release?",
+        ["before", "interaction", "full_scene"],
+    ),
+    "identity_conflict": (
+        "Trace the source bowl or packet: what is it, and is it the same one throughout?",
+        ["before", "interaction", "tool_marking"],
+    ),
+    "brief_transfer": (
+        "Decode ordered frames around the interaction: is a release and arrival visible?",
+        ["before", "interaction", "after"],
+    ),
+    "amount_conflict": (
+        "How many distinct loads enter the vessel, and does the tool return to refill?",
+        ["interaction", "tool_marking"],
+    ),
+    "mixture_movement": (
+        "Was this material added on its own earlier, or is it only visible inside the mixture being moved?",
+        ["before", "interaction"],
+    ),
+    "appearance_hidden": (
+        "What does the material look like at the source and as it is released?",
+        ["before", "interaction"],
+    ),
     "appearance_weak": ("What colour and form does the material have at release?", ["interaction"]),
-    "occurrence_ungrounded": ("Which vessel receives this, and which preparation is in it?",
-                              ["interaction", "after", "full_scene"]),
-    "gesture_far": ("What is the hand pointing at or holding while the item is named?",
-                    ["interaction", "full_scene"]),
+    "occurrence_ungrounded": (
+        "Which vessel receives this, and which preparation is in it?",
+        ["interaction", "after", "full_scene"],
+    ),
+    "gesture_far": (
+        "What is the hand pointing at or holding while the item is named?",
+        ["interaction", "full_scene"],
+    ),
     "referent_hidden": ("Which bowl does the gesture indicate?", ["interaction", "full_scene"]),
-    "state_unclear": ("Compare comparable views before and after: what visibly changed?", ["before", "after",
-                                                                                           "state"]),
+    "state_unclear": (
+        "Compare comparable views before and after: what visibly changed?",
+        ["before", "after", "state"],
+    ),
     "action_unclear": ("What physical action happens in this interval?", ["interaction"]),
 }
 _PRIORITY = list(QUESTIONS)
-FOLLOW_UPS = ["Which observation or frame IDs support each finding, what contradicts it and what remains "
-              "invisible?", "Is it possible that none of these intervals shows the event?"]
+FOLLOW_UPS = [
+    "Which observation or frame IDs support each finding, what contradicts it and what remains invisible?",
+    "Is it possible that none of these intervals shows the event?",
+]
 
 
 @dataclass
@@ -114,8 +142,9 @@ def find_issues(evals: list[CandidateEval]) -> list[ReviewIssue]:
         kinds = [k for e in open_items for k in e.issues if k in QUESTIONS]
         kind = min(kinds, key=_PRIORITY.index) if kinds else "occurrence_ungrounded"
         crit = q.question in {"occurrence", "group"} and bool(q.record and q.record.ingredients)
-        issues.append(ReviewIssue(qid, q.claim_ids, kind, open_items,
-                                  "recipe_critical" if crit else "important"))
+        issues.append(
+            ReviewIssue(qid, q.claim_ids, kind, open_items, "recipe_critical" if crit else "important")
+        )
     order = {"recipe_critical": 0, "important": 1}
     return sorted(issues, key=lambda i: (order[i.priority], i.query_id))
 
@@ -131,40 +160,68 @@ def build_request(idx: RecordingIndex, issue: ReviewIssue, context_ms: int = 150
             end = o.end_ms + context_ms
             if duration:
                 end = min(end, duration)
-            intervals.append(CandidateInterval(start_ms=max(0, o.start_ms - context_ms), end_ms=end,
-                                               provider=f"review:{issue.query_id}"))
+            intervals.append(
+                CandidateInterval(
+                    start_ms=max(0, o.start_ms - context_ms), end_ms=end, provider=f"review:{issue.query_id}"
+                )
+            )
             obs_ids.append(oid)
-    return VisualRequest(recording_id=idx.recording.recording_id, request_id=f"R/{issue.query_id}",
-                         origin="review", claim_ids=issue.claim_ids, observation_ids=sorted(set(obs_ids)),
-                         candidate_intervals=intervals, questions=[question, *FOLLOW_UPS],
-                         requested_evidence=wanted, priority=issue.priority)
+    return VisualRequest(
+        recording_id=idx.recording.recording_id,
+        request_id=f"R/{issue.query_id}",
+        origin="review",
+        claim_ids=issue.claim_ids,
+        observation_ids=sorted(set(obs_ids)),
+        candidate_intervals=intervals,
+        questions=[question, *FOLLOW_UPS],
+        requested_evidence=wanted,
+        priority=issue.priority,
+    )
 
 
 def _source_unavailable(idx: RecordingIndex, req: VisualRequest) -> bool:
     if not req.candidate_intervals:
         return True
     for ci in req.candidate_intervals:
-        gaps = [g for g in idx.timeline.gaps_overlapping(ci.start_ms, ci.end_ms)
-                if g.gap_kind in {"unavailable", "missing_video"}]
+        gaps = [
+            g
+            for g in idx.timeline.gaps_overlapping(ci.start_ms, ci.end_ms)
+            if g.gap_kind in {"unavailable", "missing_video"}
+        ]
         if not any(g.start_ms <= ci.start_ms and g.end_ms >= ci.end_ms for g in gaps):
             return False
     return True
 
 
-def validate_new_evidence(idx: RecordingIndex, req: VisualRequest, new: list[ObservationEvidence],
-                          tolerance_ms: int = 500) -> tuple[list[ObservationEvidence], list[Diagnostic]]:
+def validate_new_evidence(
+    idx: RecordingIndex, req: VisualRequest, new: list[ObservationEvidence], tolerance_ms: int = 500
+) -> tuple[list[ObservationEvidence], list[Diagnostic]]:
     """Check IDs, intervals and chronology of reviewed evidence before it can be used."""
     ok, diags = [], []
     known = set(idx.visual) | set(idx.timeline.speech) | set(idx.timeline.displayed)
     for o in new:
-        inside = any(ci.start_ms - tolerance_ms <= o.start_ms and o.end_ms <= ci.end_ms + tolerance_ms
-                     for ci in req.candidate_intervals)
+        inside = any(
+            ci.start_ms - tolerance_ms <= o.start_ms and o.end_ms <= ci.end_ms + tolerance_ms
+            for ci in req.candidate_intervals
+        )
         if o.id in known:
-            diags.append(Diagnostic(code="review.duplicate_id", message="reviewed evidence reuses an ID",
-                                    ids=[o.id], stage=Stage.verification))
+            diags.append(
+                Diagnostic(
+                    code="review.duplicate_id",
+                    message="reviewed evidence reuses an ID",
+                    ids=[o.id],
+                    stage=Stage.verification,
+                )
+            )
         elif not inside:
-            diags.append(Diagnostic(code="review.outside_request", message="observation outside requested "
-                                    "intervals", ids=[o.id], stage=Stage.verification))
+            diags.append(
+                Diagnostic(
+                    code="review.outside_request",
+                    message="observation outside requested intervals",
+                    ids=[o.id],
+                    stage=Stage.verification,
+                )
+            )
         else:
             if req.request_id not in o.request_ids:
                 o = o.model_copy(update={"request_ids": [*o.request_ids, req.request_id]})
@@ -207,38 +264,63 @@ class ModelReviewer:
         def obs_view(oid: str) -> dict:
             v = idx.visual[oid]
             o = v.obs
-            return {"id": oid, "start_ms": o.start_ms, "end_ms": o.end_ms, "action": o.action_hint,
-                    "source": v.source, "destination": v.target, "tool": v.tool,
-                    "appearance": o.material_description, "visibility": o.visibility.value,
-                    "count": o.count, "limitations": o.limitations,
-                    "frames": [f.claim for f in o.support]}
+            return {
+                "id": oid,
+                "start_ms": o.start_ms,
+                "end_ms": o.end_ms,
+                "action": o.action_hint,
+                "source": v.source,
+                "destination": v.target,
+                "tool": v.tool,
+                "appearance": o.material_description,
+                "visibility": o.visibility.value,
+                "count": o.count,
+                "limitations": o.limitations,
+                "frames": [f.claim for f in o.support],
+            }
+
         cands = req.observation_ids
         lo = min(idx.visual[o].obs.start_ms for o in cands) - self.neighbour_window_ms
         hi = max(idx.visual[o].obs.end_ms for o in cands) + self.neighbour_window_ms
         neighbours = [o for o in idx.overlapping(max(0, lo), hi) if o not in cands]
-        return {"question": req.questions[0], "follow_ups": req.questions[1:],
-                "candidates": [obs_view(o) for o in cands],
-                "neighbours": [obs_view(o) for o in neighbours],
-                "answer_options": ["candidate", "none_fits", "cannot_tell"]}
+        return {
+            "question": req.questions[0],
+            "follow_ups": req.questions[1:],
+            "candidates": [obs_view(o) for o in cands],
+            "neighbours": [obs_view(o) for o in neighbours],
+            "answer_options": ["candidate", "none_fits", "cannot_tell"],
+        }
 
     def ask(self, idx: RecordingIndex, issue: ReviewIssue, req: VisualRequest) -> ReviewVerdict | None:
         import json
 
         bundle = self.bundle(idx, issue, req)
-        mreq = ModelRequest(stage=Stage.verification, prompt_version=REVIEW_PROMPT_VERSION,
-                            system=REVIEW_SYSTEM, role=self.role, max_tokens=self.max_tokens,
-                            user_text="Evidence bundle (JSON data):\n" + json.dumps(bundle, ensure_ascii=False))
+        mreq = ModelRequest(
+            stage=Stage.verification,
+            prompt_version=REVIEW_PROMPT_VERSION,
+            system=REVIEW_SYSTEM,
+            role=self.role,
+            max_tokens=self.max_tokens,
+            user_text="Evidence bundle (JSON data):\n" + json.dumps(bundle, ensure_ascii=False),
+        )
         try:
             verdict, _resp = self.client.complete_json(mreq, ReviewVerdict)
         except ModelError as exc:
-            self.diagnostics.append(Diagnostic(code="review.model_error", severity=Severity.warning,
-                                               message=str(exc)[:200], ids=[req.request_id],
-                                               stage=Stage.verification))
+            self.diagnostics.append(
+                Diagnostic(
+                    code="review.model_error",
+                    severity=Severity.warning,
+                    message=str(exc)[:200],
+                    ids=[req.request_id],
+                    stage=Stage.verification,
+                )
+            )
             return None
         return verdict
 
-    def apply(self, idx: RecordingIndex, issue: ReviewIssue, req: VisualRequest,
-              verdict: ReviewVerdict) -> str:
+    def apply(
+        self, idx: RecordingIndex, issue: ReviewIssue, req: VisualRequest, verdict: ReviewVerdict
+    ) -> str:
         """Apply a verdict under code checks. Returns a stop reason."""
         allowed = set(req.observation_ids) | set(o["id"] for o in self.bundle(idx, issue, req)["neighbours"])
         cited = set(verdict.supporting_ids) | set(verdict.contradicting_ids)
@@ -246,20 +328,32 @@ class ModelReviewer:
             cited.add(verdict.candidate_observation_id)
         bad = sorted(cited - allowed)
         if bad:
-            self.diagnostics.append(Diagnostic(code="review.invalid_ids", severity=Severity.warning,
-                                               message="model cited IDs outside the bundle", ids=bad,
-                                               stage=Stage.verification))
+            self.diagnostics.append(
+                Diagnostic(
+                    code="review.invalid_ids",
+                    severity=Severity.warning,
+                    message="model cited IDs outside the bundle",
+                    ids=bad,
+                    stage=Stage.verification,
+                )
+            )
             return "model_review:invalid_ids"
         if verdict.finding != "candidate" or verdict.candidate_observation_id not in req.observation_ids:
             return f"model_review:{verdict.finding}"
         cand = idx.visual[verdict.candidate_observation_id]
         continuity = [
-            sid for sid in verdict.supporting_ids
-            if sid != cand.id and sid in idx.visual and not (idx.visual[sid].roots & cand.roots)
-            and ((cand.source and idx.visual[sid].source == cand.source)
-                 or (cand.tool and idx.visual[sid].tool == cand.tool)
-                 or (cand.source and idx.visual[sid].target == cand.source))
-            and abs(idx.visual[sid].obs.end_ms - cand.obs.start_ms) <= self.neighbour_window_ms]
+            sid
+            for sid in verdict.supporting_ids
+            if sid != cand.id
+            and sid in idx.visual
+            and not (idx.visual[sid].roots & cand.roots)
+            and (
+                (cand.source and idx.visual[sid].source == cand.source)
+                or (cand.tool and idx.visual[sid].tool == cand.tool)
+                or (cand.source and idx.visual[sid].target == cand.source)
+            )
+            and abs(idx.visual[sid].obs.end_ms - cand.obs.start_ms) <= self.neighbour_window_ms
+        ]
         if not continuity:
             return "model_review:advisory_only"
         for e in issue.evals:
@@ -282,10 +376,20 @@ class ModelReviewer:
 # ---------------------------------------------------------------------------
 
 
-def review_round(ctx, recording: RecordingInput, claims: list[Claim], context: ContextSnapshot | None,
-                 retrieval: RetrievalResult, evals: list[CandidateEval], updates: dict[str, str], *,
-                 retrieval_config: RetrievalConfig | None = None, config: VerifyConfig | None = None,
-                 inspector: Inspector | None = None, reviewer: ModelReviewer | None = None) -> Verification:
+def review_round(
+    ctx,
+    recording: RecordingInput,
+    claims: list[Claim],
+    context: ContextSnapshot | None,
+    retrieval: RetrievalResult,
+    evals: list[CandidateEval],
+    updates: dict[str, str],
+    *,
+    retrieval_config: RetrievalConfig | None = None,
+    config: VerifyConfig | None = None,
+    inspector: Inspector | None = None,
+    reviewer: ModelReviewer | None = None,
+) -> Verification:
     idx = retrieval.index
     issues = find_issues(evals)
     budget = getattr(getattr(ctx, "budget", None), "max_inspection_requests", 30)
@@ -345,6 +449,7 @@ def review_round(ctx, recording: RecordingInput, claims: list[Claim], context: C
                 requests.append(req.model_copy(update={"status": "inspected"}))
         diags += reviewer.diagnostics
         from andaaz.alignment.verify import _resolve_query
+
         by_q: dict[str, list[CandidateEval]] = {}
         for e in evals:
             by_q.setdefault(e.query.id, []).append(e)
@@ -356,5 +461,13 @@ def review_round(ctx, recording: RecordingInput, claims: list[Claim], context: C
     return result
 
 
-__all__ = ["ModelReviewer", "ReviewVerdict", "build_request", "find_issues", "review_round",
-           "validate_new_evidence", "UN", "FieldEval"]
+__all__ = [
+    "ModelReviewer",
+    "ReviewVerdict",
+    "build_request",
+    "find_issues",
+    "review_round",
+    "validate_new_evidence",
+    "UN",
+    "FieldEval",
+]

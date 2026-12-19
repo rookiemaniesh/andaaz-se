@@ -25,7 +25,9 @@ def test_second_search_surfaces_candidate_hidden_by_wrong_phase():
     assert "V-salt1" in trace.only_in_second_pass
     assert "A:stage:V-salt1" in trace.suppressed_assumption_ids
     assert "V-salt1" in trace.excluded and "stage_filter" in trace.excluded["V-salt1"]
-    cand = next(c for c in res.candidates if c.query_id == trace.query_id and c.observation_ids == ["V-salt1"])
+    cand = next(
+        c for c in res.candidates if c.query_id == trace.query_id and c.observation_ids == ["V-salt1"]
+    )
     assert cand.search_pass == "without_disputed" and "A:stage:V-salt1" in cand.suppressed_assumption_ids
 
 

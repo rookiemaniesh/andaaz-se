@@ -66,16 +66,22 @@ class TemporalFeatures:
 
     @property
     def signed_start_diff_bounds(self) -> tuple[int, int]:
-        return (self.signed_start_diff_ms - self.uncertainty_ms,
-                self.signed_start_diff_ms + self.uncertainty_ms)
+        return (
+            self.signed_start_diff_ms - self.uncertainty_ms,
+            self.signed_start_diff_ms + self.uncertainty_ms,
+        )
 
     def overlaps_within_uncertainty(self) -> bool:
         return self.overlap_ms > 0 or self.gap_ms <= self.uncertainty_ms
 
 
-def pair_features(speech: tuple[int, int], visual: tuple[int, int], *,
-                  speech_unc: int = SPEECH_SEGMENT_UNCERTAINTY_MS,
-                  visual_unc: int = 200) -> TemporalFeatures:
+def pair_features(
+    speech: tuple[int, int],
+    visual: tuple[int, int],
+    *,
+    speech_unc: int = SPEECH_SEGMENT_UNCERTAINTY_MS,
+    visual_unc: int = 200,
+) -> TemporalFeatures:
     s0, s1 = speech
     v0, v1 = visual
     overlap = max(0, min(s1, v1) - max(s0, v0))
@@ -127,14 +133,18 @@ class Timeline:
         interval = self.disclosure_interval(claim)
         if interval is None:
             return None
-        return pair_features(interval, (obs.start_ms, obs.end_ms),
-                             speech_unc=self.claim_uncertainty_ms(claim),
-                             visual_unc=visual_uncertainty_ms(obs))
+        return pair_features(
+            interval,
+            (obs.start_ms, obs.end_ms),
+            speech_unc=self.claim_uncertainty_ms(claim),
+            visual_unc=visual_uncertainty_ms(obs),
+        )
 
     # -- media and cooking time --------------------------------------------------------
 
-    def gaps_between(self, a_ms: int, b_ms: int,
-                     kinds: tuple[str, ...] = ("cut", "missing_video", "unavailable")) -> list[GapEvidence]:
+    def gaps_between(
+        self, a_ms: int, b_ms: int, kinds: tuple[str, ...] = ("cut", "missing_video", "unavailable")
+    ) -> list[GapEvidence]:
         lo, hi = min(a_ms, b_ms), max(a_ms, b_ms)
         return [g for g in self.gaps.values() if g.gap_kind in kinds and g.start_ms < hi and g.end_ms > lo]
 
@@ -144,12 +154,13 @@ class Timeline:
     def elapsed(self, a_ms: int, b_ms: int) -> ElapsedTime:
         """Media elapsed time between two points. A cut makes the cooking duration unknown."""
         cuts = self.gaps_between(a_ms, b_ms)
-        return ElapsedTime(media_ms=abs(b_ms - a_ms),
-                           cooking_duration_known=not cuts,
-                           cut_ids=[g.id for g in cuts])
+        return ElapsedTime(
+            media_ms=abs(b_ms - a_ms), cooking_duration_known=not cuts, cut_ids=[g.id for g in cuts]
+        )
 
-    def cooking_order(self, a_id: str, b_id: str,
-                      supported_order: list[tuple[str, str]] | None = None) -> str:
+    def cooking_order(
+        self, a_id: str, b_id: str, supported_order: list[tuple[str, str]] | None = None
+    ) -> str:
         """Relative cooking order of two observations: before / after / unknown.
 
         Supported ordering edges win. Otherwise uninterrupted media order is used; a cut or
@@ -206,14 +217,22 @@ def map_chunk_spans(spans: list[ChunkSpan], *, dedupe_tolerance_ms: int = 250) -
     for sp in sorted(spans, key=lambda s: (s.chunk_offset_ms + s.start_ms, s.chunk_id)):
         src = (sp.chunk_offset_ms + sp.start_ms, sp.chunk_offset_ms + sp.end_ms)
         for m in mapped:
-            if (m["text"].strip().lower() == sp.text.strip().lower()
-                    and abs(m["start_ms"] - src[0]) <= dedupe_tolerance_ms
-                    and abs(m["end_ms"] - src[1]) <= dedupe_tolerance_ms):
+            if (
+                m["text"].strip().lower() == sp.text.strip().lower()
+                and abs(m["start_ms"] - src[0]) <= dedupe_tolerance_ms
+                and abs(m["end_ms"] - src[1]) <= dedupe_tolerance_ms
+            ):
                 m["chunks"].append({"chunk_id": sp.chunk_id, "offset_ms": sp.chunk_offset_ms})
                 break
         else:
-            mapped.append({"start_ms": src[0], "end_ms": src[1], "text": sp.text,
-                           "chunks": [{"chunk_id": sp.chunk_id, "offset_ms": sp.chunk_offset_ms}]})
+            mapped.append(
+                {
+                    "start_ms": src[0],
+                    "end_ms": src[1],
+                    "text": sp.text,
+                    "chunks": [{"chunk_id": sp.chunk_id, "offset_ms": sp.chunk_offset_ms}],
+                }
+            )
     return mapped
 
 
@@ -242,8 +261,9 @@ class ClockAssessment:
     reason: str
 
 
-def assess_stream_clock(anchors: list[SyncAnchor], *, min_anchors: int = 3,
-                        tolerance_ms: int = 80) -> ClockAssessment:
+def assess_stream_clock(
+    anchors: list[SyncAnchor], *, min_anchors: int = 3, tolerance_ms: int = 80
+) -> ClockAssessment:
     """Detect a genuine audio/video stream offset from physical anchors only.
 
     Narrated ingredient additions are rejected as anchors: an edited voiceover can lead and lag in
@@ -252,15 +272,33 @@ def assess_stream_clock(anchors: list[SyncAnchor], *, min_anchors: int = 3,
     usable = [a for a in anchors if a.kind != "narrated_action"]
     rejected = len(anchors) - len(usable)
     if len(usable) < min_anchors:
-        return ClockAssessment("clock_uncertain", None, None, len(usable), rejected,
-                               f"need >= {min_anchors} audible+visible anchors, have {len(usable)}")
+        return ClockAssessment(
+            "clock_uncertain",
+            None,
+            None,
+            len(usable),
+            rejected,
+            f"need >= {min_anchors} audible+visible anchors, have {len(usable)}",
+        )
     diffs = sorted(a.video_ms - a.audio_ms for a in usable)
     median = diffs[len(diffs) // 2]
     residual = max(abs(d - median) for d in diffs)
     if residual > tolerance_ms:
-        return ClockAssessment("clock_uncertain", None, residual, len(usable), rejected,
-                               "anchors disagree: drift, cuts or discontinuity; no global correction")
+        return ClockAssessment(
+            "clock_uncertain",
+            None,
+            residual,
+            len(usable),
+            rejected,
+            "anchors disagree: drift, cuts or discontinuity; no global correction",
+        )
     if abs(median) <= tolerance_ms:
         return ClockAssessment("no_correction", 0, residual, len(usable), rejected, "streams agree")
-    return ClockAssessment("constant_offset", median, residual, len(usable), rejected,
-                           "consistent offset across physical anchors")
+    return ClockAssessment(
+        "constant_offset",
+        median,
+        residual,
+        len(usable),
+        rejected,
+        "consistent offset across physical anchors",
+    )
