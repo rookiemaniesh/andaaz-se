@@ -21,6 +21,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "botocore[crt]>=1.45.3",
+    "moto[cognitoidp,dynamodb,s3,stepfunctions]>=5.1",
 ]
 
 [project.scripts]

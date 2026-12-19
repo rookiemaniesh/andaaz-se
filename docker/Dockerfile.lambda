@@ -1,0 +1,51 @@
+# syntax=docker/dockerfile:1.7
+# One Lambda container image for every Andaaz Se stage and the HTTP API.
+# The handler is chosen per function with an image CMD override (see infra/andaaz_infra/pipeline.py).
+#
+#   docker build --platform linux/amd64 -f docker/Dockerfile.lambda -t andaaz-lambda .
+
+ARG PYTHON_IMAGE=public.ecr.aws/lambda/python:3.12@sha256:9935ca3dbb043ffd9655914870cb24ee6700649cb69782761c630a5c4d490eb6
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f
+
+FROM ${UV_IMAGE} AS uv
+
+# --- static ffmpeg/ffprobe 7.0.2 (johnvansickle.com GPL build, as published in eugeneware/ffmpeg-static b6.1.1) ---
+# ADD --checksum fails the build if the download does not match the pinned SHA-256.
+FROM ${PYTHON_IMAGE} AS ffmpeg
+ADD --checksum=sha256:bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa \
+    https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz /tmp/ffmpeg.gz
+ADD --checksum=sha256:25d9b6ccb05e3d9de9e04e31e2506d8dd7f9f0418981965ac6df12e8d3afd067 \
+    https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffprobe-linux-x64.gz /tmp/ffprobe.gz
+RUN python3 - <<'PY'
+import gzip, os, shutil
+os.makedirs("/opt/ffmpeg/bin", exist_ok=True)
+for name in ("ffmpeg", "ffprobe"):
+    with gzip.open(f"/tmp/{name}.gz") as src, open(f"/opt/ffmpeg/bin/{name}", "wb") as dst:
+        shutil.copyfileobj(src, dst)
+    os.chmod(f"/opt/ffmpeg/bin/{name}", 0o755)
+PY
+
+# --- Python dependencies from the frozen lockfile (hash-checked) ---
+FROM ${PYTHON_IMAGE} AS deps
+COPY --from=uv /uv /usr/local/bin/uv
+WORKDIR /build
+COPY pyproject.toml uv.lock ./
+RUN uv export --frozen --no-dev --no-emit-project --format requirements-txt -o requirements.txt \
+ && uv pip install --no-cache --require-hashes --python /var/lang/bin/python3.12 \
+        --target /opt/python -r requirements.txt \
+ && rm -rf /opt/python/numpy/tests /opt/python/numpy/*/tests /opt/python/bin
+
+# --- runtime ---
+FROM ${PYTHON_IMAGE}
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    ANDAAZ_CACHE=/tmp/andaaz-cache \
+    PATH=/opt/ffmpeg/bin:${PATH}
+COPY --from=ffmpeg /opt/ffmpeg/bin/ /opt/ffmpeg/bin/
+COPY --from=deps /opt/python/ ${LAMBDA_TASK_ROOT}/
+COPY andaaz/ ${LAMBDA_TASK_ROOT}/andaaz/
+# Precompile so cold starts do not pay for bytecode generation on the read-only filesystem.
+RUN python3 -m compileall -q -j 0 ${LAMBDA_TASK_ROOT} >/dev/null \
+ && ffprobe -version >/dev/null \
+ && python3 -c "import andaaz.media_pipeline, andaaz.pipeline, andaaz.cloud.handlers, andaaz.cloud.api, cv2, av, numpy"
+CMD ["andaaz.cloud.handlers.ingest"]

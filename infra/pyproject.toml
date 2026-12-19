@@ -1,0 +1,30 @@
+[project]
+name = "andaaz-infra"
+version = "0.1.0"
+description = "AWS CDK app for Andaaz Se (pipeline, API, web, observability)."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "aws-cdk-lib==2.279.0",
+  "constructs==10.8.1",
+  "cdk-nag==2.38.2",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

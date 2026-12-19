@@ -1,0 +1,8 @@
+# Lambda image build context: allowlist only what docker/Dockerfile.lambda copies.
+*
+!pyproject.toml
+!uv.lock
+!andaaz/
+!docker/Dockerfile.lambda
+**/__pycache__
+**/*.pyc
