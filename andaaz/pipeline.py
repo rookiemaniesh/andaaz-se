@@ -135,6 +135,11 @@ def run_text_pipeline(
     recipe = render_recipe(
         ctx, recording, claims.payload, graph.payload, ledger_payload, associations, wording_pass=wording_pass
     )
+    from andaaz.editor import run_editor
+
+    recipe.payload.diagnostics = recipe.payload.diagnostics + run_editor(
+        ctx, recording, claims.payload, graph.payload, recipe.payload
+    )
     recipe.payload.diagnostics = recipe.payload.diagnostics + [d for d in validation if d.severity == "error"]
     if ctx.model is not None:
         recipe.payload.model_runs = ctx.model.usage()
