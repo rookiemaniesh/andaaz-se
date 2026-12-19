@@ -553,6 +553,155 @@ def _status_sentence(a: Action) -> str | None:
     return None
 
 
+# ---------------------------------------------------------------------------
+# Names come from words, never from appearance
+# ---------------------------------------------------------------------------
+
+# words that describe how something looks, not what it is; a camera-only label made only of these
+# may be shown as a description, anything else ("yellow-orange egg", "cardamom pods") is a guess
+APPEARANCE_WORDS = {
+    "yellow",
+    "orange",
+    "yellow-orange",
+    "orange-yellow",
+    "white",
+    "brown",
+    "golden",
+    "red",
+    "green",
+    "dark",
+    "light",
+    "pale",
+    "creamy",
+    "thick",
+    "thin",
+    "small",
+    "large",
+    "big",
+    "fine",
+    "coarse",
+    "smooth",
+    "lumpy",
+    "pieces",
+    "piece",
+    "chunks",
+    "paste",
+    "liquid",
+    "powder",
+    "granules",
+    "mixture",
+    "mass",
+    "food",
+    "of",
+    "some",
+    "material",
+    "substance",
+    "bits",
+    "cubes",
+    "slices",
+    "grated",
+    "chopped",
+    "mashed",
+    "sticky",
+}
+PLACEHOLDER_NAME = "unnamed material"
+DISH_WORDS = {
+    "halwa": "halwa",
+    "हलवा": "halwa",
+    "kheer": "kheer",
+    "खीर": "kheer",
+    "ladoo": "ladoo",
+    "laddu": "ladoo",
+    "लड्डू": "ladoo",
+    "barfi": "barfi",
+    "बर्फी": "barfi",
+    "curry": "curry",
+    "sabzi": "sabzi",
+    "सब्ज़ी": "sabzi",
+    "सब्जी": "sabzi",
+    "chutney": "chutney",
+    "चटनी": "chutney",
+    "raita": "raita",
+    "रायता": "raita",
+    "paratha": "paratha",
+    "पराठा": "paratha",
+    "dal": "dal",
+    "दाल": "dal",
+    "pulao": "pulao",
+    "पुलाव": "pulao",
+    "cake": "cake",
+    "kadhi": "kadhi",
+    "कढ़ी": "kadhi",
+    "pakora": "pakora",
+    "पकोड़ा": "pakora",
+    "pakode": "pakora",
+    "पकोड़े": "pakora",
+    "jam": "jam",
+    "जैम": "jam",
+    "achar": "achar",
+    "अचार": "achar",
+}
+_WORD = r"(?<![\w\u0900-\u097F]){}(?![\w\u0900-\u097F])"
+
+
+def _contains_word(text: str, word: str) -> bool:
+    return bool(word) and re.search(_WORD.format(re.escape(word.lower())), text.lower()) is not None
+
+
+def spoken_names(claims: ClaimSet) -> set[str]:
+    """Every name the cook gave an ingredient (claims' ingredient arguments, translations included)."""
+    out: set[str] = set()
+    for c in claims.claims:
+        for a in c.arguments:
+            if a.role in {"ingredient", "portion", "mixture"}:
+                out |= {x.strip().lower() for x in (a.text, a.normalized, *a.candidates) if x and x.strip()}
+    return {x for x in out if x not in {"(omitted)", "it", "this", "everything"}}
+
+
+def is_named(ent: Entity, names: set[str], said: list[str]) -> bool:
+    """An entity is named when a claim names it or the speech / on-screen text contains one of its terms."""
+    terms = {ent.label.lower(), *(t.lower() for t in ent.raw_terms)}
+    if terms & names:
+        return True
+    # "papaya fruit" is named by "papaya"; "cardamom pods" is not named by "cardamom powder"
+    # a spoken appearance word ("paste") does not name a material ("yellow paste")
+    single = [
+        n for n in names if len(n.split()) == 1 and n.isascii() and len(n) >= 3 and n not in APPEARANCE_WORDS
+    ]
+    for t in terms:
+        if any(_contains_word(t, n) for n in single) and all(
+            w in APPEARANCE_WORDS or w in {"fruit", "whole"} or _contains_word(" ".join(names), w)
+            for w in t.split()
+        ):
+            return True
+    return any(_contains_word(text, t) for t in terms for text in said)
+
+
+def appearance_label(label: str) -> str:
+    """A camera-only label is shown only if it describes appearance; otherwise it is not guessed."""
+    words = re.split(r"\s+", label.lower().strip())
+    return label if words and all(w in APPEARANCE_WORDS for w in words) else PLACEHOLDER_NAME
+
+
+def recipe_title(recording: RecordingInput, ingredient_names: list[str]) -> str:
+    """Recording title, else "<main ingredient> <dish>" from the narration, else "Untitled recipe"."""
+    if recording.title and recording.title.strip():
+        return recording.title.strip()
+    speech = " ".join(e.text for e in recording.evidence if isinstance(e, SpeechEvidence)).lower()
+    counts: dict[str, int] = defaultdict(int)
+    for w, dish in DISH_WORDS.items():
+        counts[dish] += len(re.findall(_WORD.format(re.escape(w)), speech))
+    dish = max(counts, key=lambda d: (counts[d], d)) if counts and max(counts.values()) > 0 else None
+    main = ingredient_names[0] if ingredient_names else None
+    if main and dish:
+        return f"{main} {dish}".capitalize()
+    if dish:
+        return dish.capitalize()
+    if main:
+        return f"{main} recipe".capitalize()
+    return "Untitled recipe"
+
+
 def render_recipe(
     ctx: RunContext,
     recording: RecordingInput,
@@ -569,7 +718,34 @@ def render_recipe(
     superseded = {e.dst for e in graph.edges if e.type == EdgeType.supersedes}
     superseded |= {c.corrects for c in claims.claims if c.corrects}
     entities: dict[str, Entity] = {e.id: e for e in graph.entities}
-    labels = {e.id: e.label for e in graph.entities}
+    names = spoken_names(claims)
+    said = [e.text for e in recording.evidence if isinstance(e, (SpeechEvidence, DisplayedTextEvidence))]
+    unnamed = {
+        e.id
+        for e in graph.entities
+        if e.kind.value in {"ingredient_batch", "portion"} and not is_named(e, names, said)
+    }
+
+    def seen_as(e: Entity) -> str:
+        """How an unnamed material looked: its own label or an observation's description, if either
+        is pure appearance ("white liquid"); never a guessed name ("milk", "egg")."""
+        ev_ids = list(e.sources) + [
+            x
+            for a in graph.actions
+            if e.id in a.input_entity_ids or any(m.batch_ref == e.id for m in a.movements)
+            for x in a.evidence_ids
+        ]
+        looks = [e.label] + [
+            evidence[x].material_description
+            for x in ev_ids
+            if isinstance(evidence.get(x), ObservationEvidence) and evidence[x].material_description
+        ]
+        for look in looks:
+            if appearance_label(look) != PLACEHOLDER_NAME:
+                return f"{look} (unnamed in narration)"
+        return PLACEHOLDER_NAME
+
+    labels = {e.id: (seen_as(e) if e.id in unnamed else e.label) for e in graph.entities}
     actions = list(graph.actions)
     action_by_id = {a.id: a for a in actions}
 
@@ -790,7 +966,7 @@ def render_recipe(
             food = [e for e in inputs if e.kind.value not in {"container", "tool"}]
             for ent in food or ([] if transfer else inputs):
                 prep = f"{ent.preparation_state} " if ent.preparation_state else ""
-                objects.append(noun_phrase(f"{prep}{ent.label}"))
+                objects.append(noun_phrase(f"{prep}{labels[ent.id]}"))
             # a vessel is where things go, never what is added: "Roast the carrot in the pan"
             vessel_in = next((e.label for e in inputs if e.kind.value == "container"), None) if food else None
         if not objects and transfer:
@@ -979,8 +1155,8 @@ def render_recipe(
     # ---- ingredient lines ---------------------------------------------------------
     ingredient_lines: list[IngredientLine] = []
     for ent in graph.entities:
-        if ent.kind.value not in {"ingredient_batch", "portion"}:
-            continue
+        if ent.kind.value not in {"ingredient_batch", "portion"} or ent.id in unnamed:
+            continue  # what was only seen is a step detail or an open issue, never an ingredient name
         items = stock.get(ent.id, [])
         notes: list[str] = []
         if items and ent.id in totals:
@@ -1040,6 +1216,23 @@ def render_recipe(
 
     # ---- open issues --------------------------------------------------------------
     issues: list[OpenIssue] = []
+    for eid in sorted(unnamed):
+        for a in ordered:
+            if eid not in a.input_entity_ids and all(m.batch_ref != eid for m in a.movements):
+                continue
+            starts = [evidence[x].start_ms for x in a.evidence_ids if x in evidence]
+            t = a.event_bounds_ms[0] if a.event_bounds_ms else (min(starts) if starts else None)
+            at = f" at {t // 60000}:{t // 1000 % 60:02d}" if t is not None else ""
+            issues.append(
+                OpenIssue(
+                    id=f"render:unidentified:{eid}",
+                    subject_id=step_for_action[a.id].id if a.id in step_for_action else None,
+                    field="ingredient",
+                    description=f"Unidentified material used{at}: seen in the recording but not named by the "
+                    "cook, so it is not listed as an ingredient.",
+                )
+            )
+            break
     # a standing "do not add X" next to a step that adds X is surfaced, never left silently contradictory
     for st in steps:
         if st.status != "prohibited" or st.action_ids:
@@ -1158,7 +1351,7 @@ def render_recipe(
     model_runs = ctx.model.usage() if (ctx.model is not None and wording_pass) else []
     out = RecipeOutput(
         recording_id=recording.recording_id,
-        title=recording.title,
+        title=recipe_title(recording, [i.name for i in ingredient_lines]),
         language=recording.language_hint,
         ingredients=ingredient_lines,
         steps=steps,
