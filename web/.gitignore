@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+# Demo media comes from a recording we don't own: generate it with scripts/make-demo-media.sh
+public/demo/*.mp4
+public/demo/frames/
+public/demo/poster.jpg
