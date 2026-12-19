@@ -11,6 +11,10 @@ Code then checks each edited step and falls back to the draft wording wherever a
 - every prohibition and condition survives;
 - no pronoun the cited drafts did not already have;
 - a step added from a claim names that claim's action and food.
+
+A step only the camera saw (no cited speech, no claim) is dropped unless an accepted edit joins it to
+something the cook said: whether the model keeps or drops such steps varies between runs, the
+cook's words do not. A recording with no spoken step at all keeps what the camera saw.
 """
 
 from __future__ import annotations
@@ -608,6 +612,30 @@ def merge_adjacent(items: list[_Item]) -> tuple[list[_Item], list[str]]:
     return out, notes
 
 
+def _camera_only(d: _Draft) -> bool:
+    return not d.claims and not d.step.original_wording and d.step.status != "prohibited"
+
+
+def drop_camera_only(items: list[_Item]) -> tuple[list[_Item], list[str]]:
+    """Steps the cook never spoke of are dropped unless an edit joined them to a spoken source (a draft with
+    the cook's words, or a claim). Never a step with an amount, a rule or a condition; never when nothing
+    in the recipe is spoken (a silent cook)."""
+    if not any(not _camera_only(d) for it in items for d in it.drafts):
+        return items, []
+    keep: list[_Item] = []
+    notes: list[str] = []
+    for it in items:
+        if (
+            it.drafts
+            and not it.claims
+            and all(_camera_only(d) and not (d.holders or d.negated or d.conditions) for d in it.drafts)
+        ):
+            notes.append(f"'{it.text}' dropped: only the camera shows it, the cook never said it")
+            continue
+        keep.append(it)
+    return keep, notes
+
+
 _ADDING = re.compile(r"^\s*(add|put|pour|sprinkle)\b", re.I)
 _KEEP_GOING = {
     "cook": "cooking",
@@ -885,6 +913,10 @@ def run_editor(
                 _diag("editor.fallback", Severity.info, f"{d.did} kept in draft wording", [d.step.id])
             )
         items.append(_Item(d.masked, [d], [], False))
+
+    items, silent = drop_camera_only(items)
+    for how in silent:
+        diags.append(_diag("editor.camera_only_dropped", Severity.info, how))
 
     melts: list[_Item] = []
     for it, how in melt_steps(items, recipe, claims, allowed):

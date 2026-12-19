@@ -745,3 +745,80 @@ def test_no_fold_across_a_rule_a_new_stop_condition_or_another_pan(tmp_path):
     assert len(got) == 3 and "editor.addition_folded" not in codes  # an optional addition stays visible
     got, codes = run(["Cook the mixture.", "Add the rice flour.", "Stir the mixture."])
     assert len(got) == 3  # a different verb is a different step
+
+
+def _papaya_with_camera_steps(tmp_path, extra: dict[int, str]):
+    """The recorded papaya recipe with camera-only steps (no cited speech) slipped in before the given
+    positions: the run-to-run noise of live readings, replayed deterministically."""
+    from tests.understanding.helpers import load_json
+
+    recipe = RecipeOutput.model_validate(
+        load_json("papaya-01", "recipe.json"), context={"trusted_artifact": True}
+    )
+    steps = []
+    for i, s in enumerate(recipe.steps):
+        if i in extra:
+            steps.append(RecipeStep(id="x", order=0, beginner_wording=extra[i]))
+        steps.append(s)
+    for n, s in enumerate(steps, 1):
+        s.id, s.order = f"papaya-01:step:{n}", n
+    recipe.steps = steps
+    graph = ActionGraph(recording_id="papaya-01", actions=[])
+    diags = run_editor(
+        make_ctx(tmp_path, None, "papaya-01"),
+        speech_recording(recording_id="papaya-01"),
+        ClaimSet(claims=[]),
+        graph,
+        recipe,
+    )
+    return [s.beginner_wording for s in recipe.steps], {d.code for d in diags}
+
+
+def test_camera_only_steps_do_not_change_the_papaya_step_count(tmp_path):
+    base, _ = _papaya_with_camera_steps(tmp_path, {})
+    assert len(base) == 13 and base[0] == "Take the papaya."
+    noise = {
+        2: "Stir the yellow mixture.",
+        5: "Add the white powder.",
+        8: "Scrape the pan.",
+        10: "Stir the mixture.",
+    }
+    for k in range(1, 5):
+        got, codes = _papaya_with_camera_steps(tmp_path, dict(list(noise.items())[:k]))
+        assert got == base and "editor.camera_only_dropped" in codes  # 13, 14, 15, 16 drafts → always 13
+
+
+def test_a_camera_only_step_stays_when_joined_to_a_claim_or_when_nothing_is_spoken(tmp_path):
+    said = _claim("c1", "S1", "add", [("ingredient", "chini", "sugar")])
+    seen = RecipeStep(id="t-01:step:2", order=2, beginner_wording="Stir the mixture.")
+    recipe, codes, _ = _editor_case(tmp_path, ["Add the sugar."], [[said]], None, ingredients=("sugar",))
+    assert [s.beginner_wording for s in recipe.steps] == ["Add the sugar."]
+    # only the camera: kept, a recipe made of nothing else would be empty
+    recipe.steps = [seen]
+    diags = run_editor(
+        make_ctx(tmp_path, None, "t-01"),
+        speech_recording("x"),
+        ClaimSet(claims=[]),
+        ActionGraph(recording_id="t-01"),
+        recipe,
+    )
+    assert [s.beginner_wording for s in recipe.steps] == ["Stir the mixture."]
+    assert not [d for d in diags if d.code == "editor.camera_only_dropped"]
+    # an accepted edit that joins the camera step to a spoken claim keeps it
+    reply = {"steps": [{"text": "Add the sugar and stir the mixture.", "sources": ["D1", "D2"]}]}
+    recipe, codes, _ = _editor_case(
+        tmp_path, ["Add the sugar.", "Stir the mixture."], [[said], []], reply, ingredients=("sugar",)
+    )
+    assert [s.beginner_wording for s in recipe.steps] == ["Add the sugar and stir the mixture."]
+
+
+def test_readings_that_differ_only_by_a_camera_only_step_settle_on_the_spoken_one():
+    from andaaz.resolution import RGraph, ROccurrence, choose_reading
+
+    def occ(lid, *cids):
+        return ROccurrence(local_id=lid, predicate="x", claim_ids=list(cids), execution_status="observed")
+
+    plain = RGraph(occurrences=[occ("o1", "c1"), occ("o2", "c2")])
+    noisy = RGraph(occurrences=[occ("o1", "c1"), occ("v1"), occ("o2", "c2"), occ("v2")])
+    for readings in ([noisy, plain], [plain, noisy]):
+        assert choose_reading(readings, {"c1", "c2"})[0] is plain
