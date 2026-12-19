@@ -1140,7 +1140,7 @@ def render_recipe(
             objects.append("the mixture")  # a bare "Move." says nothing to a cook
         sentence = f"{verb} {' and '.join(objects)}" if objects else verb
         if shaped:
-            sentence = "Shape the mixture into balls"  # "बॉल्स बना ले रही हूँ"
+            sentence = "Shape the mixture into balls"  # e.g. "balls bana rahi hoon"
         if a.execution_status == ExecutionStatus.negated:
             sentence = f"Do not {sentence[0].lower()}{sentence[1:]}"
         if a.destination_id and a.destination_id in entities and moved and transfer:
