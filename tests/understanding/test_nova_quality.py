@@ -1,0 +1,278 @@
+"""Short synthetic regressions for Nova output-quality failures: lenient structured output, pointing
+words, ingredient curation, titles, cooking verbs and transcript suggestions."""
+
+from typing import Literal
+
+import pytest
+from pydantic import BaseModel
+
+from andaaz.curation import curate, is_composite, is_participle
+from andaaz.lexicon import DISH_WORDS, intent_verb, title_from_words
+from andaaz.model import ModelError
+from andaaz.referring import is_referring, resolve_referents
+from andaaz.render import recipe_title
+from andaaz.resolution import batch_claims
+from andaaz.schemas import (
+    Action,
+    Argument,
+    Claim,
+    ClaimContext,
+    ClaimKind,
+    ClaimSet,
+    Entity,
+    ExecutionStatus,
+    Modality,
+    Movement,
+    QuantityRole,
+    QUnknown,
+    RecordingInput,
+    SourceSpan,
+)
+from andaaz.structured_items import _shape, recover_json, salvage
+from tests.understanding.helpers import speech_recording
+
+
+class Item(BaseModel):
+    name: str
+    status: Literal["done", "planned"]
+
+
+class Items(BaseModel):
+    items: list[Item] = []
+
+
+# ---- 1. structured output ----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '```json\n{"items": [{"name": "a", "status": "done"}]}\n```',
+        'Here it is: {"items": [{"name": "a", "status": "done"}]} hope this helps',
+        '{"items": [{"name": "a", "status": "done"}, {"name": "b", "sta',
+    ],
+)
+def test_json_is_recovered_from_fences_prose_and_truncation(text):
+    data, cut = recover_json(text)
+    value, dropped = salvage(Items, data)
+    assert [i.name for i in value.items] == ["a"] and not dropped
+    assert cut == text.endswith("sta")
+
+
+def test_a_bare_list_or_wrapper_key_is_reshaped():
+    for raw in (
+        '[{"name": "a", "status": "done"}]',
+        '{"result": {"items": [{"name": "a", "status": "done"}]}}',
+    ):
+        value, _ = salvage(Items, _shape(recover_json(raw)[0], Items))
+        assert [i.name for i in value.items] == ["a"]
+
+
+def test_one_bad_item_is_dropped_not_the_whole_answer():
+    data = {"items": [{"name": "a", "status": "done"}, {"name": "b", "status": "finished"}]}
+    value, dropped = salvage(Items, data)
+    assert [i.name for i in value.items] == ["a"]
+    assert len(dropped) == 1 and "items" in dropped[0].path
+
+
+def test_no_json_at_all_is_an_error():
+    with pytest.raises(ModelError):
+        recover_json("I cannot help with that.")
+
+
+def test_resolution_batches_are_small_and_cover_every_claim():
+    rec = speech_recording(*[f"line {i}" for i in range(25)])
+    claims = [_claim(f"c{i}", f"S{i + 1}", "add", [("ingredient", "x", "salt")]) for i in range(25)]
+    batches = batch_claims(rec, ClaimSet(claims=claims), size=10)
+    assert all(len(b) <= 15 for b in batches) and len(batches) >= 2
+    assert sorted(c.id for b in batches for c in b) == sorted(c.id for c in claims)
+
+
+# ---- 2. pointing words -------------------------------------------------------------------------
+
+
+def _claim(cid, span, predicate, args, kind=ClaimKind.action_mention, modality=Modality.reported_completed):
+    return Claim(
+        id=cid,
+        sources=[SourceSpan(evidence_id=span)],
+        original_text="synthetic",
+        context=ClaimContext.current_batch,
+        kind=kind,
+        modality=modality,
+        predicate=predicate,
+        arguments=[Argument(role=r, text=t, normalized=n) for r, t, n in args],
+    )
+
+
+@pytest.mark.parametrize("word", ["उसी", "ussi", "isko", "इसे", "ye sab", "वो", "it", "everything", "सबको"])
+def test_pointing_words_are_a_class(word):
+    assert is_referring(word)
+
+
+@pytest.mark.parametrize("word", ["gur", "jaggery", "nariyal", "उड़द", "rice flour"])
+def test_names_are_not_pointing_words(word):
+    assert not is_referring(word)
+
+
+def test_ussi_points_back_to_the_ingredient_just_handled():
+    a = _claim("c1", "S1", "grate", [("ingredient", "गोला", "dry coconut")])
+    b = _claim("c2", "S2", "add", [("ingredient", "उसी", "उसी"), ("ingredient", "गुड़", "jaggery")])
+    out = resolve_referents([a, b], {"S1": 0, "S2": 5000}, set(DISH_WORDS))
+    ref = b.arguments[0]
+    assert ref.referring and ref.normalized == "dry coconut"
+    assert ref.referent.basis == "coreference" and ref.referent.claim_id == "c1"
+    assert out
+
+
+def test_an_unresolvable_pointer_is_never_a_name():
+    b = _claim("c2", "S2", "add", [("ingredient", "ये", "ye")])
+    resolve_referents([b], {"S2": 5000}, set())
+    assert b.arguments[0].normalized is None and b.arguments[0].referent.basis == "unresolved"
+
+
+def test_the_dish_and_refusals_are_not_antecedents():
+    a = _claim("c1", "S1", "make", [("ingredient", "लड्डू", "laddoo")])
+    n = _claim(
+        "c2",
+        "S2",
+        "add",
+        [("ingredient", "चीनी", "sugar")],
+        kind=ClaimKind.prohibition,
+        modality=Modality.negated,
+    )
+    b = _claim("c3", "S3", "add", [("ingredient", "इसे", "ise")])
+    resolve_referents([a, n, b], {"S1": 0, "S2": 1000, "S3": 2000}, set(DISH_WORDS))
+    assert b.arguments[0].normalized not in {"laddoo", "sugar"}
+
+
+# ---- 3. ingredient lines -----------------------------------------------------------------------
+
+
+def _add(aid, *eids):
+    return Action(
+        id=aid,
+        predicate="add",
+        execution_status=ExecutionStatus.reported_completed,
+        input_entity_ids=list(eids),
+        movements=[
+            Movement(
+                id=f"{aid}:m{i}", batch_ref=e, role=QuantityRole.use, amount=QUnknown(reason="not stated")
+            )
+            for i, e in enumerate(eids)
+        ],
+    )
+
+
+def test_curation_keeps_only_real_ingredients_and_merges_spellings():
+    labels = [
+        "coconut laddoo",
+        "jaggery",
+        "coconut",
+        "raw coconut",
+        "coconut shavings",
+        "उसी",
+        "कूट के",
+        "seeds",
+    ]
+    ents = [Entity(id=f"e{i}", kind="ingredient_batch", label=label) for i, label in enumerate(labels)]
+    acts = [_add(f"a{i}", e.id) for i, e in enumerate(ents) if e.label != "seeds"]
+    acts.append(
+        Action(id="rm", predicate="remove", execution_status="reported_completed", input_entity_ids=["e7"])
+    )
+    msgs: list[str] = []
+    out = curate(acts, ents, set(DISH_WORDS), lambda code, msg, ids, *a: msgs.append(code))
+    ingredients = sorted(e.label for e in out if e.kind.value == "ingredient_batch")
+    assert ingredients == ["coconut", "jaggery"]
+    coconut = next(e for e in out if e.label == "coconut")
+    assert "raw" in (coconut.preparation_state or "")
+    assert next(e for e in out if e.label == "coconut laddoo").kind.value == "mixture"
+    assert next(e for e in out if e.label == "seeds").kind.value == "material_version"
+    assert all(m.batch_ref != "e5" for a in acts for m in a.movements)  # "उसी" is gone from every step
+    assert "curation.merged" in msgs
+
+
+def test_combinations_and_participles():
+    assert is_composite("milk with custard powder", ["milk", "custard powder"])
+    assert is_composite("custard powder milk", ["milk"])
+    assert not is_composite("dried coconut shavings", ["coconut"])
+    assert is_participle("कूट के") and is_participle("crushed")
+    assert not is_participle("seed") and not is_participle("ghee")
+
+
+# ---- 4. titles ---------------------------------------------------------------------------------
+
+
+def test_titles_name_the_dish_in_the_cooks_words():
+    assert title_from_words("नारियल के लड्डू recipe") == "Nariyal ke laddoo (coconut laddoo)"
+    assert title_from_words("Gajar halwa") == "Gajar halwa (carrot halwa)"
+    empty = RecordingInput(recording_id="r", evidence=[])
+    said = speech_recording("aaj hum papita ka halwa banayenge", recording_id="r")
+    assert recipe_title(said, ["cardamom powder", "papaya"]).lower().startswith("papita ka halwa")
+    assert recipe_title(empty, ["ghee"]) == "Ghee recipe"
+
+
+# ---- 5. cooking verbs --------------------------------------------------------------------------
+
+
+def test_hindi_cooking_verbs_keep_their_intent():
+    assert intent_verb("dry", ["पानी सुखा देंगे"]) == "Cook down"
+    assert intent_verb("melt", ["इसे गला लेना है"]) in {"Cook until soft", None}
+    assert intent_verb("add", ["डाल दिया"]) is None
+
+
+# ---- 2b. the video answers what a pointing word points at --------------------------------------
+
+
+def test_unresolved_pointer_is_asked_of_the_video(monkeypatch):
+    from types import SimpleNamespace
+
+    import andaaz.pointing as pointing
+    import andaaz.video.inspect as inspect_mod
+    from andaaz.schemas import ObservationEvidence
+
+    rec = speech_recording("ye daal denge", recording_id="r")
+    c = _claim("r:c:1", "S1", "add", [("ingredient", "ye", "ye")])
+    resolve_referents([c], {"S1": 0}, set())
+    asked = []
+
+    def fake_inspect(ctx, req, index, manifest):
+        asked.append(req)
+        return [
+            ObservationEvidence(
+                id="VI-1",
+                start_ms=0,
+                end_ms=2000,
+                origin="inspection",
+                phase="transfer",
+                material_description="yellow paste",
+                visibility="clear",
+            )
+        ]
+
+    monkeypatch.setattr(pointing, "_load_media", lambda ctx: (SimpleNamespace(duration_ms=10_000), None))
+    monkeypatch.setattr(inspect_mod, "inspect_interval", fake_inspect)
+    seen, diags = pointing.inspect_pointers(SimpleNamespace(), rec, [c])
+    assert len(asked) == 1 and asked[0].candidate_intervals[0].start_ms == 0
+    ref = c.arguments[0]
+    assert ref.referent.basis == "visual" and ref.referent.observation_id == "VI-1"
+    assert ref.normalized is None  # appearance only: never a guessed name
+    assert [o.id for o in seen] == ["VI-1"] and diags[0].code == "pointing.resolved_visually"
+
+
+def test_text_only_runs_skip_the_video():
+    from types import SimpleNamespace
+
+    import andaaz.pointing as pointing
+
+    rec = speech_recording("ye daal denge", recording_id="r")
+    c = _claim("r:c:1", "S1", "add", [("ingredient", "ye", "ye")])
+    resolve_referents([c], {"S1": 0}, set())
+    seen, _ = pointing.inspect_pointers(SimpleNamespace(offline=True, model=None), rec, [c])
+    assert seen == [] and c.arguments[0].referent.basis == "unresolved"
+
+
+def test_shapes_of_the_dish_are_not_ingredients():
+    from andaaz.curation import is_dish
+
+    assert is_dish("balls", set()) and is_dish("coconut laddoo", set(DISH_WORDS))
+    assert not is_dish("rice flour", set(DISH_WORDS))

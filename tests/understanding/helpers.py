@@ -21,6 +21,8 @@ class CannedClient:
     A queued ``ModelError`` instance is raised instead of answering.
     """
 
+    parallel_safe = False  # answers come from an ordered queue
+
     def __init__(self, responses: dict[str, list[Any]] | None = None, model_id: str = "canned"):
         self.queues: dict[str, deque] = defaultdict(deque)
         for stage, items in (responses or {}).items():

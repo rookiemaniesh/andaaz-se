@@ -559,6 +559,15 @@ class SourceSpan(Strict):
     quote: str | None = None
 
 
+class Referent(Strict):
+    """How a referring expression ("ussi ko", "ye", "it") was resolved; never a name by itself."""
+
+    basis: Literal["coreference", "visual", "unresolved"]
+    claim_id: Id | None = None  # coreference: the claim that named the referent
+    observation_id: Id | None = None  # visual: the observation that showed it
+    at_ms: Ms | None = None  # the moment the cook pointed at it
+
+
 class Argument(Strict):
     role: Literal[
         "ingredient", "tool", "container", "mixture", "destination", "source", "portion", "other"
@@ -566,6 +575,8 @@ class Argument(Strict):
     text: str
     normalized: str | None = None
     ref: Id | None = None
+    referring: bool = False  # the words point at something ("उसी", "ye", "it") rather than name it
+    referent: Referent | None = None
     candidates: list[str] = []
 
 
