@@ -54,69 +54,51 @@ def _upload_and_register():
     boto3.client("s3").put_object(Bucket=BUCKET, Key=EVENT["source_key"], Body=b"fake video")
     boto3.resource("dynamodb").Table(RECORDINGS).put_item(Item={
         "recording_id": RID, "owner_sub": "u1", "created_at": "2026-12-18T00:00:00+00:00",
-        "latest_run_id": RUN, "status": "queued"})
+        "latest_run_id": RUN, "status": "queued", "title": "Gajar halwa"})
 
 
-def _run_until_inspection():
-    out = {}
-    for name in ("ingest", "transcribe", "frame_index", "discovery", "extraction", "requests"):
-        out[name] = getattr(handlers, name)(dict(EVENT))
-    return out
+def _run_media():
+    return {name: getattr(handlers, name)(dict(EVENT))
+            for name in ("ingest", "transcribe", "frame_index", "discovery")}
 
 
 def test_full_pipeline_with_fake_stages(aws, stages):
     _upload_and_register()
-    out = _run_until_inspection()
+    out = _run_media()
     assert out["ingest"]["duration_ms"] == 60_000
-    # requests are ordered by priority for the Map
-    assert out["requests"]["request_ids"] == ["vr2", "vr3", "vr1"]
-    for rid in out["requests"]["request_ids"]:
-        res = handlers.inspection({**EVENT, "request_id": rid})
-        assert res["observations"] == 1
-    ver = handlers.verification(dict(EVENT))
-    assert ver["evidence"] == 2 + 3 and ver["missing_inspections"] == 0
-    handlers.resolution(dict(EVENT))
+    assert out["discovery"]["observations"] == 1
+    und = handlers.understand(dict(EVENT))
+    assert und["evidence"] == 2  # speech + discovery observation, merged by the real merge_recording
     fin = handlers.finalize(dict(EVENT))
     assert fin["partial"] is False
 
     recipe = RecipeOutput.model_validate(_get(f"{RID}/runs/{RUN}/recipe.json"))
-    assert recipe.title == "Halwa"
-    # usage of discovery, extraction, 3 inspections, verification, resolution, finalize (merged)
-    assert recipe.model_runs and recipe.model_runs[0].calls == 8
+    assert recipe.title == "Gajar halwa"  # title from the recordings table
+    assert _get(f"{RID}/runs/{RUN}/recording.json")["recording_id"] == RID
     item = _run_item()
     assert item["status"] == "succeeded" and float(item["progress"]) == 1.0
     assert _get(f"{RID}/runs/{RUN}/status.json")["status"] == "succeeded"
     rec = boto3.resource("dynamodb").Table(RECORDINGS).get_item(Key={"recording_id": RID})["Item"]
     assert rec["status"] == "succeeded" and int(rec["duration_ms"]) == 60_000
-    # every handler result is small
-    for res in [*out.values(), ver, fin]:
+    usage = boto3.client("s3").list_objects_v2(Bucket=BUCKET, Prefix=f"{RID}/runs/{RUN}/usage/")
+    assert usage["KeyCount"] == 2  # discovery + understand
+    for res in [*out.values(), und, fin]:
         assert len(json.dumps(res)) < 1024
 
 
-def test_budget_limits_map_items(aws, stages, monkeypatch):
-    monkeypatch.setenv("ANDAAZ_MAX_INSPECTION_REQUESTS", "2")
+def test_finalize_marks_partial_on_validation_errors(aws, stages):
     _upload_and_register()
-    out = _run_until_inspection()
-    assert out["requests"]["request_ids"] == ["vr2", "vr3"] and out["requests"]["skipped"] == 1
-    art = _get(f"{RID}/runs/{RUN}/requests.json")
-    assert [r["status"] for r in art["payload"]] == ["pending", "pending", "budget_exhausted"]
-
-
-def test_missing_inspection_makes_partial_recipe(aws, stages):
-    _upload_and_register()
-    out = _run_until_inspection()
-    handlers.inspection({**EVENT, "request_id": out["requests"]["request_ids"][0]})
-    ver = handlers.verification(dict(EVENT))
-    assert ver["missing_inspections"] == 2
-    handlers.resolution(dict(EVENT))
+    recipe = RecipeOutput(recording_id=RID, partial=True)
+    boto3.client("s3").put_object(Bucket=BUCKET, Key=f"{RID}/runs/{RUN}/recipe.json",
+                                  Body=recipe.model_dump_json().encode())
     assert handlers.finalize(dict(EVENT))["partial"] is True
     assert _run_item()["status"] == "partial"
 
 
 def test_missing_stage_module_fails_clearly(aws, monkeypatch):
-    monkeypatch.delenv("ANDAAZ_IMPL_INGEST_RECORDING", raising=False)
+    monkeypatch.setenv("ANDAAZ_IMPL_INGEST_RECORDING", "andaaz.video.not_merged:ingest_recording")
     boto3.client("s3").put_object(Bucket=BUCKET, Key=EVENT["source_key"], Body=b"fake video")
-    with pytest.raises(registry.StageUnavailable, match="andaaz.video.ingest:ingest_recording"):
+    with pytest.raises(registry.StageUnavailable, match="andaaz.video.not_merged:ingest_recording"):
         handlers.ingest(dict(EVENT))
     item = _run_item()
     assert item["stage"] == "ingest" and "StageUnavailable" in item["message"]
@@ -168,6 +150,10 @@ def test_registry_surfaces_broken_dependency(monkeypatch, tmp_path):
         registry.resolve("transcribe")
 
 
-def test_registry_report_lists_every_function():
+def test_registry_resolves_every_real_stage_function(monkeypatch):
+    for name in registry.STAGE_FUNCTIONS:
+        monkeypatch.delenv(f"ANDAAZ_IMPL_{name.upper()}", raising=False)
     report = registry.report()
     assert set(report) == set(registry.STAGE_FUNCTIONS)
+    missing = {k: v for k, v in report.items() if v.startswith("MISSING")}
+    assert not missing

@@ -1,5 +1,11 @@
 """AWS Lambda entrypoints, one per pipeline stage, all served from one container image.
 
+    ingest → (transcribe ∥ frame_index → discovery) → understand → finalize
+
+``understand`` merges the evidence (``andaaz.media_pipeline.merge_recording``) and runs
+``andaaz.pipeline.run_text_pipeline`` (extraction, alignment, resolution, replay, validation, render),
+which writes ``runs/<run>/recipe.json``. ``finalize`` only records the terminal status.
+
 Step Functions passes the same small state to every task::
 
     {"recording_id": "rec-…", "run_id": "run-…", "source_key": "rec-…/media/original.mp4"}
@@ -34,27 +40,18 @@ from andaaz.cloud.status import PROGRESS, StatusWriter
 from andaaz.model import ModelError
 from andaaz.runtime import Budget, RunContext, S3Store
 from andaaz.schemas import (
-    ActionGraph,
-    Artifact,
-    Association,
-    CandidateAssociation,
-    ClaimSet,
-    Diagnostic,
     FrameIndex,
-    LedgerResult,
     ModelRun,
-    ObservationEvidence,
     RecipeOutput,
     RecordingInput,
     Severity,
     SourceManifest,
     Stage,
-    VisualRequest,
 )
 
 __all__ = [
     "RetryableStageError", "StageUnavailable", "ingest", "transcribe", "frame_index", "discovery",
-    "extraction", "requests", "inspection", "verification", "resolution", "finalize", "mark_failed",
+    "understand", "finalize", "mark_failed",
 ]
 
 log = logging.getLogger("andaaz.cloud")
@@ -66,7 +63,6 @@ _THROTTLE_CODES = {
     "ServiceUnavailableException", "ServiceUnavailable", "InternalServerException",
     "InternalFailureException", "RequestLimitExceeded", "SlowDown", "ProvisionedThroughputExceededException",
 }
-_PRIORITY = {"recipe_critical": 0, "important": 1, "coverage": 2, "cosmetic": 3}
 METRIC_NAMESPACE = os.environ.get("ANDAAZ_METRIC_NAMESPACE", "AndaazSe")
 
 
@@ -113,33 +109,6 @@ def _context(event: dict[str, Any], *, uses_model: bool) -> RunContext:
 def _clear_cache() -> None:
     """Warm containers keep /tmp; drop the previous invocation's downloads first."""
     shutil.rmtree(os.environ.get("ANDAAZ_CACHE", "/tmp/andaaz-cache"), ignore_errors=True)
-
-
-# --------------------------------------------------------------------------- artifact helpers
-
-
-def _save_as(ctx: RunContext, artifact: Artifact, name: str) -> str:
-    """Persist an artifact under ``runs/<run>/<name>.json`` (for per-item or derived artifacts)."""
-    key = ctx.run_key(f"{name}.json")
-    ctx.store.put_bytes(key, artifact.model_dump_json(indent=1).encode(), "application/json")
-    return key
-
-
-def _load_as(ctx: RunContext, name: str, payload_type: Any) -> Artifact:
-    raw = json.loads(ctx.store.get_bytes(ctx.run_key(f"{name}.json")))
-    return Artifact[payload_type].model_validate(raw, context={"trusted_artifact": True})
-
-
-def _wrap(ctx: RunContext, stage: Stage, payload: Any, *, inputs: list[str] | None = None,
-          diagnostics: list[Diagnostic] | None = None, artifact_suffix: str | None = None) -> Artifact:
-    env = ctx.envelope(stage, inputs=inputs)
-    if artifact_suffix:
-        env = env.model_copy(update={"artifact_id": f"{env.artifact_id}:{artifact_suffix}"})
-    return Artifact[Any](envelope=env, payload=payload, diagnostics=diagnostics or [])
-
-
-def _artifact_id(ctx: RunContext, stage: Stage) -> str:
-    return f"{ctx.recording_id}:{ctx.run_id}:{stage}"
 
 
 # --------------------------------------------------------------------------- observability
@@ -218,7 +187,7 @@ def _run(stage: Stage, event: dict[str, Any], body: Callable[[RunContext], dict[
 
 
 def ingest(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """Original upload → SourceManifest (+ working copy and audio written by the stage)."""
+    """Original upload → SourceManifest, working copy and audio (written by the stage)."""
 
     def body(ctx: RunContext) -> dict[str, Any]:
         source_key = event.get("source_key")
@@ -247,244 +216,91 @@ def transcribe(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any
     """Amazon Transcribe (hi-IN + en-IN) → RecordingInput with speech evidence only."""
 
     def body(ctx: RunContext) -> dict[str, Any]:
-        art = resolve("transcribe")(ctx, _manifest(ctx))
-        key = ctx.save(art)
-        return {"artifact": key, "speech_spans": len(art.payload.evidence)}
+        from andaaz.speech.transcribe import TranscribeConfig
 
-    # Parallel branch: the frame branch owns the visible stage so the two don't flip-flop.
+        cfg = TranscribeConfig(bucket=os.environ["DATA_BUCKET"],
+                               prefix=os.environ.get("ANDAAZ_TRANSCRIBE_PREFIX", "tmp/transcribe"),
+                               timeout_seconds=float(os.environ.get("ANDAAZ_TRANSCRIBE_TIMEOUT", "780")))
+        art = resolve("transcribe")(ctx, _manifest(ctx), cfg=cfg)
+        return {"artifact": ctx.save(art), "speech_spans": len(art.payload.evidence)}
+
+    # Parallel branch: the frame branch owns the visible stage so progress does not flip-flop.
     return _run(Stage.transcribe, event, body, uses_model=False, update_status=False)
 
 
 def frame_index(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """PTS-accurate frame index, scenes, cuts and quality gaps."""
+    """PTS-accurate frame index, scenes, cuts and quality gaps (frames stored under media/frames/)."""
 
     def body(ctx: RunContext) -> dict[str, Any]:
         rate = float(os.environ.get("ANDAAZ_INDEX_FPS", "2.0"))
         art = resolve("index_recording")(ctx, _manifest(ctx), rate_fps=rate)
-        key = ctx.save(art)
         idx: FrameIndex = art.payload
-        return {"artifact": key, "frames": len(idx.frames), "scenes": len(idx.scenes)}
+        return {"artifact": ctx.save(art), "frames": len(idx.frames), "scenes": len(idx.scenes)}
 
     return _run(Stage.frame_index, event, body, uses_model=False)
 
 
 def discovery(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """Independent visual pass → RecordingInput with observations only."""
+    """Independent visual pass (never sees the transcript) → RecordingInput with observations."""
 
     def body(ctx: RunContext) -> dict[str, Any]:
         index = ctx.load(Stage.frame_index, FrameIndex).payload
         art = resolve("discover_scenes")(ctx, _manifest(ctx), index)
-        key = ctx.save(art)
-        return {"artifact": key, "observations": len(art.payload.evidence)}
+        return {"artifact": ctx.run_key(f"{Stage.discovery}.json"), "observations": len(art.payload.evidence)}
 
     return _run(Stage.discovery, event, body, uses_model=True)
 
 
-def extraction(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """Pass 1 over speech evidence → ClaimSet (+ VisualQuestions)."""
+def _title(recording_id: str) -> str | None:
+    table = os.environ.get("RECORDINGS_TABLE")
+    if not table:
+        return None
+    try:
+        item = StatusWriter().ddb.Table(table).get_item(Key={"recording_id": recording_id}).get("Item")
+    except Exception:
+        return None
+    return (item or {}).get("title")
+
+
+def understand(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
+    """Merge evidence, then extraction → alignment → resolution → replay → validation → render."""
 
     def body(ctx: RunContext) -> dict[str, Any]:
+        manifest = _manifest(ctx)
         speech = ctx.load(Stage.transcribe, RecordingInput).payload
-        art = resolve("extract_claims")(ctx, speech)
-        key = ctx.save(art)
-        claims: ClaimSet = art.payload
-        return {"artifact": key, "claims": len(claims.claims), "questions": len(claims.questions)}
+        index = ctx.load(Stage.frame_index, FrameIndex).payload
+        found = ctx.load(Stage.discovery, RecordingInput).payload
+        recording: RecordingInput = resolve("merge_recording")(manifest, speech, index, found,
+                                                               title=_title(ctx.recording_id))
+        ctx.store.put_bytes(ctx.run_key("recording.json"), recording.model_dump_json(indent=1).encode(),
+                            "application/json")
+        StatusWriter(ctx.store).update(ctx.recording_id, ctx.run_id, status="running",
+                                       stage=Stage.extraction, progress=PROGRESS[Stage.extraction])
+        result = resolve("run_text_pipeline")(ctx, recording, align=True)
+        recipe: RecipeOutput = result.recipe.payload
+        return {"artifact": result.keys.get("recipe", ctx.run_key("recipe.json")),
+                "evidence": len(recording.evidence), "claims": len(result.claims.payload.claims),
+                "steps": len(recipe.steps), "validation_errors": sum(
+                    1 for d in result.validation if d.severity == Severity.error)}
 
     return _run(Stage.extraction, event, body, uses_model=True)
 
 
-def _observations(recording: RecordingInput) -> list[ObservationEvidence]:
-    return [e for e in recording.evidence if isinstance(e, ObservationEvidence)]
-
-
-def requests(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """Merge speech questions and discovery candidates → VisualRequest[]; returns IDs for the Map."""
-
-    def body(ctx: RunContext) -> dict[str, Any]:
-        claims = ctx.load(Stage.extraction, ClaimSet).payload
-        found = _observations(ctx.load(Stage.discovery, RecordingInput).payload)
-        index = ctx.load(Stage.frame_index, FrameIndex).payload
-        built: list[VisualRequest] = list(resolve("build_requests")(ctx, claims, found, index))
-        ordered = sorted(built, key=lambda r: _PRIORITY.get(r.priority, 9))  # stable within a priority
-        limit = ctx.budget.max_inspection_requests
-        selected = ordered[:limit]
-        skipped = [r.model_copy(update={"status": "budget_exhausted"}) for r in ordered[limit:]]
-        diags = [Diagnostic(code="inspection_budget_exhausted", severity=Severity.warning,
-                            message=f"{len(skipped)} visual requests over the budget of {limit}",
-                            ids=[r.request_id for r in skipped], stage=Stage.requests)] if skipped else []
-        art = _wrap(ctx, Stage.requests, selected + skipped, diagnostics=diags,
-                    inputs=[_artifact_id(ctx, Stage.extraction), _artifact_id(ctx, Stage.discovery)])
-        key = ctx.save(art)
-        return {"artifact": key, "request_ids": [r.request_id for r in selected],
-                "skipped": len(skipped)}
-
-    return _run(Stage.requests, event, body, uses_model=False)
-
-
-def _inspection_name(request_id: str) -> str:
-    return f"inspection/{request_id.replace('/', '_')}"
-
-
-def inspection(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """One VisualRequest (a Map item) → ObservationEvidence[] at runs/<run>/inspection/<id>.json."""
-    request_id = event.get("request_id")
-    if not isinstance(request_id, str) or not _ID.match(request_id.replace("/", "_")):
-        raise ValueError("event needs a valid request_id")
-
-    def body(ctx: RunContext) -> dict[str, Any]:
-        reqs = ctx.load(Stage.requests, list[VisualRequest]).payload
-        req = next((r for r in reqs if r.request_id == request_id), None)
-        if req is None:
-            raise ValueError(f"request {request_id} not found in requests artifact")
-        index = ctx.load(Stage.frame_index, FrameIndex).payload
-        observations: list[ObservationEvidence] = list(resolve("inspect_interval")(ctx, req, index))
-        art = _wrap(ctx, Stage.inspection, observations, artifact_suffix=request_id,
-                    inputs=[_artifact_id(ctx, Stage.requests)])
-        key = _save_as(ctx, art, _inspection_name(request_id))
-        return {"artifact": key, "request_id": request_id, "observations": len(observations)}
-
-    usage_event = {**event, "_usage_name": _inspection_name(request_id)}
-    return _run(Stage.inspection, usage_event, body, uses_model=True)
-
-
-def _merged_recording(ctx: RunContext) -> tuple[RecordingInput, list[Diagnostic], int]:
-    """Speech + discovery + inspection evidence in one RecordingInput (first ID wins)."""
-    speech = ctx.load(Stage.transcribe, RecordingInput).payload
-    found = ctx.load(Stage.discovery, RecordingInput).payload
-    reqs = ctx.load(Stage.requests, list[VisualRequest]).payload
-    evidence = list(speech.evidence) + list(found.evidence)
-    missing: list[str] = []
-    for req in reqs:
-        if req.status == "budget_exhausted":
-            continue
-        key = ctx.run_key(f"{_inspection_name(req.request_id)}.json")
-        if not ctx.store.exists(key):
-            missing.append(req.request_id)
-            continue
-        evidence.extend(_load_as(ctx, _inspection_name(req.request_id), list[ObservationEvidence]).payload)
-    seen: set[str] = set()
-    unique = []
-    for ev in evidence:
-        if ev.id in seen:
-            continue
-        seen.add(ev.id)
-        unique.append(ev)
-    diags = [Diagnostic(code="inspection_missing", severity=Severity.warning,
-                        message=f"{len(missing)} visual requests have no inspection result",
-                        ids=missing, stage=Stage.inspection)] if missing else []
-    merged = speech.model_copy(update={"evidence": unique,
-                                       "duration_ms": speech.duration_ms or found.duration_ms})
-    return merged, diags, len(evidence) - len(unique)
-
-
-def verification(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """Merge evidence, retrieve candidate associations and verify them."""
-
-    def body(ctx: RunContext) -> dict[str, Any]:
-        recording, diags, duplicates = _merged_recording(ctx)
-        _save_as(ctx, _wrap(ctx, Stage.verification, recording, diagnostics=diags,
-                            artifact_suffix="recording"), "recording")
-        claims = ctx.load(Stage.extraction, ClaimSet).payload
-        candidates: list[CandidateAssociation] = list(resolve("retrieve_candidates")(recording, claims))
-        ctx.save(_wrap(ctx, Stage.retrieval, candidates, inputs=[_artifact_id(ctx, Stage.extraction)]))
-        associations: list[Association] = list(
-            resolve("verify_associations")(ctx, recording, claims, candidates))
-        key = ctx.save(_wrap(ctx, Stage.verification, associations, diagnostics=diags,
-                             inputs=[_artifact_id(ctx, Stage.retrieval)]))
-        return {"artifact": key, "evidence": len(recording.evidence), "duplicate_ids": duplicates,
-                "candidates": len(candidates), "associations": len(associations),
-                "missing_inspections": len(diags[0].ids) if diags else 0}
-
-    return _run(Stage.verification, event, body, uses_model=True)
-
-
-def _recording(ctx: RunContext) -> RecordingInput:
-    return _load_as(ctx, "recording", RecordingInput).payload
-
-
-def resolution(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """Pass 2 → ActionGraph."""
-
-    def body(ctx: RunContext) -> dict[str, Any]:
-        recording = _recording(ctx)
-        claims = ctx.load(Stage.extraction, ClaimSet).payload
-        associations = ctx.load(Stage.verification, list[Association]).payload
-        art = resolve("resolve_graph")(ctx, recording, claims, associations)
-        key = ctx.save(art)
-        graph: ActionGraph = art.payload
-        return {"artifact": key, "actions": len(graph.actions), "entities": len(graph.entities)}
-
-    return _run(Stage.resolution, event, body, uses_model=True)
-
-
-def _collect_usage(ctx: RunContext, current: list[ModelRun]) -> list[ModelRun]:
-    """Model usage of every stage of this run (saved by ``_emit_usage``) plus ``current``."""
-    names = [str(s) for s in (Stage.discovery, Stage.extraction, Stage.verification, Stage.resolution)]
-    try:
-        reqs = ctx.load(Stage.requests, list[VisualRequest]).payload
-        names += [_inspection_name(r.request_id) for r in reqs if r.status != "budget_exhausted"]
-    except Exception:  # usage is informational; a missing artifact must not fail finalize
-        pass
-    runs: list[ModelRun] = []
-    for name in names:
-        key = ctx.run_key("usage", f"{name}.json")
-        if ctx.store.exists(key):
-            runs += [ModelRun.model_validate(raw) for raw in json.loads(ctx.store.get_bytes(key))]
-    merged: dict[tuple[str, str], ModelRun] = {}
-    for run in [*runs, *(r.model_copy() for r in current)]:
-        k = (str(run.stage), run.model_id)
-        if k not in merged:
-            merged[k] = run
-            continue
-        m = merged[k]
-        m.calls += run.calls
-        m.retries += run.retries
-        m.input_tokens = (m.input_tokens or 0) + (run.input_tokens or 0)
-        m.output_tokens = (m.output_tokens or 0) + (run.output_tokens or 0)
-        m.latency_ms = (m.latency_ms or 0) + (run.latency_ms or 0)
-        m.failures = [*m.failures, *run.failures]
-    return list(merged.values())
-
-
 def finalize(event: dict[str, Any], _context_obj: Any = None) -> dict[str, Any]:
-    """Replay the ledger, validate, render → runs/<run>/recipe.json; status succeeded/partial."""
-
-    def body(ctx: RunContext) -> dict[str, Any]:
-        recording = _recording(ctx)
-        claims = ctx.load(Stage.extraction, ClaimSet).payload
-        associations = ctx.load(Stage.verification, list[Association]).payload
-        graph = ctx.load(Stage.resolution, ActionGraph).payload
-        res_id = _artifact_id(ctx, Stage.resolution)
-
-        ledger: LedgerResult = resolve("replay_ledger")(graph)
-        ctx.save(_wrap(ctx, Stage.replay, ledger, inputs=[res_id]))
-        StatusWriter(ctx.store).update(ctx.recording_id, ctx.run_id, status="running",
-                                       stage=Stage.render, progress=PROGRESS[Stage.render])
-        diagnostics: list[Diagnostic] = list(resolve("validate_graph")(recording, claims, graph))
-        ctx.save(_wrap(ctx, Stage.validation, diagnostics, inputs=[res_id]))
-
-        art = resolve("render_recipe")(ctx, recording, claims, graph, ledger, associations)
-        ctx.save(art)
-        recipe: RecipeOutput = art.payload
-        if not recipe.model_runs:
-            current = ctx.model.usage() if ctx.model is not None else []
-            recipe = recipe.model_copy(update={"model_runs": _collect_usage(ctx, current)})
-        verify_art = _load_as(ctx, str(Stage.verification), list[Association])
-        missing = any(d.code == "inspection_missing" for d in verify_art.diagnostics)
-        partial = recipe.partial or missing
-        if partial and not recipe.partial:
-            recipe = recipe.model_copy(update={"partial": True})
-        recipe_key = ctx.run_key("recipe.json")
-        ctx.store.put_bytes(recipe_key, recipe.model_dump_json().encode(), "application/json")
-        errors = sum(1 for d in diagnostics if d.severity == Severity.error)
-        StatusWriter(ctx.store).update(
-            ctx.recording_id, ctx.run_id, status="partial" if partial else "succeeded",
-            stage=Stage.render, progress=1.0,
-            message=f"{errors} validation errors" if errors else None)
-        return {"artifact": recipe_key, "steps": len(recipe.steps), "ingredients": len(recipe.ingredients),
-                "open_issues": len(recipe.open_issues), "validation_errors": errors, "partial": partial}
-
-    return _run(Stage.replay, {**event, "_usage_name": str(Stage.render)}, body, uses_model=True)
+    """Check runs/<run>/recipe.json and record ``succeeded`` or ``partial``."""
+    _clear_cache()
+    ctx = _context(event, uses_model=False)
+    key = ctx.run_key("recipe.json")
+    recipe = RecipeOutput.model_validate(json.loads(ctx.store.get_bytes(key)),
+                                         context={"trusted_artifact": True})
+    errors = sum(1 for d in recipe.diagnostics if d.severity == Severity.error)
+    partial = recipe.partial or errors > 0
+    StatusWriter(ctx.store).update(
+        ctx.recording_id, ctx.run_id, status="partial" if partial else "succeeded", stage=Stage.render,
+        progress=1.0, message=f"{errors} validation errors" if errors else None)
+    log.info("run.done", extra={"recording_id": ctx.recording_id, "run_id": ctx.run_id, "partial": partial})
+    return {"recording_id": ctx.recording_id, "run_id": ctx.run_id, "artifact": key,
+            "steps": len(recipe.steps), "open_issues": len(recipe.open_issues), "partial": partial}
 
 
 # --------------------------------------------------------------------------- failure

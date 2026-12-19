@@ -17,21 +17,14 @@ import sys
 from collections.abc import Callable
 from typing import Any
 
-# function name -> candidate modules, in order of preference (docs/ARCHITECTURE.md signatures).
+# function name -> candidate modules, in order of preference.
 STAGE_FUNCTIONS: dict[str, tuple[str, ...]] = {
     "ingest_recording": ("andaaz.video.ingest",),
     "transcribe": ("andaaz.speech.transcribe",),
-    "index_recording": ("andaaz.video.frames", "andaaz.video.timeline", "andaaz.video.index"),
+    "index_recording": ("andaaz.video.timeline", "andaaz.video.frames"),
     "discover_scenes": ("andaaz.video.discovery",),
-    "build_requests": ("andaaz.video.requests",),
-    "inspect_interval": ("andaaz.video.inspect",),
-    "extract_claims": ("andaaz.extraction",),
-    "retrieve_candidates": ("andaaz.alignment.retrieval", "andaaz.alignment.retrieve"),
-    "verify_associations": ("andaaz.alignment.verify",),
-    "resolve_graph": ("andaaz.resolution",),
-    "replay_ledger": ("andaaz.replay",),
-    "validate_graph": ("andaaz.validation",),
-    "render_recipe": ("andaaz.render",),
+    "merge_recording": ("andaaz.media_pipeline",),
+    "run_text_pipeline": ("andaaz.pipeline",),
 }
 
 
