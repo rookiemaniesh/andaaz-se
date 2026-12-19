@@ -89,7 +89,9 @@ export function LedgerView() {
                 <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg">{line.name}</h3>
                   <span className="flex items-center gap-2">
-                    <span className="rounded-lg bg-carrot-soft px-2 py-0.5 font-bold text-carrot-ink">{line.display}</span>
+                    {line.display?.trim() && (
+                      <span className="rounded-lg bg-carrot-soft px-2 py-0.5 font-bold text-carrot-ink">{line.display}</span>
+                    )}
                     <ProvenanceBadge provenance={line.provenance} />
                   </span>
                 </header>

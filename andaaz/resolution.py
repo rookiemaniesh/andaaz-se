@@ -38,6 +38,7 @@ Graph encoding consumed by the replay engine (see ``andaaz/replay.py``):
 from __future__ import annotations
 
 import json
+import os
 import re
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -1728,6 +1729,14 @@ def harden_graph(
     entities = list(entities)
     by_id = {e.id: e for e in entities}
     speech_text = speech_text or {}
+    from andaaz.extraction import _kitchen_measure
+
+    for a in actions:  # "1 load of chunks" (often a camera count): not a kitchen measure, so no amount
+        for m in a.movements:
+            if m.amount.kind == "household_count" and not _kitchen_measure(m.amount.unit):
+                why = f"'{m.amount.unit}' is not a kitchen measure"
+                m.amount = QUnknown(reason=why, sources=m.amount.sources)
+                diag("resolution.unit_not_a_measure", "count of a non-measure dropped", [a.id])
 
     def find_ingredient(names: set[str]) -> Entity | None:
         for e in entities:
@@ -2368,12 +2377,22 @@ def _resolve_batch(
     claims: list[Claim],
     associations: list[Association],
     label: str,
+    sample: int = 0,
 ):
+    from dataclasses import replace
+
     from andaaz.structured_items import complete_items
 
     ids = {c.id for c in claims}
     assoc = [a for a in associations if set(a.claim_ids) & ids]
     request = build_request(recording, ClaimSet(claims=claims), assoc)
+    if sample:
+        request = replace(
+            request,
+            user_text=request.user_text + f"\n\n(Independent reading {sample + 1}.)",
+            temperature=SAMPLE_TEMPERATURE,
+        )
+        label = f"{label} reading {sample + 1}"
     diags: list[Diagnostic] = []
     try:
         res = complete_items(ctx.model, request, RGraph)
@@ -2418,6 +2437,39 @@ def _resolve_batch(
     return res.value, diags, res.model_id
 
 
+SAMPLE_TEMPERATURE = 0.3
+
+
+def resolution_samples() -> int:
+    """Independent readings per batch (``ANDAAZ_RESOLUTION_SAMPLES``, default 2; 1 turns voting off)."""
+    try:
+        return max(1, min(3, int(os.environ.get("ANDAAZ_RESOLUTION_SAMPLES", "2"))))
+    except ValueError:
+        return 2
+
+
+def _cited(g: RGraph, ids: set[str]) -> set[str]:
+    return {cid for o in g.occurrences for cid in o.claim_ids if cid in ids}
+
+
+def choose_reading(readings: list[RGraph], ids: set[str]) -> tuple[RGraph, int, int]:
+    """The reading to build from: occurrences that readings agree on (same cited claims) are stable;
+    where they disagree, the reading that places more of the batch's real claims wins, then the one
+    agreeing most with the others, then the greedy one. Returns (graph, agreed, total occurrences)."""
+    if len(readings) == 1:
+        return readings[0], len(readings[0].occurrences), len(readings[0].occurrences)
+    keys = [
+        {frozenset(c for c in o.claim_ids if c in ids) for o in g.occurrences} - {frozenset()}
+        for g in readings
+    ]
+    agree = [
+        sum(1 for k in keys[i] if any(k in keys[j] for j in range(len(keys)) if j != i))
+        for i in range(len(keys))
+    ]
+    best = max(range(len(readings)), key=lambda i: (len(_cited(readings[i], ids)), agree[i], -i))
+    return readings[best], agree[best], len(keys[best])
+
+
 def resolve_graph(
     ctx: RunContext, recording: RecordingInput, claims: ClaimSet, associations: list[Association]
 ) -> Artifact[ActionGraph]:
@@ -2429,10 +2481,35 @@ def resolve_graph(
         (_batch_recording(recording, batches, n) if len(batches) > 1 else recording, b, f"batch {n}")
         for n, b in enumerate(batches)
     ]
-    workers = min(MAX_PARALLEL, max(1, len(jobs))) if getattr(ctx.model, "parallel_safe", True) else 1
+    parallel = getattr(ctx.model, "parallel_safe", True)
+    n_samples = resolution_samples() if parallel else 1
+    runs = [(j, k) for j in jobs for k in range(n_samples)]
+    workers = min(MAX_PARALLEL, max(1, len(runs))) if parallel else 1
     with ThreadPoolExecutor(max_workers=workers) as pool:
-        results = list(pool.map(lambda j: _resolve_batch(ctx, j[0], j[1], associations, j[2]), jobs))
-    diags: list[Diagnostic] = [d for _, ds, _ in results for d in ds]
+        raw = list(
+            pool.map(lambda r: _resolve_batch(ctx, r[0][0], r[0][1], associations, r[0][2], r[1]), runs)
+        )
+    diags: list[Diagnostic] = []
+    results = []
+    for n, (_, b, label) in enumerate(jobs):
+        mine = raw[n * n_samples : (n + 1) * n_samples]
+        ok = [
+            r for k, r in enumerate(mine) if k == 0 or r[2] is not None
+        ]  # a missing extra reading is skipped
+        usable = [r for r in ok if r[2] is not None] or ok[:1]
+        diags += [d for d in usable[0][1]]
+        ids = {c.id for c in b}
+        graph, agreed, total = choose_reading([r[0] for r in usable], ids)
+        if len(usable) > 1:
+            diags.append(
+                Diagnostic(
+                    code="resolution.consensus",
+                    severity=Severity.info,
+                    message=f"{label}: {len(usable)} readings, {agreed}/{total} occurrences agreed",
+                    stage=Stage.resolution,
+                )
+            )
+        results.append((graph, [], next((r[2] for r in usable if r[2]), None)))
     model_id = next((m for _, _, m in results if m), None)
     proposal = (
         merge_proposals([g for g, _, _ in results])
