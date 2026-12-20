@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import '@fontsource-variable/fraunces'
 import { Dadi3D } from '../components/Dadi3D'
 import { prefersReducedMotion } from '../lib/meta'
 import type { IngredientLine, RecipeOutput, RecipeStep } from '../types'
@@ -13,9 +14,9 @@ export default function CookModePage() {
   const data = useRecipeData(source)
   if (data.status === 'loading')
     return (
-      <p className="mx-auto max-w-xl px-4 py-24 text-ink-2" role="status">
-        Dadi is tying her apron…
-      </p>
+      <div className="cook grid min-h-[calc(100dvh-3.5rem)] place-items-center" role="status">
+        <p className="serif text-xl text-ink-2 italic">Dadi is tying her apron…</p>
+      </div>
     )
   if (data.status === 'error')
     return (
@@ -36,7 +37,7 @@ type Scene =
   | { kind: 'done' }
 
 function sceneLine(scene: Scene, title: string, total: number): string {
-  if (scene.kind === 'intro') return `Namaste beta! Today we are making ${title}. First, keep all the ingredients ready. They stay right at the top for you. Press next when you are ready.`
+  if (scene.kind === 'intro') return `Namaste beta! Let's make ${title} together. Keep everything ready, and I'll take you through it one step at a time.`
   if (scene.kind === 'done') return `Bas, that's it! Your ${title} is ready. Taste it, and remember, cook with andaaz, not just measurements.`
   const { step, index } = scene
   const cue = step.stop_condition
@@ -73,12 +74,50 @@ function useVoice(enabled: boolean) {
   return { speak, speaking, supported }
 }
 
+const I = {
+  back: <path d="M15 18l-6-6 6-6" />,
+  next: <path d="M9 18l6-6-6-6" />,
+  replay: (
+    <>
+      <path d="M3 12a9 9 0 1 0 3-6.7" />
+      <path d="M3 4v5h5" />
+    </>
+  ),
+  voice: (
+    <>
+      <path d="M11 5 6 9H3v6h3l5 4z" />
+      <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+    </>
+  ),
+  mute: (
+    <>
+      <path d="M11 5 6 9H3v6h3l5 4z" />
+      <path d="m22 9-6 6M16 9l6 6" />
+    </>
+  ),
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+}
+function Icon({ d, size = 18 }: { d: keyof typeof I; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {I[d]}
+    </svg>
+  )
+}
+
+function shortStep(s?: RecipeStep) {
+  if (!s) return ''
+  const w = s.beginner_wording.replace(/^optional\s*[:-]\s*/i, '').replace(/[.,;:].*$/, '')
+  return w.length > 34 ? `${w.slice(0, 32).trimEnd()}…` : w
+}
+
 function CookMode({ recipe }: { recipe: RecipeOutput }) {
   const steps = useMemo(() => [...(recipe.steps ?? [])].sort((a, b) => a.order - b.order), [recipe.steps])
   const ingredients = recipe.ingredients ?? []
   const title = (recipe.title ?? 'this recipe').replace(/\s*\(demo data\)\s*$/i, '')
   const total = steps.length
-  const [pos, setPos] = useState(0) // 0 = intro, 1..total = steps, total+1 = done
+  const [search] = useSearchParams()
+  const [pos, setPos] = useState(() => Math.max(0, Math.min(total, Number(search.get('step')) || 0))) // 0 = intro, 1..total = steps, total+1 = done
   const [voiceOn, setVoiceOn] = useState(true)
   const [mouthBusy, setMouthBusy] = useState(false)
   const reduced = useMemo(() => prefersReducedMotion(), [])
@@ -88,7 +127,6 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
   const line = sceneLine(scene, title, total)
   const current = scene.kind === 'step' ? scene.step : null
 
-  // Which ingredient batches are in use now / already used.
   const { now, used } = useMemo(() => {
     const now = new Set<string>()
     const used = new Set<string>()
@@ -102,7 +140,7 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
     return { now, used }
   }, [steps, pos])
 
-  // Speak (or, without voice, "talk" for a while proportional to the line).
+  const talkFor = (text: string) => Math.min(9000, 1200 + text.length * 55)
   const started = useRef(false)
   useEffect(() => {
     if (!started.current) return
@@ -111,17 +149,17 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
       speak(line)
       setMouthBusy(true)
     }, delay)
-    const stop = window.setTimeout(() => setMouthBusy(false), delay + Math.min(9000, 1200 + line.length * 55))
+    const stop = window.setTimeout(() => setMouthBusy(false), delay + talkFor(line))
     return () => {
       window.clearTimeout(id)
       window.clearTimeout(stop)
     }
   }, [line, speak, reduced])
 
-  const go = useCallback(
-    (d: number) => {
+  const goTo = useCallback(
+    (p: number) => {
       started.current = true
-      setPos((p) => Math.max(0, Math.min(total + 1, p + d)))
+      setPos(Math.max(0, Math.min(total + 1, p)))
     },
     [total],
   )
@@ -129,127 +167,172 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-      if (e.key === 'ArrowRight') go(1)
-      if (e.key === 'ArrowLeft') go(-1)
+      if (e.key === 'ArrowRight') setPos((p) => ((started.current = true), Math.min(total + 1, p + 1)))
+      if (e.key === 'ArrowLeft') setPos((p) => ((started.current = true), Math.max(0, p - 1)))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go])
+  }, [total])
 
   const replay = () => {
     started.current = true
     speak(line)
     setMouthBusy(true)
-    window.setTimeout(() => setMouthBusy(false), Math.min(9000, 1200 + line.length * 55))
+    window.setTimeout(() => setMouthBusy(false), talkFor(line))
   }
 
   const talking = voiceOn && supported ? speaking || mouthBusy : mouthBusy
+  const nextLabel = pos === 0 ? 'Start cooking' : pos === total ? 'Finish' : `Next · ${shortStep(steps[pos])}`
 
   return (
-    <div className="relative min-h-[calc(100dvh-3.5rem)] bg-[radial-gradient(ellipse_at_50%_0%,var(--color-carrot-soft),transparent_65%)]">
-      <IngredientRail ingredients={ingredients} now={now} used={used} intro={scene.kind === 'intro'} />
+    <div className="cook min-h-[calc(100dvh-3.5rem)]">
+      <IngredientRail ingredients={ingredients} now={now} used={used} />
 
-      <div className="mx-auto grid max-w-6xl gap-4 px-4 pt-4 pb-32 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-center lg:gap-10 lg:px-6 lg:pt-8">
-        {/* Stage */}
-        <div className="relative mx-auto w-full max-w-md lg:max-w-none">
-          <div className="pointer-events-none absolute inset-x-6 bottom-3 h-10 rounded-[50%] bg-turmeric-soft blur-xl" />
+      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-4 pb-36 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:px-6 lg:pt-8">
+        <div className="relative overflow-hidden rounded-lg border border-line lg:sticky lg:top-32 lg:self-start">
           <Dadi3D
             stepKey={pos}
             talking={talking}
             celebrate={scene.kind === 'done'}
             reducedMotion={reduced}
-            className="relative aspect-[4/5] w-full max-h-[46dvh] lg:max-h-[68dvh]"
+            className="aspect-[4/3] w-full lg:aspect-square"
           />
-        </div>
-
-        {/* Speech + step detail */}
-        <div className="min-w-0">
-          <div className="flex items-center justify-between gap-3">
-            <p className="eyebrow">
-              {scene.kind === 'intro' ? 'Before we start' : scene.kind === 'done' ? 'All done' : `Step ${pos} of ${total}`}
-            </p>
-            <div className="flex items-center gap-1">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/55 to-transparent px-4 pt-10 pb-3">
+            <span className="flex items-center gap-2 text-sm font-medium text-white/90">
+              <span className={`cook-eq flex h-3 items-end gap-[3px] ${talking ? '' : 'opacity-40 [&_span]:[animation-play-state:paused]'}`} aria-hidden>
+                <span />
+                <span />
+                <span />
+              </span>
+              Dadi
+            </span>
+            <span className="pointer-events-auto flex gap-1">
               {supported && (
-                <button type="button" onClick={replay} className="btn btn-ghost h-9 px-3 text-sm" aria-label="Hear Dadi again">
-                  ↻ Again
+                <button type="button" onClick={replay} className="grid size-9 place-items-center rounded-md text-white/85 transition-colors duration-150 hover:bg-white/10 active:scale-95" aria-label="Hear this step again">
+                  <Icon d="replay" />
                 </button>
               )}
               {supported && (
                 <button
                   type="button"
                   aria-pressed={voiceOn}
+                  aria-label={voiceOn ? 'Mute Dadi' : 'Unmute Dadi'}
                   onClick={() => {
                     if (voiceOn) window.speechSynthesis.cancel()
                     setVoiceOn((v) => !v)
                   }}
-                  className="btn btn-ghost h-9 px-3 text-sm"
+                  className="grid size-9 place-items-center rounded-md text-white/85 transition-colors duration-150 hover:bg-white/10 active:scale-95"
                 >
-                  {voiceOn ? '🔊 Voice on' : '🔇 Voice off'}
+                  <Icon d={voiceOn ? 'voice' : 'mute'} />
                 </button>
               )}
-            </div>
+            </span>
           </div>
+        </div>
 
-          <div
-            key={pos}
-            className="enter relative mt-3 rounded-2xl border border-line bg-surface p-5 shadow-[0_12px_40px_-18px_rgba(0,0,0,0.35)] sm:p-6"
-          >
-            <span
-              aria-hidden
-              className="absolute -top-2 left-10 size-4 rotate-45 border-t border-l border-line bg-surface lg:top-10 lg:-left-2 lg:border-t-0 lg:border-r-0 lg:border-b lg:border-l"
-            />
-            <p className="text-sm font-medium text-carrot-ink">Dadi says</p>
-            <p className="mt-1 text-[1.25rem] leading-snug text-ink sm:text-[1.45rem]" aria-live="polite">
-              {line}
-            </p>
-
-            {current && (current.ingredients?.length ?? 0) > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-2" aria-label="Ingredients for this step">
-                {current.ingredients!.map((u, i) => (
-                  <li key={i} className="rounded-full bg-carrot-soft px-3 py-1 text-sm text-ink">
-                    <span className="font-medium">{u.name}</span>
-                    {u.display && <span className="text-ink-2"> · {u.display}</span>}
+        <div key={pos} className="min-w-0 lg:pt-6" aria-live="polite">
+          {scene.kind === 'intro' && (
+            <>
+              <p className="cook-in text-sm text-muted tabular-nums">
+                {total} steps · {ingredients.length} ingredients
+              </p>
+              <h1 className="cook-in serif mt-2 text-[2.6rem] leading-[1.02] font-medium text-balance sm:text-[3.4rem]">{title}</h1>
+              <p className="cook-in-late serif mt-5 text-[1.3rem] leading-snug text-ink-2 italic text-pretty">“{line}”</p>
+              <h2 className="cook-in-late mt-10 text-sm font-medium text-muted">Get these ready first</h2>
+              <ul className="cook-in-late mt-2">
+                {ingredients.map((ing) => (
+                  <li key={ing.batch_id} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
+                    <span className="text-ink">{ing.name}</span>
+                    <span className="max-w-[55%] text-right text-sm text-muted tabular-nums">{ing.display}</span>
                   </li>
                 ))}
               </ul>
-            )}
-            {current?.stop_condition?.beginner_check && (
-              <p className="mt-4 rounded-lg bg-turmeric-soft p-3 text-sm text-ink">
-                <span className="font-medium">How to tell: </span>
-                {current.stop_condition.beginner_check}
-              </p>
-            )}
-            {scene.kind === 'done' && (
-              <Link to=".." relative="path" className="btn btn-ghost mt-5">
-                Back to full recipe
-              </Link>
-            )}
-          </div>
+            </>
+          )}
 
-          <StepDots total={total} pos={pos} onPick={(p) => go(p - pos)} />
+          {current && (
+            <>
+              <p className="cook-in flex items-baseline gap-2">
+                <span className="serif text-[4.5rem] leading-none font-light text-carrot tabular-nums sm:text-[5.5rem]">{String(pos).padStart(2, '0')}</span>
+                <span className="text-sm text-muted tabular-nums">of {total}</span>
+              </p>
+              <p className="cook-in serif mt-4 text-[1.75rem] leading-[1.2] text-balance sm:text-[2.15rem]">{current.beginner_wording}</p>
+
+              {(current.ingredients?.length ?? 0) > 0 && (
+                <div className="cook-in-late mt-8">
+                  <h2 className="text-sm font-medium text-muted">In this step</h2>
+                  <ul className="mt-1">
+                    {current.ingredients!.map((u, i) => (
+                      <li key={i} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
+                        <span className="text-ink">{u.name}</span>
+                        <span className="text-right font-medium text-carrot-ink tabular-nums">{u.display}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {(current.stop_condition?.beginner_check || current.stop_condition?.phrase) && (
+                <div className="cook-in-late mt-6 border-l-2 border-turmeric bg-turmeric-soft py-3 pr-4 pl-4">
+                  <p className="text-sm font-medium text-turmeric">How you’ll know</p>
+                  <p className="mt-1 text-ink-2 text-pretty">
+                    {current.stop_condition.beginner_check || current.stop_condition.interpretation || current.stop_condition.phrase}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+
+          {scene.kind === 'done' && (
+            <>
+              <p className="cook-in serif text-[3.2rem] leading-none font-medium sm:text-[4rem]">Bas, ho gaya.</p>
+              <p className="cook-in-late serif mt-5 text-[1.3rem] leading-snug text-ink-2 italic text-pretty">“{line}”</p>
+              <div className="cook-in-late mt-8 flex flex-wrap gap-2">
+                <Link to=".." relative="path" className="btn btn-ghost h-11">
+                  Back to the full recipe
+                </Link>
+                <button type="button" onClick={() => goTo(1)} className="btn btn-ghost h-11">
+                  Cook again
+                </button>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
-      {/* Nav bar */}
-      <nav
-        aria-label="Step navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/85 backdrop-blur supports-[backdrop-filter]:bg-bg/70"
-      >
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 lg:px-6">
-          <button type="button" onClick={() => go(-1)} disabled={pos === 0} className="btn btn-ghost h-12 px-5">
-            ← Back
+      <nav aria-label="Step navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--bg)]/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+        <ol className="mx-auto flex max-w-6xl gap-1 px-4 pt-3 lg:px-6" aria-label="Jump to step">
+          {steps.map((s, i) => {
+            const p = i + 1
+            return (
+              <li key={s.id} className="flex-1">
+                <button
+                  type="button"
+                  onClick={() => goTo(p)}
+                  aria-label={`Step ${p}`}
+                  aria-current={p === pos ? 'step' : undefined}
+                  className="group block w-full py-1.5"
+                >
+                  <span
+                    className={`block h-1 rounded-full transition-colors duration-200 ${
+                      p === pos ? 'bg-carrot' : p < pos ? 'bg-carrot/45' : 'bg-surface-2 group-hover:bg-line'
+                    }`}
+                  />
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-1 pb-3 lg:px-6">
+          <button type="button" onClick={() => goTo(pos - 1)} disabled={pos === 0} className="btn btn-ghost h-12 w-12 px-0 disabled:cursor-not-allowed" aria-label="Previous step">
+            <Icon d="back" size={20} />
           </button>
-          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-2">
-            <div className="h-full rounded-full bg-carrot transition-[width] duration-500 ease-out" style={{ width: `${(pos / (total + 1)) * 100}%` }} />
-          </div>
           {pos <= total ? (
-            <button type="button" onClick={() => go(1)} className="btn btn-primary h-12 px-6 text-base">
-              {pos === 0 ? 'Start cooking →' : pos === total ? 'Finish →' : 'Next →'}
+            <button type="button" onClick={() => goTo(pos + 1)} className="btn btn-primary h-12 max-w-[75%] min-w-0 px-5 text-base sm:px-6">
+              <span className="truncate">{nextLabel}</span>
+              <Icon d="next" size={20} />
             </button>
           ) : (
-            <button type="button" onClick={() => go(-(total + 1))} className="btn btn-primary h-12 px-6 text-base">
-              Cook again
-            </button>
+            <span />
           )}
         </div>
       </nav>
@@ -257,18 +340,24 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
   )
 }
 
-function IngredientRail({ ingredients, now, used, intro }: { ingredients: IngredientLine[]; now: Set<string>; used: Set<string>; intro: boolean }) {
+function IngredientRail({ ingredients, now, used }: { ingredients: IngredientLine[]; now: Set<string>; used: Set<string> }) {
   const railRef = useRef<HTMLUListElement>(null)
   useEffect(() => {
     const el = railRef.current?.querySelector<HTMLElement>('[data-now="true"]')
     el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
   }, [now])
   if (ingredients.length === 0) return null
+  const doneCount = ingredients.filter((i) => used.has(i.batch_id) && !now.has(i.batch_id)).length
   return (
-    <div className="sticky top-0 z-20 border-b border-line bg-bg/85 backdrop-blur sm:top-14">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 lg:px-6">
-        <span className="shrink-0 text-xs font-semibold tracking-wide text-muted uppercase">Ingredients</span>
-        <ul ref={railRef} className="flex min-w-0 flex-1 gap-2 overflow-x-auto py-1 [scrollbar-width:none]">
+    <div className="sticky top-0 z-20 border-b border-line bg-[var(--bg)]/90 backdrop-blur-md sm:top-14">
+      <div className="mx-auto flex max-w-6xl items-stretch gap-4 px-4 lg:px-6">
+        <div className="flex shrink-0 flex-col justify-center border-r border-line py-2 pr-4">
+          <span className="text-xs font-medium text-muted">Ingredients</span>
+          <span className="text-sm text-ink-2 tabular-nums">
+            {doneCount}/{ingredients.length} used
+          </span>
+        </div>
+        <ul ref={railRef} className="flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(90deg,#000_92%,transparent)]">
           {ingredients.map((ing) => {
             const isNow = now.has(ing.batch_id)
             const isUsed = !isNow && used.has(ing.batch_id)
@@ -276,46 +365,19 @@ function IngredientRail({ ingredients, now, used, intro }: { ingredients: Ingred
               <li
                 key={ing.batch_id}
                 data-now={isNow}
-                className={`flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-all duration-300 ${
-                  isNow
-                    ? 'scale-105 border-carrot bg-carrot text-on-carrot shadow-[0_6px_18px_-6px_var(--color-carrot)]'
-                    : isUsed
-                      ? 'border-line bg-surface-2 text-muted line-through decoration-1'
-                      : intro
-                        ? 'border-carrot/40 bg-carrot-soft text-ink'
-                        : 'border-line bg-surface text-ink'
-                }`}
+                className={`relative flex shrink-0 flex-col justify-center px-3.5 py-2 transition-colors duration-200 ${isNow ? 'bg-carrot-soft' : ''}`}
               >
-                {isUsed && <span aria-label="used">✓</span>}
-                <span className="font-medium">{ing.name}</span>
-                {ing.display && <span className={isNow ? 'opacity-90' : 'text-ink-2'}>{ing.display}</span>}
+                <span className={`flex items-center gap-1 text-sm font-medium ${isNow ? 'text-carrot-ink' : isUsed ? 'text-muted' : 'text-ink'}`}>
+                  {isUsed && <Icon d="check" size={13} />}
+                  {ing.name}
+                </span>
+                <span className={`text-xs tabular-nums ${isNow ? 'text-ink-2' : 'text-muted'}`}>{ing.display}</span>
+                <span className={`absolute inset-x-3.5 bottom-0 h-0.5 origin-left rounded-full bg-carrot transition-transform duration-300 ease-[var(--ease-out)] ${isNow ? 'scale-x-100' : 'scale-x-0'}`} />
               </li>
             )
           })}
         </ul>
       </div>
     </div>
-  )
-}
-
-function StepDots({ total, pos, onPick }: { total: number; pos: number; onPick: (p: number) => void }) {
-  return (
-    <ol className="mt-5 flex flex-wrap items-center gap-1.5" aria-label="Jump to step">
-      {Array.from({ length: total }, (_, i) => i + 1).map((p) => (
-        <li key={p}>
-          <button
-            type="button"
-            onClick={() => onPick(p)}
-            aria-label={`Step ${p}`}
-            aria-current={p === pos ? 'step' : undefined}
-            className={`grid size-8 place-items-center rounded-full text-xs font-semibold tabular-nums transition-colors ${
-              p === pos ? 'bg-carrot text-on-carrot' : p < pos ? 'bg-carrot-soft text-carrot-ink' : 'bg-surface-2 text-ink-2 hover:bg-line'
-            }`}
-          >
-            {p}
-          </button>
-        </li>
-      ))}
-    </ol>
   )
 }

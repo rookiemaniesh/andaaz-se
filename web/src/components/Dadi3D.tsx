@@ -168,16 +168,88 @@ function buildDadi() {
   ladle.add(scoop)
   right.elbow.add(ladle)
 
-  // Soft contact shadow.
-  const shadow = mesh(
-    new THREE.CircleGeometry(0.55, 40),
-    new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.16, depthWrite: false }),
-    0, 0.002, 0,
-  )
-  shadow.rotation.x = -Math.PI / 2
-  root.add(shadow)
-
   return { root, body, head, eyes, mouth, left, right }
+}
+
+
+function tileTexture() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 256
+  const g = c.getContext('2d')!
+  g.fillStyle = '#a8957c'
+  g.fillRect(0, 0, 256, 256)
+  for (let y = 0; y < 4; y++)
+    for (let x = 0; x < 4; x++) {
+      const l = 82 + Math.random() * 6
+      g.fillStyle = `hsl(36 38% ${l}%)`
+      g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60)
+    }
+  const t = new THREE.CanvasTexture(c)
+  t.colorSpace = THREE.SRGBColorSpace
+  t.wrapS = t.wrapT = THREE.RepeatWrapping
+  t.repeat.set(14, 5)
+  return t
+}
+
+/** A small Indian kitchen: tiled wall, spice shelf, counter, stove and a steaming kadhai. */
+function buildKitchen(scene: THREE.Scene) {
+  const wallTiles = mesh(new THREE.PlaneGeometry(7, 1.25), new THREE.MeshStandardMaterial({ map: tileTexture(), roughness: 0.55 }), 0, 0.85, -1.2)
+  scene.add(wallTiles)
+  scene.add(mesh(new THREE.PlaneGeometry(7, 3), mat(0xb5603a, 0.95), 0, 2.97, -1.2))
+  scene.add(mesh(new THREE.BoxGeometry(7, 0.05, 0.03), mat(0x6b3f24), 0, 1.48, -1.18))
+
+  // Spice shelf with jars.
+  scene.add(mesh(new THREE.BoxGeometry(1.5, 0.04, 0.22), mat(0x6b4428, 0.8), -0.85, 1.86, -1.08))
+  const jars = [0xe8b021, 0xb3261e, 0x5f7f2e, 0xd9cfc0, 0x8a4b23]
+  jars.forEach((c, i) => {
+    const x = -1.45 + i * 0.28
+    scene.add(mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.15, 20), mat(c, 0.5), x, 1.955, -1.06))
+    scene.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 20), mat(C.gold, 0.35, 0.6), x, 2.045, -1.06))
+  })
+  const plant = mesh(new THREE.SphereGeometry(0.12, 12, 10), mat(0x4f7a34, 0.9), 1.05, 1.98, -1.05)
+  plant.scale.set(1, 0.8, 1)
+  scene.add(plant)
+  scene.add(mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 16), mat(0xa4532f, 0.9), 1.05, 1.86, -1.05))
+  scene.add(mesh(new THREE.BoxGeometry(0.6, 0.04, 0.2), mat(0x6b4428, 0.8), 1.0, 1.78, -1.08))
+
+  // Counter in front of Dadi: wooden front, dark stone top.
+  scene.add(mesh(new THREE.BoxGeometry(4, 0.86, 0.6), mat(0x6e4529, 0.8), 0, 0.43, 0.78))
+  scene.add(mesh(new THREE.BoxGeometry(4.04, 0.05, 0.66), mat(0x2b2522, 0.35), 0, 0.885, 0.78))
+
+  // Stove + kadhai with steam.
+  scene.add(mesh(new THREE.BoxGeometry(0.62, 0.06, 0.42), mat(0x1c1c1e, 0.4, 0.5), 0.62, 0.94, 0.72))
+  const kadhai = mesh(
+    new THREE.SphereGeometry(0.22, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2.4),
+    new THREE.MeshStandardMaterial({ color: 0x2d2a28, roughness: 0.35, metalness: 0.8, side: THREE.DoubleSide }),
+    0.62, 1.17, 0.72,
+  )
+  scene.add(kadhai)
+  const food = mesh(new THREE.CircleGeometry(0.19, 28), mat(0xd9852b, 0.6), 0.62, 1.07, 0.72)
+  food.rotation.x = -Math.PI / 2
+  scene.add(food)
+  for (const s of [-1, 1]) {
+    const h = mesh(new THREE.TorusGeometry(0.04, 0.01, 8, 16), mat(0x2d2a28, 0.35, 0.8), 0.62 + s * 0.235, 1.16, 0.72)
+    h.rotation.y = Math.PI / 2
+    scene.add(h)
+  }
+  const puff = document.createElement('canvas')
+  puff.width = puff.height = 64
+  const pg = puff.getContext('2d')!
+  const grad = pg.createRadialGradient(32, 32, 0, 32, 32, 32)
+  grad.addColorStop(0, 'rgba(255,255,255,1)')
+  grad.addColorStop(1, 'rgba(255,255,255,0)')
+  pg.fillStyle = grad
+  pg.fillRect(0, 0, 64, 64)
+  const puffTex = new THREE.CanvasTexture(puff)
+  const steam = Array.from({ length: 9 }, () => {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffTex, transparent: true, opacity: 0, depthWrite: false }))
+    scene.add(m)
+    return m
+  })
+  const glow = new THREE.PointLight(0xff8a3d, 0.6, 1.6, 2)
+  glow.position.set(0.62, 1.0, 0.9)
+  scene.add(glow)
+  return { steam, glow }
 }
 
 type Rig = ReturnType<typeof buildDadi>
@@ -196,27 +268,34 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
     if (!host) return
     let renderer: THREE.WebGLRenderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true })
+      renderer = new THREE.WebGLRenderer({ antialias: true })
     } catch {
       host.dataset.nogl = 'true'
       return
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.toneMapping = THREE.ACESFilmicToneMapping
+    renderer.toneMappingExposure = 1.05
     host.appendChild(renderer.domElement)
     renderer.domElement.style.display = 'block'
 
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 20)
-    camera.position.set(0, 1.15, 3.6)
-    camera.lookAt(0, 0.85, 0)
-    scene.add(new THREE.HemisphereLight(0xfff4e6, 0x6b4a3a, 1.6))
-    const key = new THREE.DirectionalLight(0xffffff, 2.2)
-    key.position.set(2, 3, 3)
+    scene.background = new THREE.Color(0x2a1a12)
+    const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 20)
+    camera.position.set(0, 1.42, 3.7)
+    camera.lookAt(0, 1.14, 0)
+    scene.add(new THREE.HemisphereLight(0xffe6c7, 0x4a2f22, 1.1))
+    const key = new THREE.DirectionalLight(0xffe2bd, 2.0)
+    key.position.set(1.5, 3.5, 2.5)
     scene.add(key)
-    const rim = new THREE.DirectionalLight(0xffc48a, 1.2)
-    rim.position.set(-2.5, 2, -2)
+    const fill = new THREE.DirectionalLight(0x9fb8ff, 0.35)
+    fill.position.set(-3, 1.5, 2)
+    scene.add(fill)
+    const rim = new THREE.DirectionalLight(0xffb070, 1.4)
+    rim.position.set(-2, 2.5, -1.5)
     scene.add(rim)
+    const kitchen = buildKitchen(scene)
 
     const rig: Rig = buildDadi()
     scene.add(rig.root)
@@ -228,6 +307,11 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
       renderer.domElement.style.width = '100%'
       renderer.domElement.style.height = '100%'
       camera.aspect = w / h
+      // Keep about 2.1m of kitchen in view across any frame shape.
+      const halfW = 1.05
+      const dist = Math.max(3.4, halfW / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect))
+      camera.position.set(0, 1.5, dist)
+      camera.lookAt(0, 1.22, 0)
       camera.updateProjectionMatrix()
     }
     resize()
@@ -251,7 +335,7 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
       if (p.stepKey !== lastStep) {
         const dir = p.stepKey > lastStep ? 1 : -1
         lastStep = p.stepKey
-        targetX = Math.max(-0.45, Math.min(0.45, targetX === 0 ? dir * 0.35 : -targetX))
+        targetX = targetX === 0 ? (dir > 0 ? 0.3 : -0.3) : -targetX
         walkT = p.reducedMotion ? 0 : 1.1
         if (p.reducedMotion) root.position.x = targetX
       }
@@ -309,6 +393,14 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
       right.shoulder.rotation.z = damp(right.shoulder.rotation.z, rz, 8, dt)
       right.elbow.rotation.x = damp(right.elbow.rotation.x, re, 8, dt)
 
+      kitchen.steam.forEach((m, i) => {
+        const k = (t * 0.35 + i / kitchen.steam.length) % 1
+        m.position.set(0.62 + Math.sin(t * 1.3 + i * 2) * 0.06 * k, 1.1 + k * 0.6, 0.72 + Math.cos(t + i) * 0.04)
+        m.scale.setScalar(0.12 + k * 0.3)
+        m.material.opacity = Math.sin(k * Math.PI) * 0.22
+      })
+      kitchen.glow.intensity = 0.55 + Math.sin(t * 17) * 0.06 + Math.sin(t * 7.3) * 0.05
+
       renderer.render(scene, camera)
     }
     tick()
@@ -317,9 +409,11 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
       cancelAnimationFrame(raf)
       ro.disconnect()
       scene.traverse((o) => {
-        if (o instanceof THREE.Mesh) {
+        if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) {
           o.geometry.dispose()
-          ;(o.material as THREE.Material).dispose()
+          const m = o.material as THREE.MeshStandardMaterial
+          m.map?.dispose()
+          m.dispose()
         }
       })
       renderer.dispose()
