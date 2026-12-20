@@ -251,3 +251,71 @@
     transform: none;
   }
 }
+
+/* Step-by-step cook mode: a warm kitchen palette scoped to the page. */
+.cook {
+  --bg: #15100c;
+  --surface: #1e1712;
+  --surface-2: #2a211a;
+  --line: #3a2e25;
+  --ink: #f7ede1;
+  --ink-2: #d7c6b3;
+  --muted: #a08e7b;
+  --carrot: #f08a24;
+  --carrot-bright: #ff9c3d;
+  --carrot-ink: #ffb46b;
+  --carrot-soft: rgb(240 138 36 / 0.14);
+  --on-carrot: #1b0f05;
+  --turmeric: #f2c14e;
+  --turmeric-soft: rgb(242 193 78 / 0.1);
+  --focus: #f08a24;
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  background: var(--bg);
+  color: var(--ink);
+}
+.cook .serif {
+  font-family: 'Fraunces Variable', ui-serif, Georgia, serif;
+  font-optical-sizing: auto;
+  font-variation-settings: 'SOFT' 100, 'WONK' 0;
+}
+.cook-in {
+  animation: cook-in 260ms var(--ease-out) both;
+}
+.cook-in-late {
+  animation: cook-in 260ms 70ms var(--ease-out) both;
+}
+@keyframes cook-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(2px);
+  }
+}
+.cook-eq span {
+  display: block;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--carrot);
+  animation: cook-eq 900ms ease-in-out infinite alternate;
+}
+.cook-eq span:nth-child(2) {
+  animation-delay: -300ms;
+}
+.cook-eq span:nth-child(3) {
+  animation-delay: -600ms;
+}
+@keyframes cook-eq {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cook-in,
+  .cook-in-late,
+  .cook-eq span {
+    animation: none;
+  }
+}
