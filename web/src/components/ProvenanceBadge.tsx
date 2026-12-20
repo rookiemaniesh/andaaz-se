@@ -4,13 +4,13 @@ import type { Provenance } from '../types'
 import { EyeIcon, QuestionIcon, QuoteIcon, WarnIcon } from './Icons'
 
 const TONE: Record<string, string> = {
-  said: 'bg-carrot text-on-carrot border-carrot',
-  seen: 'bg-steel text-on-steel border-steel',
-  printed: 'bg-transparent text-ink border-steel',
-  derived: 'bg-turmeric-soft text-turmeric-ink border-turmeric',
-  suggested: 'bg-transparent text-ink-2 border-steel border-dashed',
-  unresolved: 'bg-surface-2 text-muted border-line border-dashed',
-  conflict: 'bg-chili-soft text-chili border-chili',
+  said: 'bg-tomato text-edge border-edge',
+  seen: 'bg-lavender text-edge border-edge',
+  printed: 'bg-cream text-edge border-edge',
+  derived: 'bg-lime text-edge border-edge',
+  suggested: 'bg-transparent text-ink-2 border-edge border-dashed',
+  unresolved: 'bg-surface-2 text-muted border-muted border-dashed',
+  conflict: 'bg-yolk text-edge border-edge',
 }
 
 const GLYPH: Record<string, ReactNode> = {
@@ -27,7 +27,7 @@ export function ProvenanceBadge({ provenance, className = '' }: { provenance: Pr
   const meta = PROVENANCE[provenance] ?? PROVENANCE.unresolved
   return (
     <span
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[0.74rem] leading-tight font-semibold ${TONE[meta.tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md border-2 px-1.5 py-px text-[0.72rem] leading-tight font-extrabold tracking-wide uppercase ${TONE[meta.tone]} ${className}`}
       title={meta.description}
       data-provenance={provenance}
     >
@@ -39,7 +39,7 @@ export function ProvenanceBadge({ provenance, className = '' }: { provenance: Pr
 
 export function SuggestionTag({ children = 'Suggested' }: { children?: ReactNode }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-dashed border-steel px-2 py-0.5 text-[0.74rem] leading-tight font-semibold text-ink-2">
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-md border-2 border-dashed border-edge px-1.5 py-px text-[0.72rem] leading-tight font-extrabold tracking-wide text-ink-2 uppercase">
       <span className="text-[0.85rem] leading-none font-semibold">~</span>
       {children}
     </span>

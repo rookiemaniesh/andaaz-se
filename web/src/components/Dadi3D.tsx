@@ -16,20 +16,50 @@ export type DadiProps = {
 }
 
 const C = {
-  skin: 0xc68863,
+  skin: 0xd99a6c,
   skinDark: 0xa86d4c,
-  saree: 0x9b2335,
-  sareeDark: 0x7a1a2a,
-  gold: 0xe2a93b,
-  pallu: 0xf0b13a,
+  saree: 0xff623e,
+  sareeDark: 0xd94a2a,
+  gold: 0xffd83d,
+  pallu: 0xbde85c,
   hair: 0xe9e6e1,
   dark: 0x2a1a14,
   bindi: 0xc8102e,
   wood: 0x9a6a3c,
 }
 
-function mat(color: number, rough = 0.75, metal = 0) {
-  return new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: metal })
+// Three-band toon ramp so Dadi reads as an illustration, matching the ink-and-colour brand.
+let ramp: THREE.DataTexture | null = null
+function toonRamp() {
+  if (ramp) return ramp
+  ramp = new THREE.DataTexture(new Uint8Array([90, 90, 90, 255, 175, 175, 175, 255, 255, 255, 255, 255]), 3, 1)
+  ramp.minFilter = ramp.magFilter = THREE.NearestFilter
+  ramp.needsUpdate = true
+  return ramp
+}
+function mat(color: number, ..._unused: number[]) {
+  void _unused
+  return new THREE.MeshToonMaterial({ color, gradientMap: toonRamp() })
+}
+
+/** Inverted-hull ink outline with a near-constant stroke width. */
+function outline(root: THREE.Object3D, stroke = 0.011) {
+  const ink = new THREE.MeshBasicMaterial({ color: 0x24211e, side: THREE.BackSide })
+  const targets: THREE.Mesh[] = []
+  root.traverse((o) => {
+    if (!(o instanceof THREE.Mesh) || o.userData.noOutline) return
+    const m = o.material as THREE.Material
+    if (m.transparent || o.geometry instanceof THREE.PlaneGeometry || o.geometry instanceof THREE.CircleGeometry) return
+    o.geometry.computeBoundingSphere()
+    if ((o.geometry.boundingSphere?.radius ?? 0) < 0.02) return
+    targets.push(o)
+  })
+  for (const o of targets) {
+    const hull = new THREE.Mesh(o.geometry, ink)
+    hull.userData.noOutline = true
+    hull.scale.setScalar(1 + stroke / o.geometry.boundingSphere!.radius)
+    o.add(hull)
+  }
 }
 
 function mesh(geo: THREE.BufferGeometry, m: THREE.Material, x = 0, y = 0, z = 0) {
@@ -176,55 +206,54 @@ function tileTexture() {
   const c = document.createElement('canvas')
   c.width = c.height = 256
   const g = c.getContext('2d')!
-  g.fillStyle = '#a8957c'
+  g.fillStyle = '#24211e'
   g.fillRect(0, 0, 256, 256)
   for (let y = 0; y < 4; y++)
     for (let x = 0; x < 4; x++) {
-      const l = 82 + Math.random() * 6
-      g.fillStyle = `hsl(36 38% ${l}%)`
+      g.fillStyle = (x + y) % 2 ? '#ffd83d' : '#fff4d6'
       g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60)
     }
   const t = new THREE.CanvasTexture(c)
   t.colorSpace = THREE.SRGBColorSpace
   t.wrapS = t.wrapT = THREE.RepeatWrapping
-  t.repeat.set(14, 5)
+  t.repeat.set(10, 3.5)
   return t
 }
 
 /** A small Indian kitchen: tiled wall, spice shelf, counter, stove and a steaming kadhai. */
 function buildKitchen(scene: THREE.Scene) {
-  const wallTiles = mesh(new THREE.PlaneGeometry(7, 1.25), new THREE.MeshStandardMaterial({ map: tileTexture(), roughness: 0.55 }), 0, 0.85, -1.2)
+  const wallTiles = mesh(new THREE.PlaneGeometry(7, 1.25), new THREE.MeshBasicMaterial({ map: tileTexture() }), 0, 0.85, -1.2)
   scene.add(wallTiles)
-  scene.add(mesh(new THREE.PlaneGeometry(7, 3), mat(0xb5603a, 0.95), 0, 2.97, -1.2))
-  scene.add(mesh(new THREE.BoxGeometry(7, 0.05, 0.03), mat(0x6b3f24), 0, 1.48, -1.18))
+  scene.add(mesh(new THREE.PlaneGeometry(7, 3), new THREE.MeshBasicMaterial({ color: 0xb8a4f4 }), 0, 2.97, -1.2))
+  scene.add(mesh(new THREE.PlaneGeometry(7, 0.05), new THREE.MeshBasicMaterial({ color: 0x24211e }), 0, 1.48, -1.19))
 
   // Spice shelf with jars.
-  scene.add(mesh(new THREE.BoxGeometry(1.5, 0.04, 0.22), mat(0x6b4428, 0.8), -0.85, 1.86, -1.08))
-  const jars = [0xe8b021, 0xb3261e, 0x5f7f2e, 0xd9cfc0, 0x8a4b23]
+  scene.add(mesh(new THREE.BoxGeometry(1.5, 0.04, 0.22), mat(0x24211e, 0.8), -0.85, 1.86, -1.08))
+  const jars = [0xffd83d, 0xff623e, 0xbde85c, 0xfff4d6, 0xb8a4f4]
   jars.forEach((c, i) => {
     const x = -1.45 + i * 0.28
     scene.add(mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.15, 20), mat(c, 0.5), x, 1.955, -1.06))
     scene.add(mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.03, 20), mat(C.gold, 0.35, 0.6), x, 2.045, -1.06))
   })
-  const plant = mesh(new THREE.SphereGeometry(0.12, 12, 10), mat(0x4f7a34, 0.9), 1.05, 1.98, -1.05)
+  const plant = mesh(new THREE.SphereGeometry(0.12, 12, 10), mat(0x7fc241, 0.9), 1.05, 1.98, -1.05)
   plant.scale.set(1, 0.8, 1)
   scene.add(plant)
-  scene.add(mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 16), mat(0xa4532f, 0.9), 1.05, 1.86, -1.05))
-  scene.add(mesh(new THREE.BoxGeometry(0.6, 0.04, 0.2), mat(0x6b4428, 0.8), 1.0, 1.78, -1.08))
+  scene.add(mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 16), mat(0xff623e, 0.9), 1.05, 1.86, -1.05))
+  scene.add(mesh(new THREE.BoxGeometry(0.6, 0.04, 0.2), mat(0x24211e, 0.8), 1.0, 1.78, -1.08))
 
   // Counter in front of Dadi: wooden front, dark stone top.
-  scene.add(mesh(new THREE.BoxGeometry(4, 0.86, 0.6), mat(0x6e4529, 0.8), 0, 0.43, 0.78))
-  scene.add(mesh(new THREE.BoxGeometry(4.04, 0.05, 0.66), mat(0x2b2522, 0.35), 0, 0.885, 0.78))
+  scene.add(mesh(new THREE.BoxGeometry(4, 0.86, 0.6), mat(0xff623e, 0.8), 0, 0.43, 0.78))
+  scene.add(mesh(new THREE.BoxGeometry(4.04, 0.05, 0.66), mat(0x24211e, 0.35), 0, 0.885, 0.78))
 
   // Stove + kadhai with steam.
-  scene.add(mesh(new THREE.BoxGeometry(0.62, 0.06, 0.42), mat(0x1c1c1e, 0.4, 0.5), 0.62, 0.94, 0.72))
+  scene.add(mesh(new THREE.BoxGeometry(0.62, 0.06, 0.42), mat(0xfff4d6, 0.4, 0.5), 0.62, 0.94, 0.72))
   const kadhai = mesh(
     new THREE.SphereGeometry(0.22, 32, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2.4),
-    new THREE.MeshStandardMaterial({ color: 0x2d2a28, roughness: 0.35, metalness: 0.8, side: THREE.DoubleSide }),
+    new THREE.MeshToonMaterial({ color: 0x3a3532, gradientMap: toonRamp(), side: THREE.DoubleSide }),
     0.62, 1.17, 0.72,
   )
   scene.add(kadhai)
-  const food = mesh(new THREE.CircleGeometry(0.19, 28), mat(0xd9852b, 0.6), 0.62, 1.07, 0.72)
+  const food = mesh(new THREE.CircleGeometry(0.19, 28), mat(0xffb03a, 0.6), 0.62, 1.07, 0.72)
   food.rotation.x = -Math.PI / 2
   scene.add(food)
   for (const s of [-1, 1]) {
@@ -275,18 +304,16 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
     }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.05
     host.appendChild(renderer.domElement)
     renderer.domElement.style.display = 'block'
 
     const scene = new THREE.Scene()
-    scene.background = new THREE.Color(0x2a1a12)
+    scene.background = new THREE.Color(0xb8a4f4)
     const camera = new THREE.PerspectiveCamera(27, 1, 0.1, 20)
     camera.position.set(0, 1.42, 3.7)
     camera.lookAt(0, 1.14, 0)
-    scene.add(new THREE.HemisphereLight(0xffe6c7, 0x4a2f22, 1.1))
-    const key = new THREE.DirectionalLight(0xffe2bd, 2.0)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xb8a4f4, 1.5))
+    const key = new THREE.DirectionalLight(0xffffff, 2.2)
     key.position.set(1.5, 3.5, 2.5)
     scene.add(key)
     const fill = new THREE.DirectionalLight(0x9fb8ff, 0.35)
@@ -299,6 +326,7 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
 
     const rig: Rig = buildDadi()
     scene.add(rig.root)
+    outline(scene)
 
     const resize = () => {
       const w = host.clientWidth || 1
@@ -308,10 +336,10 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
       renderer.domElement.style.height = '100%'
       camera.aspect = w / h
       // Keep about 2.1m of kitchen in view across any frame shape.
-      const halfW = 1.05
+      const halfW = 0.98
       const dist = Math.max(3.4, halfW / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect))
-      camera.position.set(0, 1.5, dist)
-      camera.lookAt(0, 1.22, 0)
+      camera.position.set(0, 1.62, dist)
+      camera.lookAt(0, 1.36, 0)
       camera.updateProjectionMatrix()
     }
     resize()
@@ -412,7 +440,7 @@ export function Dadi3D({ stepKey, talking, celebrate = false, reducedMotion = fa
         if (o instanceof THREE.Mesh || o instanceof THREE.Sprite) {
           o.geometry.dispose()
           const m = o.material as THREE.MeshStandardMaterial
-          m.map?.dispose()
+          if (m.map && m.map !== ramp) m.map.dispose()
           m.dispose()
         }
       })

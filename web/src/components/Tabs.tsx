@@ -33,7 +33,7 @@ export function Tabs<K extends string>({ tabs, active, onChange, idBase, label }
     }
   }
   return (
-    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-1 border-b border-line">
+    <div role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-1.5 overflow-x-auto border-b-2 border-edge px-1 [scrollbar-width:none]">
       {tabs.map((t) => {
         const selected = t.key === active
         return (
@@ -49,13 +49,13 @@ export function Tabs<K extends string>({ tabs, active, onChange, idBase, label }
             aria-controls={panelId(idBase, t.key)}
             tabIndex={selected ? 0 : -1}
             onClick={() => onChange(t.key)}
-            className={`tap -mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 text-[0.9rem] font-medium transition-colors duration-100 ${
-              selected ? 'border-carrot text-ink' : 'border-transparent text-muted hover:text-ink'
+            className={`tap relative -mb-[2px] flex shrink-0 items-center gap-1.5 rounded-t-lg border-2 border-b-0 px-4 text-[0.98rem] font-bold transition-[background-color,transform] duration-150 ease-[var(--ease-out)] ${
+              selected ? 'border-edge bg-yolk text-ink after:absolute after:inset-x-0 after:-bottom-[2px] after:h-[2px] after:bg-yolk' : 'translate-y-1 border-edge/0 text-ink-2 hover:translate-y-0.5 hover:border-edge hover:bg-surface'
             }`}
           >
             {t.label}
             {t.count !== undefined && t.count > 0 && (
-              <span className="rounded bg-surface-2 px-1.5 text-xs text-ink-2 tabular-nums">{t.count}</span>
+              <span className="grid min-w-5 place-items-center rounded-full border-2 border-edge bg-tomato px-1 text-[0.7rem] leading-4 font-extrabold text-edge tabular-nums">{t.count}</span>
             )}
           </button>
         )
