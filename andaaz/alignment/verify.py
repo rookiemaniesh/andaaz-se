@@ -223,6 +223,29 @@ def _transfer_field(v: VisualRecord, rec: ClaimRecord | None) -> FieldEval:
     )
 
 
+def _closer_transfer(idx: RecordingIndex, rec: ClaimRecord, v: VisualRecord) -> ClaimRecord | None:
+    """Prefer nearby explicit narration over a lookalike from a more distant step."""
+
+    def gap(c: ClaimRecord) -> int:
+        assert c.interval
+        return max(0, v.obs.start_ms - c.interval[1], c.interval[0] - v.obs.end_ms)
+
+    if not rec.interval:
+        return None
+    nearby = (
+        c
+        for c in idx.claim_records.values()
+        if c.interval
+        and c.family == "transfer"
+        and c.executable
+        and c.claim.modality in {Modality.reported_completed, Modality.observed}
+        and any(a.role in {"ingredient", "mixture"} and not a.referring for a in c.claim.arguments)
+        and gap(c) < gap(rec)
+        and gap(c) <= 5000
+    )
+    return min(nearby, key=gap, default=None)
+
+
 def _ingredient_field(idx: RecordingIndex, v: VisualRecord, rec: ClaimRecord) -> tuple[FieldEval, bool]:
     """Return the identity field and whether an independent identity route exists."""
     ing = rec.ingredients[0]
@@ -328,6 +351,19 @@ def _ingredient_field(idx: RecordingIndex, v: VisualRecord, rec: ClaimRecord) ->
         return FieldEval("ingredient", S, ing, strong_origin, support, conflicts, ev), True
     if m == "compatible" and continuity:
         support.append(_fact(o.id, "source visible continuously to the destination"))
+        if rec.family == "transfer":
+            nearby = _closer_transfer(idx, rec, v)
+            competing = nearby is not None and ing not in nearby.ingredients
+            planned = rec.claim.modality in {Modality.announced, Modality.intended}
+            if competing or (planned and not nearby):
+                # The pour is visible. Neither its colour nor continuity identifies its contents.
+                reason = "planned ingredient has no independent identification"
+                if nearby and competing:
+                    reason = f"closer transfer {nearby.id} names a different material"
+                    ev.extend(s.evidence_id for s in nearby.claim.sources)
+                return FieldEval(
+                    "ingredient", UN, support=support, evidence_ids=ev, missing=[reason], core=False
+                ), False
         return FieldEval(
             "ingredient",
             S,
@@ -1149,6 +1185,7 @@ def close_intentions(
             for a in associations
             if it.claim_id in a.claim_ids
             and a.status == S
+            and "ingredient" not in a.unresolved
             and a.visual_interval_ms
             and a.visual_interval_ms[1] > start
         ]
@@ -1158,7 +1195,7 @@ def close_intentions(
                 "superseding_claim_ids": [c.id for c in sup_by],
                 "reason": "corrected by a later claim",
             }
-        elif cancel:
+        elif cancel and not fulfil:
             upd = {
                 "status": "cancelled",
                 "superseding_claim_ids": [c.id for c in cancel],

@@ -1211,12 +1211,24 @@ def render_recipe(
                 interval = (min(s.start_ms for s in spans), max(s.end_ms for s in spans))
             if interval[1] <= interval[0]:
                 continue
+            label = f"Original demonstration ({assoc.relation.value.replace('_', ' ')})"
+            if "ingredient" in assoc.unresolved:
+                # Only show a concurrent motion, never a distant lookalike or a cancelled addition.
+                speech = assoc.speech_interval_ms
+                if (
+                    a.execution_status == ExecutionStatus.negated
+                    or not speech
+                    or speech[1] <= interval[0]
+                    or interval[1] <= speech[0]
+                ):
+                    continue
+                label = "Transfer shown (ingredient unconfirmed)"
             clips.append(
                 ClipRef(
                     start_ms=interval[0],
                     end_ms=interval[1],
                     kind=_CLIP_KIND.get(assoc.relation, "demonstration"),
-                    label=f"Original demonstration ({assoc.relation.value.replace('_', ' ')})",
+                    label=label,
                     association_id=assoc.association_id,
                     evidence_ids=list(assoc.observation_ids),
                 )
@@ -1767,14 +1779,16 @@ def render_recipe(
     for ent in graph.entities:
         if ent.kind.value not in {"ingredient_batch", "portion"} or ent.id in unnamed:
             continue  # what was only seen is a step detail or an open issue, never an ingredient name
+        # A later refusal can cancel a plan, but cannot undo a completed, unmeasured addition.
         if ent.label.lower() in refused_names and not any(
-            m.batch_ref == ent.id
+            a.execution_status in _DONE_STATUS
+            and (
+                (is_transfer(a.predicate) and ent.id in a.input_entity_ids)
+                or any(m.batch_ref == ent.id and m.role == QuantityRole.use for m in a.movements)
+            )
             for a in ordered
-            if a.execution_status != ExecutionStatus.negated
-            for m in a.movements
-            if m.role == QuantityRole.use
         ):
-            continue  # "not even a drop of water": what the cook refuses is not an ingredient
+            continue
         items = stock.get(ent.id, [])
         notes: list[str] = []
         if items and ent.id in totals:

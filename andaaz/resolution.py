@@ -722,10 +722,13 @@ def build_graph(
             if claims[c].kind not in QUALIFIER_KINDS and claims[c].context == ClaimContext.current_batch
         ]
         cl_set = set(cl)
+        # A supported transfer can illustrate the motion without proving which food was added.
         assoc_ids = [
             a.association_id
             for a in supported_assoc
-            if set(a.observation_ids) & set(obs) and (not cl or set(a.claim_ids) & cl_set)
+            if set(a.observation_ids) & set(obs)
+            and (not cl or set(a.claim_ids) & cl_set)
+            and "ingredient" not in a.unresolved
         ]
         has_obs_support = bool(assoc_ids)
         visual_only = bool(obs) and not mention
@@ -1486,15 +1489,21 @@ def _call_off_plans(
     a statement that X is not being added is a plan called off, not a step plus a contradiction."""
     order = {c.id: claim_time(c.id) for c in claims.values()}
     for c in claims.values():
-        if c.kind != ClaimKind.prohibition and c.modality != Modality.negated:
+        if c.kind != ClaimKind.prohibition and c.modality not in {Modality.negated, Modality.prohibited}:
             continue
-        if c.context != ClaimContext.current_batch or (c.predicate and base_verb(c.predicate) != "add"):
+        if c.context != ClaimContext.current_batch or (
+            c.predicate and base_verb(c.predicate) not in TRANSFER_PREDICATES
+        ):
             continue
         names = {n for _, ns in _claim_ingredients(c) for n in ns}
         if not names:
             continue
         for a in actions:
             if a.execution_status != ExecutionStatus.planned or not a.claim_ids:
+                continue
+            if {"reported", "observed"} & set(a.execution_basis):
+                continue
+            if base_verb(a.predicate) not in TRANSFER_PREDICATES:
                 continue
             batches = {m.batch_ref for m in a.movements} | set(a.input_entity_ids)
             if not any(_entity_names(by_id[b]) & names for b in batches if b in by_id):

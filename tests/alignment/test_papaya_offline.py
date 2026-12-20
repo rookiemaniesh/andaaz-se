@@ -44,8 +44,11 @@ def test_papaya_steps_get_supported_clips_offline(tmp_path):
     assoc = {a.association_id: a for a in res.alignment.payload.associations}
     clips = [c for s in recipe.steps for c in s.replay]
     assert clips and all(assoc[c.association_id].status == LinkStatus.supported for c in clips)
-    sugar = assoc[clips[0].association_id]
-    assert sugar.observation_ids == ["VD-125500-b027-0"]
+    assert "sugar" not in {line.name for line in recipe.ingredients}
+    assert not any(s.beginner_wording.startswith("Add the sugar") for s in recipe.steps)
+    assert any("Do not add" in s.beginner_wording and "sugar" in s.beginner_wording for s in recipe.steps)
+    assert all("VD-125500-b027-0" not in clip.evidence_ids for clip in clips)
+    assert any("ingredient unconfirmed" in clip.label for clip in clips)
 
 
 def test_papaya_recipe_passes_the_output_guards():
