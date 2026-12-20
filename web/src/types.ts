@@ -376,6 +376,13 @@ export interface SourceIndexEntry {
   text?: string | null
 }
 
+/** An amount the family added by hand. Never from the video; always shown with its own badge. */
+export interface FamilyNote {
+  batch_id: Id
+  amount: string
+  note?: string | null
+}
+
 export interface RecipeOutput {
   recording_id: Id
   title?: string | null
@@ -389,6 +396,7 @@ export interface RecipeOutput {
   diagnostics?: Diagnostic[]
   model_runs?: ModelRun[]
   partial?: boolean
+  family_notes?: FamilyNote[]
 }
 
 // ---------------------------------------------------------------------------

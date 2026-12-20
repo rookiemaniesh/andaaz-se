@@ -28,4 +28,19 @@ describe('IngredientList', () => {
     expect(amounts).toEqual(['(optional)', 'about 0.5 cups'])
     expect(document.body.textContent).not.toMatch(/\(\s*\)/)
   })
+
+  it('shows a family-added amount with its own badge, separate from the video evidence', () => {
+    const withNotes: RecipeOutput = { ...recipe, family_notes: [{ batch_id: 'b-coconut', amount: '1 cup grated' }] }
+    render(
+      <RecipeCtx.Provider value={buildRecipeContext(withNotes, true)}>
+        <IngredientList onJumpToStep={() => {}} />
+      </RecipeCtx.Provider>,
+    )
+    const note = screen.getByTestId('family-note')
+    expect(note).toHaveTextContent('Added by family')
+    expect(note).toHaveTextContent('1 cup grated')
+    expect(note).toHaveTextContent('not from the video')
+    // the evidence-backed amounts are untouched
+    expect(screen.getAllByTestId('amount').map((a) => a.textContent)).toEqual(['(optional)', 'about 0.5 cups'])
+  })
 })

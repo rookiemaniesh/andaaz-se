@@ -5,6 +5,7 @@ import { Dadi3D } from '../components/Dadi3D'
 import { Burst } from '../components/Doodles'
 import { prefersReducedMotion } from '../lib/meta'
 import { useRecipeData } from '../lib/useRecipeData'
+import { withFamilyAmounts } from '../lib/family'
 import type { IngredientLine, RecipeOutput, RecipeStep } from '../types'
 
 /** /demo/cook, /demo/:name/cook and /r/:recordingId/:runId/cook */
@@ -125,7 +126,7 @@ const iconBtn =
 
 function CookMode({ recipe }: { recipe: RecipeOutput }) {
   const steps = useMemo(() => [...(recipe.steps ?? [])].sort((a, b) => a.order - b.order), [recipe.steps])
-  const ingredients = recipe.ingredients ?? []
+  const ingredients = withFamilyAmounts(recipe)
   const title = (recipe.title ?? 'this recipe').replace(/\s*\(demo data\)\s*$/i, '')
   const total = steps.length
   const [search] = useSearchParams()
