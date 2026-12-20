@@ -78,7 +78,7 @@ export function EvidenceTimeline({ selectedStep, selectedIds, onClearSelection }
           type="button"
           aria-pressed={zoom}
           onClick={() => setZoom((z) => !z)}
-          className="tap rounded-full border-2 border-line px-3 text-sm font-bold text-ink-2 hover:border-steel"
+          className="tap rounded-full border border-line px-3 text-sm font-semibold text-ink-2 hover:border-steel"
         >
           {zoom ? 'Fit to width' : 'Zoom in'}
         </button>
@@ -102,9 +102,9 @@ export function EvidenceTimeline({ selectedStep, selectedIds, onClearSelection }
         )}
       </ul>
 
-      <div className="overflow-x-auto rounded-2xl border border-line bg-surface" tabIndex={-1}>
+      <div className="overflow-x-auto rounded-lg border border-line bg-surface" tabIndex={-1}>
         <div className="flex" style={{ minWidth: zoom ? `${Math.round(durationMs / 1000) * 7 + 64}px` : undefined }}>
-          <div className="sticky left-0 z-30 w-14 shrink-0 border-r border-line bg-surface text-xs font-bold text-muted">
+          <div className="sticky left-0 z-30 w-14 shrink-0 border-r border-line bg-surface text-xs font-semibold text-muted">
             <div className="h-6" />
             {lanes.map((l) => (
               <div key={l.kind} className="flex items-center px-2" style={{ height: l.rows * ROW_H + 8 }}>
@@ -156,7 +156,7 @@ export function EvidenceTimeline({ selectedStep, selectedIds, onClearSelection }
                         }}
                         aria-label={`${SOURCE_KIND[s.kind]} ${formatRange(s.start_ms, s.end_ms)}: ${s.text ?? s.id}`}
                         aria-pressed={focusId === s.id}
-                        className={`absolute z-10 overflow-hidden rounded-md px-1 text-left text-[0.65rem] leading-[22px] font-bold whitespace-nowrap ${
+                        className={`absolute z-10 overflow-hidden rounded-md px-1 text-left text-[0.65rem] leading-[22px] font-semibold whitespace-nowrap ${
                           on ? 'bg-carrot text-on-carrot' : base
                         } ${hasSelection && !on ? 'opacity-45' : ''} ${focusId === s.id ? 'ring-2 ring-ink' : ''}`}
                         style={{
@@ -187,7 +187,7 @@ export function EvidenceTimeline({ selectedStep, selectedIds, onClearSelection }
       </div>
 
       {focus && focusId && (
-        <div className="rounded-2xl bg-surface-2 p-3" aria-live="polite">
+        <div className="rounded-lg bg-surface-2 p-3" aria-live="polite">
           <p className="eyebrow">
             {SOURCE_KIND[focus.kind]} · {formatRange(focus.start_ms, focus.end_ms)} · {focusId}
           </p>
@@ -205,7 +205,7 @@ export function EvidenceTimeline({ selectedStep, selectedIds, onClearSelection }
       )}
 
       {selectedStep && (
-        <div className="rounded-2xl border border-line bg-surface p-3">
+        <div className="rounded-lg border border-line bg-surface p-3">
           <div className="flex items-start justify-between gap-2">
             <p className="font-semibold text-ink">
               <span className="text-muted">Evidence for step {selectedStep.order}:</span> {selectedStep.beginner_wording}
@@ -214,7 +214,7 @@ export function EvidenceTimeline({ selectedStep, selectedIds, onClearSelection }
               <button
                 type="button"
                 onClick={onClearSelection}
-                className="tap -my-2 -mr-2 shrink-0 rounded-full px-2 text-sm font-bold text-muted hover:text-ink"
+                className="tap -my-2 -mr-2 shrink-0 rounded-full px-2 text-sm font-semibold text-muted hover:text-ink"
               >
                 Clear
               </button>

@@ -74,16 +74,17 @@ export function UploadPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div>
+    <div className="enter mx-auto max-w-2xl px-4 py-12 sm:py-16">
       <p className="eyebrow">New recording</p>
-      <h1 className="mt-1 text-[2.2rem]">Upload Dadi’s cooking video</h1>
-      <p className="mt-2 text-ink-2">
-        Film the whole dish if you can, and let her talk the way she always does. Hindi, Hinglish and English all work.
+      <h1 className="mt-3 text-[1.75rem] sm:text-[2.25rem]">Drop your cooking video</h1>
+      <p className="mt-4 text-ink-2">
+        Any dish, any language. We’ll turn it into a full recipe. Film the whole dish if you can, and let the cook talk the way they always do.
       </p>
 
       {isStaticMode && (
-        <div className="mt-6 rounded-3xl bg-turmeric-soft p-5" role="note">
-          <p className="font-display text-xl font-bold text-ink">This is the demo version</p>
+        <div className="mt-6 rounded-lg border border-turmeric/40 bg-turmeric-soft p-5" role="note">
+          <p className="text-base font-semibold text-ink">This is the demo version</p>
           <p className="mt-1 text-ink-2">
             Uploads are switched off here, so nothing you choose leaves your device. Open the sample recipe to see what Andaaz Se makes from a real
             recording.
@@ -105,21 +106,23 @@ export function UploadPage() {
             }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
-            className={`flex cursor-pointer flex-col items-center gap-3 rounded-3xl border-[2.5px] border-dashed p-8 text-center focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-[var(--focus)] ${
-              dragging ? 'border-carrot bg-carrot-soft' : 'border-line bg-surface hover:border-carrot'
+            className={`flex cursor-pointer flex-col items-center gap-3 rounded-lg border border-dashed p-12 text-center transition-[background-color,border-color,transform] duration-200 ease-out focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-[var(--focus)] ${
+              dragging ? 'border-carrot bg-carrot-soft' : file ? 'border-carrot/40 bg-carrot-soft' : 'border-line bg-surface hover:border-steel'
             }`}
           >
-            <span className="grid size-14 place-items-center rounded-2xl bg-carrot text-on-carrot">
-              <UploadIcon size={26} />
+            <span
+              className={`grid size-10 place-items-center rounded-md bg-surface-2 text-ink-2`}
+            >
+              <UploadIcon size={20} />
             </span>
             {file ? (
               <span>
-                <span className="block font-bold break-all text-ink">{file.name}</span>
+                <span className="pop-in block font-semibold break-all text-ink">{file.name}</span>
                 <span className="block text-sm text-muted">{formatBytes(file.size)} · tap to choose another</span>
               </span>
             ) : (
               <span>
-                <span className="block font-bold text-ink">Drop the video here or tap to choose</span>
+                <span className="block font-semibold text-ink">Drop the video here or tap to choose</span>
                 <span className="block text-sm text-muted">MP4 or MOV from your phone works best</span>
               </span>
             )}
@@ -127,15 +130,15 @@ export function UploadPage() {
           </label>
 
           <div>
-            <label htmlFor={`${inputId}-title`} className="mb-1 block font-semibold text-ink">
-              What is Dadi making?
+            <label htmlFor={`${inputId}-title`} className="mb-1.5 block text-sm font-semibold text-ink">
+              What’s cooking?
             </label>
             <input
               id={`${inputId}-title`}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Gajar ka halwa"
-              className="h-12 w-full rounded-2xl border-2 border-line bg-surface px-4 text-ink placeholder:text-muted focus:border-carrot focus:outline-none"
+              className="input"
             />
           </div>
 
@@ -151,18 +154,20 @@ export function UploadPage() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(phase.progress * 100)}
-                className="mt-1 h-3 overflow-hidden rounded-full bg-steel-soft"
+                className="mt-1.5 h-2 overflow-hidden rounded-full bg-steel-soft"
               >
-                <div className="h-full rounded-full bg-carrot transition-[width]" style={{ width: `${phase.progress * 100}%` }} />
+                <div
+                  className="h-full origin-left rounded-full bg-carrot transition-transform duration-150 ease-out"
+                  style={{ width: '100%', transform: `scaleX(${phase.progress})` }}
+                />
               </div>
             </div>
           )}
           {phase.kind === 'error' && (
-            <p role="alert" className="rounded-2xl border-2 border-chili bg-chili-soft p-3 text-ink">
+            <p role="alert" className="pop-in rounded-lg border border-chili/50 bg-chili-soft p-3.5 text-ink">
               {phase.message}
             </p>
           )}
-
         </fieldset>
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <button type="submit" className="btn btn-primary" disabled={!file || isStaticMode || busy}>
@@ -181,6 +186,7 @@ export function UploadPage() {
           )}
         </div>
       </form>
+    </div>
     </div>
   )
 }
@@ -222,7 +228,7 @@ export function RunStatusPage() {
 
   if (isStaticMode) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-10">
+      <div className="mx-auto max-w-2xl px-4 py-14">
         <h1 className="text-3xl">Run status isn’t available in the demo</h1>
         <Link to="/demo" className="btn btn-primary mt-6">
           See Dadi’s halwa
@@ -232,9 +238,10 @@ export function RunStatusPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
+    <div>
+    <div className="enter mx-auto max-w-2xl px-4 py-12 sm:py-16">
       <p className="eyebrow">Making the recipe</p>
-      <h1 className="mt-1 text-[2.2rem]">{done ? 'Dadi’s recipe is ready' : status?.status === 'failed' ? 'Something went wrong' : 'Watching and listening…'}</h1>
+      <h1 className="mt-3 text-[1.75rem] sm:text-[2.25rem]">{done ? 'Dadi’s recipe is ready' : status?.status === 'failed' ? 'Something went wrong' : 'Watching and listening…'}</h1>
       <p className="mt-2 text-ink-2">
         {done
           ? status?.status === 'partial'
@@ -250,9 +257,12 @@ export function RunStatusPage() {
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}
-          className="h-3 overflow-hidden rounded-full bg-steel-soft"
+          className="h-2 overflow-hidden rounded-full bg-steel-soft"
         >
-          <div className="h-full rounded-full bg-carrot transition-[width]" style={{ width: `${pct}%` }} />
+          <div
+            className="h-full origin-left rounded-full bg-carrot transition-transform duration-200 ease-out"
+            style={{ width: '100%', transform: `scaleX(${pct / 100})` }}
+          />
         </div>
       </div>
 
@@ -261,33 +271,33 @@ export function RunStatusPage() {
           <li
             key={s.stage}
             aria-current={s.state === 'current' ? 'step' : undefined}
-            className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${s.state === 'current' ? 'bg-carrot-soft' : ''}`}
+            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors duration-150 ${s.state === 'current' ? 'bg-carrot-soft' : ''}`}
           >
             <span
-              className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-bold ${
+              className={`grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold ${
                 s.state === 'done'
                   ? 'bg-carrot text-on-carrot'
                   : s.state === 'current'
-                    ? 'border-[3px] border-carrot text-carrot-ink'
+                    ? 'border border-carrot text-carrot-ink'
                     : s.state === 'failed'
                       ? 'bg-chili text-white'
-                      : 'border-2 border-line text-muted'
+                      : 'border border-line text-muted'
               }`}
             >
-              {s.state === 'done' ? <CheckIcon size={16} /> : s.state === 'failed' ? <CloseIcon size={16} /> : null}
+              {s.state === 'done' ? <CheckIcon size={16} className="pop-in" /> : s.state === 'failed' ? <CloseIcon size={16} /> : null}
               {s.state === 'current' && <span className="size-2.5 animate-pulse rounded-full bg-carrot motion-reduce:animate-none" />}
             </span>
             <span className="min-w-0">
-              <span className={`block font-bold ${s.state === 'pending' ? 'text-muted' : 'text-ink'}`}>{s.label}</span>
+              <span className={`block font-semibold ${s.state === 'pending' ? 'text-muted' : 'text-ink'}`}>{s.label}</span>
               <span className="block text-sm text-muted">{s.detail}</span>
             </span>
           </li>
         ))}
       </ol>
 
-      {status?.message && <p className="mt-4 rounded-2xl bg-surface-2 p-3 text-ink-2">{status.message}</p>}
+      {status?.message && <p className="mt-4 rounded-lg bg-surface-2 p-3 text-ink-2">{status.message}</p>}
       {error && (
-        <p role="alert" className="mt-4 rounded-2xl border-2 border-chili bg-chili-soft p-3 text-ink">
+        <p role="alert" className="mt-4 rounded-lg border border-chili/50 bg-chili-soft p-3 text-ink">
           {error}. Retrying…
         </p>
       )}
@@ -302,6 +312,7 @@ export function RunStatusPage() {
           Try another upload
         </Link>
       )}
+    </div>
     </div>
   )
 }

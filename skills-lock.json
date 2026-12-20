@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "linear-ui-skills": {
+      "commit": "c947b2274c41d4f855f5115f679e1000c84518b0",
+      "computedHash": "f163fc8a50fcbaeeb5cc3b1b3834d510d75524ba86effe183ec1c68569a4a83a",
+      "skillPath": "skills/linear/SKILL.md",
+      "source": "ihlamury/design-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

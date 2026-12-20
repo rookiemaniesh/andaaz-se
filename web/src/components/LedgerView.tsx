@@ -18,14 +18,14 @@ function Node({ node }: { node: LedgerNode }) {
       <span aria-hidden="true" className="relative flex w-4 shrink-0 justify-center">
         <span className="absolute top-0 bottom-0 w-0.5 bg-line" />
         <span
-          className={`relative mt-3 size-3.5 rounded-full border-2 ${
+          className={`relative mt-3 size-3.5 rounded-full border ${
             node.kind === 'planned' ? 'border-dashed border-steel bg-surface' : 'border-carrot bg-carrot'
           }`}
         />
       </span>
-      <div className={`min-w-0 flex-1 rounded-2xl border-2 p-3 ${NODE_STYLE[node.kind]}`}>
+      <div className={`min-w-0 flex-1 rounded-lg border p-3.5 ${NODE_STYLE[node.kind]}`}>
         <div className="flex items-start justify-between gap-2">
-          <p className="font-bold text-ink">
+          <p className="font-semibold text-ink">
             {node.kind === 'planned' && <span className="text-muted">Planned: </span>}
             {node.kind === 'use' && <span className="text-muted">Step {node.stepOrder}: </span>}
             {node.title}
@@ -71,7 +71,7 @@ export function LedgerView() {
         {conflicts.length > 0 && (
           <ul className="mt-4 flex flex-col gap-2">
             {conflicts.map((c, i) => (
-              <li key={`${c.code}-${i}`} className="flex gap-2 rounded-2xl border-2 border-chili bg-chili-soft p-3 text-ink">
+              <li key={`${c.code}-${i}`} className="flex gap-2 rounded-lg border border-chili bg-chili-soft p-3 text-ink">
                 <WarnIcon size={20} className="mt-0.5 shrink-0 text-chili" />
                 <span>
                   <strong className="text-chili">Conflict.</strong> {c.message}
@@ -90,7 +90,7 @@ export function LedgerView() {
                   <h3 className="text-lg">{line.name}</h3>
                   <span className="flex items-center gap-2">
                     {line.display?.trim() && (
-                      <span className="rounded-lg bg-carrot-soft px-2 py-0.5 font-bold text-carrot-ink">{line.display}</span>
+                      <span className="rounded-md bg-carrot-soft px-2 py-0.5 font-semibold text-carrot-ink">{line.display}</span>
                     )}
                     <ProvenanceBadge provenance={line.provenance} />
                   </span>
@@ -110,7 +110,7 @@ export function LedgerView() {
         </div>
 
         {(ledger?.unresolved_fields ?? []).length > 0 && (
-          <div className="mt-4 rounded-2xl border border-dashed border-line bg-surface-2/60 p-3">
+          <div className="mt-4 rounded-lg border border-dashed border-line bg-surface-2/60 p-3">
             <p className="eyebrow">Still open in the ledger</p>
             <ul className="mt-1 flex flex-wrap gap-1.5">
               {ledger!.unresolved_fields!.map((f) => (
@@ -129,7 +129,7 @@ export function LedgerView() {
             What happened in the video
           </h2>
           <p className="mt-1 text-ink-2">The faithful record, including what was only planned or held back.</p>
-          <ol className="mt-3 flex flex-col divide-y divide-line rounded-2xl border border-line bg-surface">
+          <ol className="mt-3 flex flex-col divide-y divide-line rounded-lg border border-line bg-surface">
             {history.map((h) => {
               const meta = EXECUTION[h.execution_status]
               const tone =
@@ -138,7 +138,7 @@ export function LedgerView() {
                   : meta.tone === 'warn'
                     ? 'bg-chili-soft text-chili'
                     : meta.tone === 'plan'
-                      ? 'border-[1.5px] border-dashed border-steel text-ink-2'
+                      ? 'border border-dashed border-steel text-ink-2'
                       : 'bg-surface-2 text-muted'
               return (
                 <li key={h.action_id} className="flex items-center gap-2 px-2 py-1.5 sm:px-3">
@@ -148,7 +148,7 @@ export function LedgerView() {
                     <span className="tap shrink-0" />
                   )}
                   <span className="min-w-0 flex-1 text-ink">{h.summary}</span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${tone}`}>{meta.label}</span>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${tone}`}>{meta.label}</span>
                 </li>
               )
             })}
