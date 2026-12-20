@@ -32,7 +32,6 @@ export function IngredientList({ onJumpToStep }: { onJumpToStep: (stepId: string
                   Added by family
                 </span>
                 <span className="font-semibold text-ink tabular-nums">{fam.amount}</span>
-                <span className="text-xs text-muted">{fam.note ?? 'not from the video'}</span>
               </p>
             )}
             {lineUses.length > 0 && (
