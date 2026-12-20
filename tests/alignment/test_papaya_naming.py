@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 from andaaz.media_pipeline import merge_recording
 from andaaz.model import FixtureClient
@@ -43,7 +44,9 @@ def _papaya(tmp_path, title=None):
         model=FixtureClient(FIX / "model_responses"),
         offline=True,
     )
-    return ctx, rec, run_text_pipeline(ctx, rec)
+    # Replay the exact prompt used to record the frozen model responses.
+    with patch("andaaz.extraction.PROMPT_VERSION", "v3"):
+        return ctx, rec, run_text_pipeline(ctx, rec)
 
 
 def test_uploaded_recording_without_title_gets_one_from_the_narration(tmp_path):

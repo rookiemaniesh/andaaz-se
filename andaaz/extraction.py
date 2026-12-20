@@ -74,7 +74,7 @@ from andaaz.schemas import (
 from andaaz.schemas import Claim as _Claim
 
 PROMPT_NAME = "extraction"
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 MAX_FOCUS_SPANS = 14  # small chunks: Nova drifts from the schema on long answers
 CONTEXT_OVERLAP = 3
 SILENCE_BOUNDARY_MS = 4000

@@ -522,7 +522,7 @@ def _said_amount(names: list[str], claims: list[Claim], superseded: set[str]):
 
 
 def _spoken_ingredients(claims: list[Claim], superseded: set[str]):
-    from andaaz.curation import PART_LABELS, RESULT_WORDS, is_participle
+    from andaaz.curation import RESULT_WORDS, is_participle, removal_targets
     from andaaz.lexicon import DISH_WORDS
 
     dish = {w.lower() for w in DISH_WORDS} | {str(v).lower() for v in DISH_WORDS.values()}
@@ -543,9 +543,17 @@ def _spoken_ingredients(claims: list[Claim], superseded: set[str]):
             Modality.prohibited,
         }:
             continue
+        names = {
+            x.normalized.strip().lower()
+            for x in c.arguments
+            if x.normalized and x.role in {"ingredient", "portion", "mixture"}
+        }
+        removed = removal_targets(c.predicate, {name: name for name in names})
         for x in c.arguments:
             n = (x.normalized or "").strip().lower()
             if x.role not in {"ingredient", "mixture"} or argument_refers(x) or not n or not n.isascii():
+                continue
+            if n in removed:
                 continue
             if x.role == "mixture" or re.search(r"\b(with|and)\b", n):
                 # "custard powder milk" / "milk with custard powder": its named parts are ingredients
@@ -556,13 +564,7 @@ def _spoken_ingredients(claims: list[Claim], superseded: set[str]):
             if len(n.split()) > 3:
                 continue
             toks = set(n.split())
-            if (
-                n in refused
-                or n in PART_LABELS
-                or toks & (dish | RESULT_WORDS)
-                or is_participle(n)
-                or toks & APPEARANCE_WORDS
-            ):
+            if n in refused or toks & (dish | RESULT_WORDS) or is_participle(n) or toks & APPEARANCE_WORDS:
                 continue
             if re.search(r"\b(with|and|of|contents|water)\b", n):
                 continue  # combinations, "contents of the jar", and water are not ingredient lines here
@@ -1383,10 +1385,11 @@ def render_recipe(
             inputs = [entities[e] for e in a.input_entity_ids if e in entities]
             food = [e for e in inputs if e.kind.value not in {"container", "tool"}]
             # a tool is what the cook works with, never the object ("Stir the spoon")
-            from andaaz.curation import PART_LABELS
+            from andaaz.curation import removal_targets
 
-            parts = [e for e in food if e.label.strip().lower() in PART_LABELS]
-            if parts and a.predicate.strip().lower() in {"remove", "discard", "scoop out", "take out"}:
+            targets = removal_targets(a.predicate, {e.id: e.label for e in food})
+            parts = [e for e in food if e.id in targets]
+            if parts:
                 whole = [e for e in food if e not in parts]
                 objects.append(
                     " and ".join(noun_phrase(labels[e.id]) for e in parts)

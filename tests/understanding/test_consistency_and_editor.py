@@ -444,6 +444,51 @@ def test_a_bracketed_note_stays_on_its_word(tmp_path):
     assert recipe.steps[0].beginner_wording == "Add the sugar (“हल्का सा”; amount not specified)."
 
 
+def test_removed_parts_stay_out_of_graph_and_speech_ingredients():
+    from andaaz.curation import curate
+    from andaaz.render import _spoken_ingredients
+    from andaaz.schemas import Entity
+
+    for parent, part in [("mango", "mango pit"), ("apple", "apple peel"), ("melon", "melon seeds")]:
+        entities = [Entity(id=k, label=v, kind="ingredient_batch") for k, v in [("a", parent), ("b", part)]]
+        action = Action(id="rm", predicate="remove", execution_status="observed", input_entity_ids=["a", "b"])
+        out = curate([action], entities, set(), lambda *args: None)
+        assert [e.label for e in out if e.kind == "ingredient_batch"] == [parent]
+        claim = _claim("c", "S1", "remove", [("ingredient", parent, parent), ("ingredient", part, part)])
+        assert [name for name, _ in _spoken_ingredients([claim], set())] == [parent]
+
+
+def test_discard_only_works_without_a_known_part_name():
+    from andaaz.curation import curate
+    from andaaz.render import _spoken_ingredients
+    from andaaz.schemas import Entity
+
+    item = Entity(id="liquid", label="soaking liquid", kind="portion")
+    action = Action(id="rm", predicate="discard", execution_status="observed", input_entity_ids=[item.id])
+    claim = _claim("c", "S1", "discard", [("ingredient", "भिगोने का पानी", item.label)])
+    assert curate([action], [item], set(), print)[0].kind == "material_version"
+    assert _spoken_ingredients([claim], set()) == []
+
+
+def test_use_before_removal_and_explicit_reuse_survive():
+    from andaaz.curation import curate
+    from andaaz.render import _spoken_ingredients
+    from andaaz.resolution import _no_reuse_after_removal
+    from andaaz.schemas import Entity
+
+    for name, verbs in [("bay leaf", ["add", "remove"]), ("seeds", ["remove", "add"])]:
+        entity = Entity(id="food", label=name, kind="ingredient_batch")
+        claims = {v: _claim(v, "S1", v, [("ingredient", name, name)]) for v in verbs}
+        actions = [
+            Action(id=v, predicate=v, execution_status="observed", input_entity_ids=["food"], claim_ids=[v])
+            for v in verbs
+        ]
+        _no_reuse_after_removal(actions, {"food": entity}, verbs.index, print, claims)
+        assert actions[1].input_entity_ids == ["food"]
+        assert curate(actions, [entity], set(), print)[0].kind == "ingredient_batch"
+        assert _spoken_ingredients(list(claims.values()), set()) == [(name, claims["add"])]
+
+
 def test_a_removed_part_is_not_ground_later(tmp_path):
     cs = [_claim(f"c{i}", f"S{i}", "x", [("ingredient", "papita", "papaya")]) for i in (1, 2)]
     recipe, codes, _ = _editor_case(

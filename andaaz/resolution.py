@@ -1510,12 +1510,11 @@ def _call_off_plans(
             diag("resolution.plan_called_off", "a later refusal calls off the planned addition", [a.id, c.id])
 
 
-REMOVAL_VERBS = {"remove", "discard", "throw", "throw away", "scoop out", "deseed", "peel off"}
-
-
-def _no_reuse_after_removal(actions: list[Action], by_id: dict[str, Entity], claim_time, diag) -> None:
-    """Seeds scooped out of a papaya are not added or ground later: a removed ingredient that a
-    later action uses again is a mis-link, so that later use is unlinked (and reported)."""
+def _no_reuse_after_removal(
+    actions: list[Action], by_id: dict[str, Entity], claim_time, diag, claims
+) -> None:
+    """Reject unsupported links to removed parts, preserving explicit reuse in speech."""
+    from andaaz.curation import REMOVAL, removal_targets
 
     def start(a: Action) -> int:
         if a.event_bounds_ms:
@@ -1524,9 +1523,9 @@ def _no_reuse_after_removal(actions: list[Action], by_id: dict[str, Entity], cla
 
     removed: dict[str, int] = {}
     for a in sorted(actions, key=start):
-        if base_verb(a.predicate) in REMOVAL_VERBS:
-            from andaaz.curation import PART_LABELS
-
+        if a.execution_status == ExecutionStatus.negated:
+            continue
+        if base_verb(a.predicate) in REMOVAL:
             if a.movements:  # what is scooped out is not used in the dish
                 diag(
                     "resolution.removal_movement_dropped",
@@ -1541,10 +1540,21 @@ def _no_reuse_after_removal(actions: list[Action], by_id: dict[str, Entity], cla
 
             ins = [e for e in a.input_entity_ids if e in by_id and by_id[e].kind in INGREDIENT_KINDS]
             # "remove the seeds from the papaya": the part goes, the fruit stays
-            parts = [e for e in ins if _norm_name(by_id[e].label) in PART_LABELS]
-            for e in parts or (ins if len(ins) == 1 else []):
+            for e in removal_targets(a.predicate, {i: by_id[i].label for i in ins}):
                 removed.setdefault(e, start(a))
             continue
+        if not removed:
+            continue
+        named = {
+            _norm_name(x.normalized)
+            for cid in a.claim_ids
+            if cid in claims
+            for x in claims[cid].arguments
+            if x.role in {"ingredient", "portion"} and not argument_refers(x) and x.normalized
+        }
+        for eid in list(removed):
+            if _norm_name(by_id[eid].label) in named:
+                del removed[eid]
         hit = [
             e
             for e in a.input_entity_ids + [m.batch_ref for m in a.movements]
@@ -1931,7 +1941,7 @@ def harden_graph(
 
     if claim_time is not None:
         _call_off_plans(actions, claims, by_id, claim_time, diag)
-        _no_reuse_after_removal(actions, by_id, claim_time, diag)
+        _no_reuse_after_removal(actions, by_id, claim_time, diag, claims)
     live = [a for a in actions if a.execution_status != ExecutionStatus.negated]
     used = {x for a in live for x in a.input_entity_ids + a.output_entity_ids} | {
         m.batch_ref for a in live for m in a.movements

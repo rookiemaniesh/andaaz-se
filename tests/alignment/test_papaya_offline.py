@@ -2,6 +2,7 @@
 import json
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 from andaaz.media_pipeline import merge_recording
 from andaaz.model import FixtureClient
@@ -35,7 +36,9 @@ def test_papaya_steps_get_supported_clips_offline(tmp_path):
         model=FixtureClient(FIX / "model_responses"),
         offline=True,
     )
-    res = run_text_pipeline(ctx, rec)
+    # Replay the exact prompt used to record the frozen model responses.
+    with patch("andaaz.extraction.PROMPT_VERSION", "v3"):
+        res = run_text_pipeline(ctx, rec)
     recipe = res.recipe.payload
     assert recipe.model_dump(mode="json") == _load("recipe.json")
     assoc = {a.association_id: a for a in res.alignment.payload.associations}
@@ -56,6 +59,7 @@ def test_papaya_recipe_passes_the_output_guards():
     assert any(re.match(r"Add (about |\d).* milk\b", w) and " g " not in w for w in words)
     # 3. ingredients the cook names appear as ingredient lines, quantity-unresolved if need be
     names = {i["name"] for i in recipe["ingredients"]}
+    assert not any({"seed", "seeds", "peel"} & set(name.lower().split()) for name in names)
     assert {"papaya", "milk", "custard powder", "cardamom powder", "batasha"} <= names
     assert not names & {"pan", "jar", "spoon", "water", "everything", "it all"}
     # 4. imperative base forms, no template slips, one standing "do not add water"

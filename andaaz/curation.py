@@ -18,7 +18,7 @@ import json
 import re
 
 from andaaz.referring import is_referring
-from andaaz.schemas import Action, Entity, EntityKind, QuantityRole
+from andaaz.schemas import Action, Entity, EntityKind, ExecutionStatus, QuantityRole
 
 INGREDIENT = {EntityKind.ingredient_batch, EntityKind.portion}
 PREP_WORDS = {
@@ -64,7 +64,7 @@ PREP_WORDS = {
     "fine",
     "coarse",
 }
-# a seed-like word alone is a removed part, but "cardamom seeds" is still cardamom
+# Used to distinguish a removed part from the whole food in a multi-object action.
 PART_LABELS = {
     "inside part",
     "middle part",
@@ -86,6 +86,21 @@ PART_LABELS = {
 }
 PARTICIPLE_TAIL = {"के", "कर", "करके", "हुआ", "हुए", "हुई", "ke", "kar", "karke", "hua", "hue", "hui"}
 REMOVAL = {"remove", "discard", "throw", "throw away", "scoop out", "take out seeds", "deseed", "peel off"}
+
+
+def removal_targets(predicate: str | None, labels: dict[str, str]) -> set[str]:
+    """Identify removed objects while keeping the parent in 'remove the pit from the fruit'."""
+    from andaaz.render import base_phrase
+
+    verb = base_phrase((predicate or "").lower().replace("_", " "))
+    if verb not in REMOVAL and verb != "take out":
+        return set()
+    parts = {key for key, label in labels.items() if set(label.lower().split()) & PART_LABELS}
+    if parts or verb in {"take out", "deseed"}:
+        return parts
+    return set(labels) if len(labels) == 1 or verb in {"discard", "throw away"} else set()
+
+
 _TOK = re.compile(r"[\w\u0900-\u097F-]+")
 
 
@@ -187,11 +202,17 @@ def curate(
     remap: dict[str, str | None] = {}
     notes: dict[str, list[str]] = {}
 
-    def removal_only(e: Entity) -> bool:
-        uses = [
-            a for a in actions if e.id in a.input_entity_ids or any(m.batch_ref == e.id for m in a.movements)
-        ]
-        return bool(uses) and all(a.predicate.strip().lower() in REMOVAL for a in uses)
+    # Resolve discarded parts before merging their names with the parent ingredient.
+    names = {e.id: e.label for e in ing}
+    removed: set[str] = set()
+    used: set[str] = set()
+    for action in actions:
+        if action.execution_status == ExecutionStatus.negated:
+            continue
+        inputs = set(action.input_entity_ids) | {m.batch_ref for m in action.movements}
+        targets = removal_targets(action.predicate, {i: names[i] for i in inputs if i in names})
+        removed.update(targets)
+        used.update(inputs - targets)
 
     def output_only(e: Entity) -> bool:
         made = any(e.id in a.output_entity_ids for a in actions)
@@ -217,6 +238,9 @@ def curate(
         elif is_dish(e.label, dish_words):
             why = "the dish itself is the result, not an ingredient"
             e.kind = EntityKind.mixture
+        elif e.id not in used and (e.id in removed or e.label.strip().lower() in PART_LABELS):
+            why = "a part that is removed, not an ingredient"
+            e.kind = EntityKind.material_version
         elif is_composite(e.label, labels):
             why = "a combination of ingredients is a mixture"
             e.kind = EntityKind.mixture
@@ -227,9 +251,6 @@ def curate(
         elif output_only(e):
             why = "made in this recipe (an output), not an ingredient"
             e.kind = EntityKind.mixture
-        elif e.label.strip().lower() in PART_LABELS:  # the fruit seeds come out of stays an ingredient
-            why = "a part that is removed, not an ingredient"
-            e.kind = EntityKind.material_version
         if why:
             diag("curation.not_an_ingredient", f"'{e.label}': {why}", [e.id])
 
