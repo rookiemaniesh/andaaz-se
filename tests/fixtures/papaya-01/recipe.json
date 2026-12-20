@@ -119,6 +119,27 @@
    "notes": [
     "use: amount unknown (amount not established) (planned)"
    ]
+  },
+  {
+   "batch_id": "papaya-01:spoken:S066110",
+   "name": "ghee",
+   "raw_terms": [
+    "घी"
+   ],
+   "total": {
+    "sources": [],
+    "kind": "unknown",
+    "reason": "amount not stated"
+   },
+   "display": "",
+   "provenance": "derived",
+   "evidence_ids": [
+    "S066110",
+    "S073699"
+   ],
+   "notes": [
+    "Name and addition heard in consecutive speech segments."
+   ]
   }
  ],
  "steps": [
@@ -383,7 +404,7 @@
      "translation_en": "And whatever is in our jar, I will add it all to this with the help of a spoon."
     }
    ],
-   "beginner_wording": "Add the crushed cardamom.",
+   "beginner_wording": "Add the ghee. Add the crushed cardamom.",
    "action_ids": [
     "papaya-01:act:VD-066000-b014-0:add"
    ],
@@ -406,6 +427,28 @@
       "instructional_status": "unresolved"
      },
      "evidence_ids": []
+    },
+    {
+     "name": "ghee",
+     "batch_id": "papaya-01:spoken:S066110",
+     "quantity": {
+      "sources": [],
+      "kind": "unknown",
+      "reason": "amount not stated"
+     },
+     "display": "",
+     "provenance": "unresolved",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "unresolved",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "unresolved"
+     },
+     "evidence_ids": [
+      "S066110",
+      "S073699"
+     ]
     }
    ],
    "prerequisites": [],
@@ -547,7 +590,7 @@
      "translation_en": "I have added the custard powder milk to it."
     }
    ],
-   "beginner_wording": "Add about 0.5 cups of milk.",
+   "beginner_wording": "Add about 0.5 cups of milk mixed with the custard powder.",
    "action_ids": [
     "papaya-01:act:S114690:add"
    ],
@@ -575,6 +618,27 @@
      },
      "evidence_ids": [
       "S114690"
+     ]
+    },
+    {
+     "name": "custard powder",
+     "batch_id": "papaya-01:custard-powder-1",
+     "quantity": {
+      "sources": [],
+      "kind": "unknown",
+      "reason": "amount not stated"
+     },
+     "display": "",
+     "provenance": "unresolved",
+     "resolution": {
+      "absolute_measurement": "unresolved",
+      "household_measurement": "unresolved",
+      "visual_reference": "unavailable",
+      "target_condition": "not_stated",
+      "instructional_status": "unresolved"
+     },
+     "evidence_ids": [
+      "S137520"
      ]
     }
    ],

@@ -13,6 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from andaaz.consistency import check_ingredient_uses, guard_quantities
 from andaaz.extraction import extract_claims
 from andaaz.model import FixtureClient, ModelRequest, ModelResponse
 from andaaz.pointing import inspect_pointers
@@ -120,6 +121,8 @@ def run_text_pipeline(
     associations = list(associations or [])
 
     graph = resolve_graph(ctx, recording, claims.payload, associations)
+    # Preserve raw extraction for audit. Only the downstream copy loses ambiguous amounts.
+    guard_quantities(claims.payload, graph.payload)
     validation = validate_graph(recording, claims.payload, graph.payload)
     graph.diagnostics = graph.diagnostics + validation
     keys["resolution"] = ctx.save(graph)
@@ -145,6 +148,7 @@ def run_text_pipeline(
     recipe.payload.diagnostics = recipe.payload.diagnostics + run_editor(
         ctx, recording, claims.payload, graph.payload, recipe.payload
     )
+    check_ingredient_uses(recording, claims.payload, recipe.payload)
     recipe.payload.diagnostics = recipe.payload.diagnostics + [d for d in validation if d.severity == "error"]
     if ctx.model is not None:
         recipe.payload.model_runs = ctx.model.usage()

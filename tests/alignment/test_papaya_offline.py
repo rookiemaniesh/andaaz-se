@@ -60,7 +60,8 @@ def test_papaya_recipe_passes_the_output_guards():
     # 3. ingredients the cook names appear as ingredient lines, quantity-unresolved if need be
     names = {i["name"] for i in recipe["ingredients"]}
     assert not any({"seed", "seeds", "peel"} & set(name.lower().split()) for name in names)
-    assert {"papaya", "milk", "custard powder", "cardamom powder", "batasha"} <= names
+    assert {"papaya", "milk", "custard powder", "cardamom powder", "batasha", "ghee"} <= names
+    assert any("custard powder" in w and "milk" in w for w in words)
     assert not names & {"pan", "jar", "spoon", "water", "everything", "it all"}
     # 4. imperative base forms, no template slips, one standing "do not add water"
     assert not [w for w in words if grammar_issues(w)]

@@ -509,7 +509,9 @@ def _said_amount(names: list[str], claims: list[Claim], superseded: set[str]):
             QuantityRole.habit,
         }:
             continue
-        if c.modality in {Modality.negated, Modality.prohibited, Modality.unclear}:
+        if c.kind == ClaimKind.prohibition or c.modality in {
+            Modality.negated, Modality.prohibited, Modality.unclear,
+        }:
             continue
         objs = [
             (x.normalized or x.text).strip().lower()
