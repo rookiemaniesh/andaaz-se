@@ -15,6 +15,7 @@ import { buildRecipeContext } from '../lib/recipe-value'
 import { panelId, tabId } from '../lib/tabs'
 import { useRecipeData, type Source } from '../lib/useRecipeData'
 import type { MediaInfo, RecipeOutput } from '../types'
+import { CookingLoader } from '../components/CookingLoader'
 
 export function DemoRecipePage() {
   return <RecipeLoader source={{ kind: 'demo' }} />
@@ -36,17 +37,15 @@ function RecipeLoader({ source }: { source: Source }) {
   if (data.status === 'loading') {
     return (
       <div className="mx-auto max-w-6xl px-4 py-16" role="status">
-        <div className="relative aspect-video w-full max-w-xl overflow-hidden rounded-lg bg-surface-2">
-          <div className="absolute inset-0 animate-[sheen_1.4s_ease-in-out_infinite] bg-gradient-to-r from-transparent via-surface/70 to-transparent motion-reduce:animate-none" />
-        </div>
-        <p className="mt-4 text-ink-2">Opening the recipe…</p>
+        <CookingLoader />
       </div>
     )
   }
   if (data.status === 'error') {
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <h1 className="text-[2.2rem]">We couldn’t open this recipe</h1>
+        <span className="sticker" style={{ background: 'var(--tomato)' } as React.CSSProperties}>Uh-oh</span>
+        <h1 className="mt-4 text-[2.6rem]">This recipe got burnt.</h1>
         <p className="mt-2 text-ink-2">{data.message}</p>
         <Link to="/" className="btn btn-ghost mt-6">
           Back to start
@@ -85,7 +84,7 @@ export function RecipeView({ recipe, media }: { recipe: RecipeOutput; media: Med
     { key: 'recipe' as const, label: 'Recipe' },
     { key: 'batches' as const, label: 'Batches' },
     { key: 'evidence' as const, label: 'Evidence' },
-    { key: 'issues' as const, label: 'Open', count: issues.length },
+    { key: 'issues' as const, label: 'Open questions', count: issues.length },
   ]
   const durationHint = Object.values(recipe.source_index ?? {}).reduce((m, e) => Math.max(m, e.end_ms), 0)
 
@@ -124,14 +123,17 @@ export function RecipeView({ recipe, media }: { recipe: RecipeOutput; media: Med
 
           <div className="min-w-0 px-4 pt-6 pb-24 lg:px-0 lg:pt-0">
             <header>
-              <h1 className="text-[1.75rem] sm:text-[2.25rem]">{title}</h1>
-              <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-                <span className="tabular-nums">
-                  {steps.length} steps · {recipe.ingredients?.length ?? 0} ingredients
+              <p className="flex flex-wrap items-center gap-2.5">
+                <span className="sticker tabular-nums" style={{ '--tilt': '-2deg', background: 'var(--lime)' } as React.CSSProperties}>
+                  {steps.length} steps
                 </span>
-                {isDemo && <span className="rounded bg-turmeric-soft px-1.5 text-xs font-medium text-turmeric-ink">Demo data</span>}
-                {recipe.partial && <span className="rounded border border-dashed border-line px-1.5 text-xs font-medium">Partial result</span>}
+                <span className="sticker tabular-nums" style={{ '--tilt': '2deg', background: 'var(--lavender)' } as React.CSSProperties}>
+                  {recipe.ingredients?.length ?? 0} ingredients
+                </span>
+                {isDemo && <span className="sticker" style={{ '--tilt': '-1deg' } as React.CSSProperties}>Demo data</span>}
+                {recipe.partial && <span className="sticker border-dashed bg-surface">Partial result</span>}
               </p>
+              <h1 className="mt-4 text-[clamp(2.6rem,6vw,4.2rem)] leading-[0.9] [font-variation-settings:'wdth'_75]">{title}</h1>
               {(demoNote || recipe.partial) && (
                 <p className="mt-2 text-sm text-muted">
                   {demoNote?.message}
@@ -140,11 +142,11 @@ export function RecipeView({ recipe, media }: { recipe: RecipeOutput; media: Med
                 </p>
               )}
               {steps.length > 0 && (
-                <Link to="cook" relative="path" className="btn btn-primary mt-4 gap-2">
+                <Link to="cook" relative="path" className="btn btn-primary mt-6 h-14 gap-2.5 px-6 text-[1.1rem]">
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M7 4v16l13-8z" />
                   </svg>
-                  Cook step by step with Dadi
+                  Cook it with Dadi, step by step
                 </Link>
               )}
             </header>
@@ -157,19 +159,23 @@ export function RecipeView({ recipe, media }: { recipe: RecipeOutput; media: Med
               {tab === 'recipe' && (
                 <div className="flex flex-col gap-10">
                   <section aria-labelledby="ingredients-title">
-                    <h2 id="ingredients-title" className="text-base">
-                      Ingredients
+                    <p className="eyebrow">Ingredients</p>
+                    <h2 id="ingredients-title" className="mt-1 text-[1.9rem]">
+                      What you’ll need
                     </h2>
-                    <p className="mt-0.5 text-sm text-muted">Tap an amount to see the proof.</p>
+                    <p className="mt-1 text-sm text-muted">Tap an amount to see the proof.</p>
                     <div className="mt-2">
                       <IngredientList onJumpToStep={jumpToStep} />
                     </div>
                   </section>
                   <section aria-labelledby="steps-title">
                     <div className="flex items-center justify-between gap-3">
-                      <h2 id="steps-title" className="text-base">
-                        Steps
-                      </h2>
+                      <div>
+                        <p className="eyebrow">Method</p>
+                        <h2 id="steps-title" className="mt-1 text-[1.9rem]">
+                          How Dadi does it
+                        </h2>
+                      </div>
                       <button
                         type="button"
                         role="switch"
@@ -177,9 +183,9 @@ export function RecipeView({ recipe, media }: { recipe: RecipeOutput; media: Med
                         onClick={() => setShowTranslation((v) => !v)}
                         className="tap inline-flex items-center gap-2 rounded-md text-sm text-ink-2"
                       >
-                        <span className={`relative h-5 w-9 rounded-full transition-colors duration-150 ${showTranslation ? 'bg-carrot' : 'bg-surface-2 ring-1 ring-line'}`}>
+                        <span className={`relative h-6 w-10 rounded-full border-2 border-edge transition-colors duration-150 ${showTranslation ? 'bg-lime' : 'bg-surface-2'}`}>
                           <span
-                            className={`absolute top-0.5 left-0.5 size-4 rounded-full bg-white transition-transform duration-150 ease-out ${showTranslation ? 'translate-x-4' : ''}`}
+                            className={`absolute top-0.5 left-0.5 size-4 rounded-full border-2 border-edge bg-cream transition-transform duration-150 ease-[var(--ease-out)] ${showTranslation ? 'translate-x-4' : ''}`}
                           />
                         </span>
                         English translation

@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import '@fontsource-variable/fraunces'
+import { CookingLoader } from '../components/CookingLoader'
 import { Dadi3D } from '../components/Dadi3D'
+import { Burst } from '../components/Doodles'
 import { prefersReducedMotion } from '../lib/meta'
-import type { IngredientLine, RecipeOutput, RecipeStep } from '../types'
 import { useRecipeData } from '../lib/useRecipeData'
+import type { IngredientLine, RecipeOutput, RecipeStep } from '../types'
 
 /** /demo/cook, /demo/:name/cook and /r/:recordingId/:runId/cook */
 export default function CookModePage() {
@@ -14,16 +15,19 @@ export default function CookModePage() {
   const data = useRecipeData(source)
   if (data.status === 'loading')
     return (
-      <div className="cook grid min-h-[calc(100dvh-3.5rem)] place-items-center" role="status">
-        <p className="serif text-xl text-ink-2 italic">Dadi is tying her apron…</p>
+      <div className="grid min-h-[60dvh] place-items-center">
+        <CookingLoader label="Dadi is tying her apron…" />
       </div>
     )
   if (data.status === 'error')
     return (
       <div className="mx-auto max-w-xl px-4 py-16">
-        <h1 className="text-[2rem]">We couldn’t open this recipe</h1>
+        <span className="sticker" style={{ background: 'var(--tomato)' }}>
+          Uh-oh
+        </span>
+        <h1 className="mt-4 text-[2.6rem]">Dadi couldn’t find this recipe.</h1>
         <p className="mt-2 text-ink-2">{data.message}</p>
-        <Link to=".." relative="path" className="btn btn-ghost mt-6">
+        <Link to=".." relative="path" className="btn mt-6">
           Back to recipe
         </Link>
       </div>
@@ -31,11 +35,9 @@ export default function CookModePage() {
   return <CookMode recipe={data.recipe} />
 }
 
-type Scene =
-  | { kind: 'intro' }
-  | { kind: 'step'; step: RecipeStep; index: number }
-  | { kind: 'done' }
+type Scene = { kind: 'intro' } | { kind: 'step'; step: RecipeStep; index: number } | { kind: 'done' }
 
+/** What Dadi says out loud. */
 function sceneLine(scene: Scene, title: string, total: number): string {
   if (scene.kind === 'intro') return `Namaste beta! Let's make ${title} together. Keep everything ready, and I'll take you through it one step at a time.`
   if (scene.kind === 'done') return `Bas, that's it! Your ${title} is ready. Taste it, and remember, cook with andaaz, not just measurements.`
@@ -43,11 +45,18 @@ function sceneLine(scene: Scene, title: string, total: number): string {
   const cue = step.stop_condition
   const stop = cue?.phrase ? ` Keep going until: ${cue.interpretation || cue.phrase}.` : ''
   const lead = index === 0 ? 'First, ' : index === total - 1 ? 'And finally, ' : ''
-  return `${lead}${lowerFirst(step.beginner_wording, Boolean(lead))}${stop}`
+  const w = step.beginner_wording
+  return `${lead}${lead && w ? w[0].toLowerCase() + w.slice(1) : w}${stop}`
 }
 
-function lowerFirst(s: string, apply: boolean) {
-  return apply && s ? s[0].toLowerCase() + s.slice(1) : s
+const QUIPS = ['Dhyan se, beta.', 'No rush. The kadhai will wait.', 'Haath halka rakho. Light hands!', 'Good, good. Keep going.', 'Smell that? That’s andaaz.']
+
+/** The short line in her speech bubble: the sensory cue if there is one, else a quip. */
+function bubbleLine(scene: Scene): string {
+  if (scene.kind === 'intro') return 'Namaste beta! Gather everything first.'
+  if (scene.kind === 'done') return 'Wah! Dadi approves.'
+  const cue = scene.step.stop_condition?.phrase
+  return cue ? `“${cue}”. That’s your sign.` : QUIPS[scene.index % QUIPS.length]
 }
 
 /** Browser text-to-speech; it ships with the browser, nothing is downloaded. */
@@ -99,7 +108,7 @@ const I = {
 }
 function Icon({ d, size = 18 }: { d: keyof typeof I; size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       {I[d]}
     </svg>
   )
@@ -108,8 +117,11 @@ function Icon({ d, size = 18 }: { d: keyof typeof I; size?: number }) {
 function shortStep(s?: RecipeStep) {
   if (!s) return ''
   const w = s.beginner_wording.replace(/^optional\s*[:-]\s*/i, '').replace(/[.,;:].*$/, '')
-  return w.length > 34 ? `${w.slice(0, 32).trimEnd()}…` : w
+  return w.length > 30 ? `${w.slice(0, 28).trimEnd()}…` : w
 }
+
+const iconBtn =
+  'grid size-11 place-items-center rounded-full border-2 border-edge bg-cream text-edge shadow-[var(--pop)] transition-[transform,box-shadow] duration-100 ease-[var(--ease-out)] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none'
 
 function CookMode({ recipe }: { recipe: RecipeOutput }) {
   const steps = useMemo(() => [...(recipe.steps ?? [])].sort((a, b) => a.order - b.order), [recipe.steps])
@@ -120,6 +132,7 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
   const [pos, setPos] = useState(() => Math.max(0, Math.min(total, Number(search.get('step')) || 0))) // 0 = intro, 1..total = steps, total+1 = done
   const [voiceOn, setVoiceOn] = useState(true)
   const [mouthBusy, setMouthBusy] = useState(false)
+  const [gathered, setGathered] = useState<Set<string>>(() => new Set())
   const reduced = useMemo(() => prefersReducedMotion(), [])
   const { speak, speaking, supported } = useVoice(voiceOn)
 
@@ -180,39 +193,37 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
     setMouthBusy(true)
     window.setTimeout(() => setMouthBusy(false), talkFor(line))
   }
+  const toggleGathered = (id: string) =>
+    setGathered((g) => {
+      const n = new Set(g)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
 
   const talking = voiceOn && supported ? speaking || mouthBusy : mouthBusy
-  const nextLabel = pos === 0 ? 'Start cooking' : pos === total ? 'Finish' : `Next · ${shortStep(steps[pos])}`
+  const nextLabel = pos === 0 ? 'Let’s cook!' : pos === total ? 'Finish' : `Next: ${shortStep(steps[pos])}`
 
   return (
-    <div className="cook min-h-[calc(100dvh-3.5rem)]">
-      <IngredientRail ingredients={ingredients} now={now} used={used} />
+    <div className="min-h-[calc(100dvh-3.5rem)]">
+      <IngredientRail ingredients={ingredients} now={now} used={used} gathered={gathered} intro={scene.kind === 'intro'} onToggle={toggleGathered} />
 
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 pt-4 pb-36 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-14 lg:px-6 lg:pt-8">
-        <div className="relative overflow-hidden rounded-lg border border-line lg:sticky lg:top-32 lg:self-start">
-          <Dadi3D
-            stepKey={pos}
-            talking={talking}
-            celebrate={scene.kind === 'done'}
-            reducedMotion={reduced}
-            className="aspect-[4/3] w-full lg:aspect-square"
-          />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/55 to-transparent px-4 pt-10 pb-3">
-            <span className="flex items-center gap-2 text-sm font-medium text-white/90">
-              <span className={`cook-eq flex h-3 items-end gap-[3px] ${talking ? '' : 'opacity-40 [&_span]:[animation-play-state:paused]'}`} aria-hidden>
-                <span />
-                <span />
-                <span />
-              </span>
-              Dadi
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 pt-6 pb-40 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12 lg:px-6 lg:pt-10">
+        {/* The studio stage */}
+        <div className="lg:sticky lg:top-36 lg:self-start">
+          <div className="relative">
+            <div className="overflow-hidden rounded-[20px] border-2 border-edge shadow-[var(--pop-lg)]">
+              <Dadi3D stepKey={pos} talking={talking} celebrate={scene.kind === 'done'} reducedMotion={reduced} className="aspect-[4/3] w-full lg:aspect-square" />
+            </div>
+            <span className="sticker absolute -top-3 left-5" style={{ '--tilt': '-4deg', background: 'var(--lavender)' } as CSSProperties}>
+              <span className={`size-2 rounded-full border border-edge ${talking ? 'bg-tomato motion-safe:animate-pulse' : 'bg-cream'}`} aria-hidden />
+              Your kitchen sidekick
             </span>
-            <span className="pointer-events-auto flex gap-1">
-              {supported && (
-                <button type="button" onClick={replay} className="grid size-9 place-items-center rounded-md text-white/85 transition-colors duration-150 hover:bg-white/10 active:scale-95" aria-label="Hear this step again">
+            {supported && (
+              <div className="absolute top-4 right-4 flex gap-2">
+                <button type="button" onClick={replay} className={iconBtn} aria-label="Hear this step again">
                   <Icon d="replay" />
                 </button>
-              )}
-              {supported && (
                 <button
                   type="button"
                   aria-pressed={voiceOn}
@@ -221,100 +232,145 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
                     if (voiceOn) window.speechSynthesis.cancel()
                     setVoiceOn((v) => !v)
                   }}
-                  className="grid size-9 place-items-center rounded-md text-white/85 transition-colors duration-150 hover:bg-white/10 active:scale-95"
+                  className={`${iconBtn} ${voiceOn ? '' : 'bg-surface-2'}`}
                 >
                   <Icon d={voiceOn ? 'voice' : 'mute'} />
                 </button>
-              )}
-            </span>
+              </div>
+            )}
+            {/* Comic speech bubble with a tail pointing up at Dadi */}
+            <div key={`b${pos}`} className="pop-in relative mx-4 -mt-7 sm:mx-10">
+              <div className="relative rounded-[18px] border-2 border-edge bg-cream px-5 py-3.5 shadow-[var(--pop)]">
+                <svg className="absolute -top-[17px] left-[22%] h-[18px] w-7" viewBox="0 0 28 18" aria-hidden>
+                  <path d="M2 18 L12 1 L22 18" fill="var(--cream)" stroke="var(--edge)" strokeWidth="2.5" strokeLinejoin="round" />
+                  <rect x="0" y="16" width="28" height="4" fill="var(--cream)" />
+                </svg>
+                <p className="voice text-[1.3rem] leading-snug text-ink">{bubbleLine(scene)}</p>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div key={pos} className="min-w-0 lg:pt-6" aria-live="polite">
-          {scene.kind === 'intro' && (
-            <>
-              <p className="cook-in text-sm text-muted tabular-nums">
-                {total} steps · {ingredients.length} ingredients
-              </p>
-              <h1 className="cook-in serif mt-2 text-[2.6rem] leading-[1.02] font-medium text-balance sm:text-[3.4rem]">{title}</h1>
-              <p className="cook-in-late serif mt-5 text-[1.3rem] leading-snug text-ink-2 italic text-pretty">“{line}”</p>
-              <h2 className="cook-in-late mt-10 text-sm font-medium text-muted">Get these ready first</h2>
-              <ul className="cook-in-late mt-2">
-                {ingredients.map((ing) => (
-                  <li key={ing.batch_id} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
-                    <span className="text-ink">{ing.name}</span>
-                    <span className="max-w-[55%] text-right text-sm text-muted tabular-nums">{ing.display}</span>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+        {/* The recipe card deck */}
+        <div className="relative min-w-0" aria-live="polite">
+          <div aria-hidden className="absolute inset-0 translate-x-2 translate-y-2 rotate-2 rounded-[18px] border-2 border-edge bg-lime" />
+          <div aria-hidden className="absolute inset-0 translate-x-1 translate-y-1 -rotate-1 rounded-[18px] border-2 border-edge bg-lavender" />
+          <article key={pos} className="card-in relative overflow-hidden rounded-[18px] border-2 border-edge bg-surface">
+            <header className="flex items-center justify-between gap-3 border-b-2 border-edge bg-tomato px-5 py-2.5 text-sm font-extrabold tracking-wide uppercase">
+              <span className="shrink-0">{scene.kind === 'intro' ? 'Before we start' : scene.kind === 'done' ? 'All done' : `Step ${pos} of ${total}`}</span>
+              <span className="truncate">{title}</span>
+            </header>
 
-          {current && (
-            <>
-              <p className="cook-in flex items-baseline gap-2">
-                <span className="serif text-[4.5rem] leading-none font-light text-carrot tabular-nums sm:text-[5.5rem]">{String(pos).padStart(2, '0')}</span>
-                <span className="text-sm text-muted tabular-nums">of {total}</span>
-              </p>
-              <p className="cook-in serif mt-4 text-[1.75rem] leading-[1.2] text-balance sm:text-[2.15rem]">{current.beginner_wording}</p>
-
-              {(current.ingredients?.length ?? 0) > 0 && (
-                <div className="cook-in-late mt-8">
-                  <h2 className="text-sm font-medium text-muted">In this step</h2>
-                  <ul className="mt-1">
-                    {current.ingredients!.map((u, i) => (
-                      <li key={i} className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
-                        <span className="text-ink">{u.name}</span>
-                        <span className="text-right font-medium text-carrot-ink tabular-nums">{u.display}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-              {(current.stop_condition?.beginner_check || current.stop_condition?.phrase) && (
-                <div className="cook-in-late mt-6 border-l-2 border-turmeric bg-turmeric-soft py-3 pr-4 pl-4">
-                  <p className="text-sm font-medium text-turmeric">How you’ll know</p>
-                  <p className="mt-1 text-ink-2 text-pretty">
-                    {current.stop_condition.beginner_check || current.stop_condition.interpretation || current.stop_condition.phrase}
+            <div className="p-5 sm:p-7">
+              {scene.kind === 'intro' && (
+                <>
+                  <h1 className="text-[clamp(2.6rem,5.5vw,3.8rem)] leading-[0.9] [font-variation-settings:'wdth'_75]">{title}</h1>
+                  <p className="mt-4 text-ink-2">
+                    {total} steps · {ingredients.length} ingredients. Tick things off as you pull them out.
                   </p>
+                  <h2 className="mt-7 text-[1.35rem]">Got everything?</h2>
+                  <ul className="mt-2">
+                    {ingredients.map((ing) => {
+                      const on = gathered.has(ing.batch_id)
+                      return (
+                        <li key={ing.batch_id}>
+                          <button
+                            type="button"
+                            role="checkbox"
+                            aria-checked={on}
+                            onClick={() => toggleGathered(ing.batch_id)}
+                            className="group flex w-full items-center gap-3 py-2 text-left"
+                          >
+                            <span
+                              className={`grid size-7 shrink-0 place-items-center rounded-md border-2 border-edge transition-[background-color,transform] duration-150 ease-[var(--ease-out)] group-active:scale-90 ${on ? 'rotate-[-6deg] bg-lime' : 'bg-cream'}`}
+                            >
+                              {on && (
+                                <span className="pop-in">
+                                  <Icon d="check" size={16} />
+                                </span>
+                              )}
+                            </span>
+                            <span className={`font-bold ${on ? 'text-muted line-through decoration-2' : 'text-ink'}`}>{ing.name}</span>
+                            <span className="rule-dots h-3 min-w-6 flex-1 self-end opacity-40" aria-hidden />
+                            <span className="max-w-[45%] text-right text-sm text-ink-2 tabular-nums">{ing.display}</span>
+                          </button>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </>
+              )}
+
+              {current && (
+                <>
+                  <span className="block text-[5.5rem] leading-[0.8] font-extrabold text-tomato tabular-nums [-webkit-text-stroke:2px_var(--edge)] [font-variation-settings:'wdth'_75] sm:text-[7rem]">
+                    {String(pos).padStart(2, '0')}
+                  </span>
+                  <p className="mt-4 text-[1.65rem] leading-[1.15] font-bold text-balance sm:text-[2rem]">{current.beginner_wording}</p>
+
+                  {(current.ingredients?.length ?? 0) > 0 && (
+                    <div className="mt-7">
+                      <h2 className="eyebrow">In this step</h2>
+                      <ul className="mt-2">
+                        {current.ingredients!.map((u, i) => (
+                          <li key={i} className="flex items-end gap-3 py-1.5">
+                            <span className="font-bold">{u.name}</span>
+                            <span className="rule-dots mb-1.5 h-2 min-w-6 flex-1 opacity-40" aria-hidden />
+                            <span className="max-w-[60%] rounded-md border-2 border-edge bg-yolk px-1.5 py-0.5 text-right text-[0.95rem] leading-snug font-bold tabular-nums">{u.display}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {(current.stop_condition?.beginner_check || current.stop_condition?.phrase) && (
+                    <div className="mt-7 rounded-xl border-2 border-edge bg-lime p-4">
+                      <p className="text-sm font-extrabold tracking-wide uppercase">How you’ll know</p>
+                      <p className="mt-1 text-ink text-pretty">
+                        {current.stop_condition.beginner_check || current.stop_condition.interpretation || current.stop_condition.phrase}
+                      </p>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {scene.kind === 'done' && (
+                <div className="relative">
+                  <h1 className="text-[clamp(3rem,7vw,4.6rem)] leading-[0.88] [font-variation-settings:'wdth'_75]">
+                    Bas,
+                    <br />
+                    ho gaya!
+                  </h1>
+                  <p className="voice mt-5 max-w-sm text-[1.3rem] text-ink-2">Taste it, adjust it, make it yours. That’s andaaz.</p>
+                  <div className="mt-8 flex flex-wrap gap-3">
+                    <button type="button" onClick={() => goTo(1)} className="btn btn-primary h-12">
+                      Cook it again
+                    </button>
+                    <Link to=".." relative="path" className="btn h-12">
+                      Back to the full recipe
+                    </Link>
+                  </div>
+                  <Burst className="wobble absolute -top-2 right-0" size={112}>
+                    Dadi
+                    <br />
+                    approved
+                  </Burst>
                 </div>
               )}
-            </>
-          )}
-
-          {scene.kind === 'done' && (
-            <>
-              <p className="cook-in serif text-[3.2rem] leading-none font-medium sm:text-[4rem]">Bas, ho gaya.</p>
-              <p className="cook-in-late serif mt-5 text-[1.3rem] leading-snug text-ink-2 italic text-pretty">“{line}”</p>
-              <div className="cook-in-late mt-8 flex flex-wrap gap-2">
-                <Link to=".." relative="path" className="btn btn-ghost h-11">
-                  Back to the full recipe
-                </Link>
-                <button type="button" onClick={() => goTo(1)} className="btn btn-ghost h-11">
-                  Cook again
-                </button>
-              </div>
-            </>
-          )}
+            </div>
+          </article>
         </div>
       </div>
 
-      <nav aria-label="Step navigation" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[var(--bg)]/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-md">
+      <nav aria-label="Step navigation" className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-edge bg-cream pb-[env(safe-area-inset-bottom)]">
         <ol className="mx-auto flex max-w-6xl gap-1 px-4 pt-3 lg:px-6" aria-label="Jump to step">
           {steps.map((s, i) => {
             const p = i + 1
             return (
               <li key={s.id} className="flex-1">
-                <button
-                  type="button"
-                  onClick={() => goTo(p)}
-                  aria-label={`Step ${p}`}
-                  aria-current={p === pos ? 'step' : undefined}
-                  className="group block w-full py-1.5"
-                >
+                <button type="button" onClick={() => goTo(p)} aria-label={`Step ${p}`} aria-current={p === pos ? 'step' : undefined} className="group block w-full py-1">
                   <span
-                    className={`block h-1 rounded-full transition-colors duration-200 ${
-                      p === pos ? 'bg-carrot' : p < pos ? 'bg-carrot/45' : 'bg-surface-2 group-hover:bg-line'
+                    className={`block h-3 rounded-[4px] border-2 border-edge transition-[background-color,transform] duration-200 ease-[var(--ease-out)] ${
+                      p === pos ? '-translate-y-0.5 bg-tomato' : p < pos ? 'bg-yolk' : 'bg-surface group-hover:bg-surface-2'
                     }`}
                   />
                 </button>
@@ -322,14 +378,17 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
             )
           })}
         </ol>
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-1 pb-3 lg:px-6">
-          <button type="button" onClick={() => goTo(pos - 1)} disabled={pos === 0} className="btn btn-ghost h-12 w-12 px-0 disabled:cursor-not-allowed" aria-label="Previous step">
-            <Icon d="back" size={20} />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-2 pb-3 lg:px-6">
+          <button type="button" onClick={() => goTo(pos - 1)} disabled={pos === 0} className="btn h-14 w-14 px-0" aria-label="Previous step">
+            <Icon d="back" size={22} />
           </button>
+          <span className="hidden text-sm font-bold text-muted sm:block">
+            Tip: use <kbd className="rounded border-2 border-edge bg-surface px-1 text-ink">←</kbd> <kbd className="rounded border-2 border-edge bg-surface px-1 text-ink">→</kbd>
+          </span>
           {pos <= total ? (
-            <button type="button" onClick={() => goTo(pos + 1)} className="btn btn-primary h-12 max-w-[75%] min-w-0 px-5 text-base sm:px-6">
+            <button type="button" onClick={() => goTo(pos + 1)} className="btn btn-primary h-14 max-w-[78%] min-w-0 px-6 text-[1.05rem]">
               <span className="truncate">{nextLabel}</span>
-              <Icon d="next" size={20} />
+              <Icon d="next" size={22} />
             </button>
           ) : (
             <span />
@@ -340,39 +399,61 @@ function CookMode({ recipe }: { recipe: RecipeOutput }) {
   )
 }
 
-function IngredientRail({ ingredients, now, used }: { ingredients: IngredientLine[]; now: Set<string>; used: Set<string> }) {
+function IngredientRail({
+  ingredients,
+  now,
+  used,
+  gathered,
+  intro,
+  onToggle,
+}: {
+  ingredients: IngredientLine[]
+  now: Set<string>
+  used: Set<string>
+  gathered: Set<string>
+  intro: boolean
+  onToggle: (id: string) => void
+}) {
   const railRef = useRef<HTMLUListElement>(null)
   useEffect(() => {
     const el = railRef.current?.querySelector<HTMLElement>('[data-now="true"]')
     el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
   }, [now])
   if (ingredients.length === 0) return null
-  const doneCount = ingredients.filter((i) => used.has(i.batch_id) && !now.has(i.batch_id)).length
+  const count = intro ? gathered.size : ingredients.filter((i) => used.has(i.batch_id) && !now.has(i.batch_id)).length
   return (
-    <div className="sticky top-0 z-20 border-b border-line bg-[var(--bg)]/90 backdrop-blur-md sm:top-14">
-      <div className="mx-auto flex max-w-6xl items-stretch gap-4 px-4 lg:px-6">
-        <div className="flex shrink-0 flex-col justify-center border-r border-line py-2 pr-4">
-          <span className="text-xs font-medium text-muted">Ingredients</span>
-          <span className="text-sm text-ink-2 tabular-nums">
-            {doneCount}/{ingredients.length} used
-          </span>
+    <div className="sticky top-0 z-20 border-b-2 border-edge bg-yolk sm:top-14">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 lg:px-6">
+        <div className="shrink-0 py-2">
+          <p className="text-[0.95rem] leading-tight font-extrabold [font-variation-settings:'wdth'_80]">What’s in your kitchen?</p>
+          <p className="text-xs font-bold text-ink-2 tabular-nums">
+            {count}/{ingredients.length} {intro ? 'gathered' : 'used'}
+          </p>
         </div>
-        <ul ref={railRef} className="flex min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [mask-image:linear-gradient(90deg,#000_92%,transparent)]">
-          {ingredients.map((ing) => {
+        <ul ref={railRef} className="flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-3 [scrollbar-width:none]">
+          {ingredients.map((ing, i) => {
             const isNow = now.has(ing.batch_id)
-            const isUsed = !isNow && used.has(ing.batch_id)
+            const isDone = intro ? gathered.has(ing.batch_id) : !isNow && used.has(ing.batch_id)
+            const tone = isNow ? 'bg-tomato shadow-[var(--pop)]' : isDone ? 'bg-lime' : 'bg-cream'
+            const content = (
+              <>
+                {isDone && <Icon d="check" size={13} />}
+                <span className="font-bold">{ing.name}</span>
+                <span className="text-xs text-ink-2 tabular-nums">{ing.display}</span>
+              </>
+            )
+            const cls = `flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-edge px-2.5 py-1 text-sm whitespace-nowrap transition-[background-color,transform,box-shadow] duration-200 ease-[var(--ease-out)] ${tone}`
             return (
-              <li
-                key={ing.batch_id}
-                data-now={isNow}
-                className={`relative flex shrink-0 flex-col justify-center px-3.5 py-2 transition-colors duration-200 ${isNow ? 'bg-carrot-soft' : ''}`}
-              >
-                <span className={`flex items-center gap-1 text-sm font-medium ${isNow ? 'text-carrot-ink' : isUsed ? 'text-muted' : 'text-ink'}`}>
-                  {isUsed && <Icon d="check" size={13} />}
-                  {ing.name}
-                </span>
-                <span className={`text-xs tabular-nums ${isNow ? 'text-ink-2' : 'text-muted'}`}>{ing.display}</span>
-                <span className={`absolute inset-x-3.5 bottom-0 h-0.5 origin-left rounded-full bg-carrot transition-transform duration-300 ease-[var(--ease-out)] ${isNow ? 'scale-x-100' : 'scale-x-0'}`} />
+              <li key={ing.batch_id} data-now={isNow}>
+                {intro ? (
+                  <button type="button" role="checkbox" aria-checked={isDone} onClick={() => onToggle(ing.batch_id)} className={`${cls} active:scale-95`}>
+                    {content}
+                  </button>
+                ) : (
+                  <span className={cls} style={isNow ? { transform: `translateY(-2px) rotate(${i % 2 ? 2 : -2}deg)` } : undefined}>
+                    {content}
+                  </span>
+                )}
               </li>
             )
           })}

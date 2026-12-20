@@ -1,33 +1,43 @@
 @import 'tailwindcss';
 
 /*
- * Linear-style dark system. Base #080A0A, Inter only, 1px borders, 6/8px radii.
- * Token names (carrot / turmeric / steel) are kept for component compatibility:
- *   carrot = accent (indigo)   turmeric = caution (amber)   steel = neutral
+ * Andaaz Se — "retro recipe tin" system. Cream paper, ink outlines, offset shadows.
+ * Colour roles: tomato = brand/primary action, yolk = highlight & caution,
+ * lime = success/"done", lavender = Dadi & evidence, ink = text and every outline.
+ * Legacy token names (carrot / turmeric / steel) are kept for component compatibility:
+ *   carrot = tomato   turmeric = yolk   steel = lavender
  */
 :root {
-  color-scheme: dark;
-  --bg: #080a0a;
-  --surface: #0e1111;
-  --surface-2: #151919;
-  --ink: #e2e4e3;
-  --ink-2: #b0b4b2;
-  --muted: #838886;
-  --line: #1e2322;
-  --carrot: #5e6ad2;
-  --carrot-bright: #6e7ae0;
-  --carrot-ink: #a5adf2;
-  --carrot-soft: #151833;
-  --on-carrot: #ffffff;
-  --steel: #8b908e;
-  --steel-soft: #171b1a;
-  --on-steel: #080a0a;
-  --turmeric: #d9a640;
-  --turmeric-soft: #241d0d;
-  --turmeric-ink: #e8c477;
-  --chili: #f0786a;
-  --chili-soft: #2a1411;
-  --focus: #5e6ad2;
+  color-scheme: light;
+  --cream: #fff4d6;
+  --tomato: #ff623e;
+  --yolk: #ffd83d;
+  --lavender: #b8a4f4;
+  --lime: #bde85c;
+  --edge: #24211e;
+  --bg: var(--cream);
+  --surface: #fffbee;
+  --surface-2: #f8e8bf;
+  --ink: #24211e;
+  --ink-2: #48413a;
+  --muted: #6b6155;
+  --line: rgb(36 33 30 / 0.16);
+  --carrot: var(--tomato);
+  --carrot-bright: #ff7a59;
+  --carrot-ink: #b9311a;
+  --carrot-soft: #ffd9cb;
+  --on-carrot: var(--edge);
+  --steel: #7d68c9;
+  --steel-soft: #e7e0ff;
+  --on-steel: var(--edge);
+  --turmeric: var(--yolk);
+  --turmeric-soft: #fff0a8;
+  --turmeric-ink: #6e5300;
+  --chili: #cf3416;
+  --chili-soft: #ffd3c7;
+  --focus: var(--edge);
+  --pop: 3px 3px 0 var(--edge);
+  --pop-lg: 6px 6px 0 var(--edge);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -52,8 +62,15 @@
   --color-turmeric-ink: var(--turmeric-ink);
   --color-chili: var(--chili);
   --color-chili-soft: var(--chili-soft);
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-tomato: var(--tomato);
+  --color-yolk: var(--yolk);
+  --color-lavender: var(--lavender);
+  --color-lime: var(--lime);
+  --color-cream: var(--cream);
+  --color-edge: var(--edge);
+  --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-voice: 'Fraunces Variable', ui-serif, Georgia, serif;
 }
 
 @layer base {
@@ -75,8 +92,10 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    line-height: 1.15;
-    font-weight: 600;
+    line-height: 1;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    font-variation-settings: 'wdth' 85;
     text-wrap: balance;
   }
   p {
@@ -96,8 +115,8 @@
     cursor: not-allowed;
   }
   ::selection {
-    background: var(--carrot);
-    color: #fff;
+    background: var(--yolk);
+    color: var(--edge);
   }
   summary::-webkit-details-marker {
     display: none;
@@ -114,56 +133,99 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    min-height: 40px;
-    padding: 0.4rem 1rem;
-    border-radius: 6px;
-    font-weight: 500;
-    font-size: 0.9375rem;
+    min-height: 44px;
+    padding: 0.5rem 1.1rem;
+    border: 2px solid var(--edge);
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 1rem;
     line-height: 1.1;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--pop);
     transition:
-      background-color 120ms ease-out,
-      transform 120ms ease-out;
+      transform 120ms var(--ease-out),
+      box-shadow 120ms var(--ease-out),
+      background-color 120ms ease-out;
   }
-  .btn:active {
-    transform: scale(0.98);
+  .btn:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--edge);
   }
   .btn-primary {
-    background: var(--carrot);
-    color: var(--on-carrot);
+    background: var(--tomato);
+    color: var(--edge);
+  }
+  .btn-yolk {
+    background: var(--yolk);
   }
   .btn-ghost {
-    background: transparent;
-    color: var(--ink);
-    box-shadow: inset 0 0 0 1px var(--line);
+    background: var(--surface);
   }
   .btn:disabled {
     opacity: 0.5;
+    box-shadow: none;
   }
   @media (hover: hover) {
-    .btn-primary:hover {
-      background: var(--carrot-bright);
+    .btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--edge);
     }
-    .btn-ghost:hover {
-      background: var(--surface-2);
+    .btn-primary:hover:not(:disabled) {
+      background: var(--carrot-bright);
     }
   }
   .card {
     background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: 2px solid var(--edge);
+    border-radius: 14px;
+    box-shadow: var(--pop);
+  }
+  /* Rotated label that looks stuck on, e.g. "Demo" or step numbers. */
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 2px solid var(--edge);
+    border-radius: 6px;
+    padding: 0.15rem 0.55rem;
+    font-weight: 800;
+    font-size: 0.8rem;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    background: var(--yolk);
+    color: var(--edge);
+    box-shadow: 2px 2px 0 var(--edge);
+    transform: rotate(var(--tilt, -3deg));
+  }
+  .voice {
+    font-family: var(--font-voice);
+    font-style: italic;
+    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    letter-spacing: 0;
+  }
+  /* Dotted "recipe-book" ruled line. */
+  .rule-dots {
+    background-image: radial-gradient(var(--edge) 1px, transparent 1.4px);
+    background-size: 8px 8px;
+    background-repeat: repeat-x;
+    background-position: 0 100%;
   }
   .eyebrow {
     font-size: 0.75rem;
-    font-weight: 500;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
     color: var(--muted);
   }
   .input {
     height: 2.5rem;
     width: 100%;
-    border-radius: 6px;
-    border: 1px solid var(--line);
+    border-radius: 10px;
+    border: 2px solid var(--edge);
     background: var(--surface);
-    padding: 0 0.75rem;
+    padding: 0 0.85rem;
     color: var(--ink);
     transition: border-color 120ms ease-out;
   }
@@ -171,9 +233,8 @@
     color: var(--muted);
   }
   .input:focus {
-    outline: 2px solid var(--focus);
-    outline-offset: 0;
-    border-color: var(--focus);
+    outline: none;
+    box-shadow: var(--pop);
   }
 }
 
@@ -252,32 +313,6 @@
   }
 }
 
-/* Step-by-step cook mode: a warm kitchen palette scoped to the page. */
-.cook {
-  --bg: #15100c;
-  --surface: #1e1712;
-  --surface-2: #2a211a;
-  --line: #3a2e25;
-  --ink: #f7ede1;
-  --ink-2: #d7c6b3;
-  --muted: #a08e7b;
-  --carrot: #f08a24;
-  --carrot-bright: #ff9c3d;
-  --carrot-ink: #ffb46b;
-  --carrot-soft: rgb(240 138 36 / 0.14);
-  --on-carrot: #1b0f05;
-  --turmeric: #f2c14e;
-  --turmeric-soft: rgb(242 193 78 / 0.1);
-  --focus: #f08a24;
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  background: var(--bg);
-  color: var(--ink);
-}
-.cook .serif {
-  font-family: 'Fraunces Variable', ui-serif, Georgia, serif;
-  font-optical-sizing: auto;
-  font-variation-settings: 'SOFT' 100, 'WONK' 0;
-}
 .cook-in {
   animation: cook-in 260ms var(--ease-out) both;
 }
@@ -319,3 +354,31 @@
     animation: none;
   }
 }
+
+/* Brand motion: sticker wobble, ticker, float. Small, transform-only. */
+@keyframes wobble {
+  0%, 100% { transform: rotate(var(--tilt, -3deg)); }
+  50% { transform: rotate(calc(var(--tilt, -3deg) * -1)); }
+}
+@keyframes ticker {
+  to { transform: translateX(-50%); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+  50% { transform: translateY(-6px) rotate(var(--tilt, 0deg)); }
+}
+.wobble:hover { animation: wobble 400ms var(--ease-out); }
+.bob { animation: bob 4s ease-in-out infinite; }
+.ticker { animation: ticker 38s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wobble:hover, .bob, .ticker { animation: none; }
+}
+@keyframes loader-hop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(-22px) rotate(20deg); }
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateX(28px) rotate(3deg); }
+}
+.card-in { animation: card-in 280ms var(--ease-out) both; }
+@media (prefers-reduced-motion: reduce) { .card-in { animation: none; } }

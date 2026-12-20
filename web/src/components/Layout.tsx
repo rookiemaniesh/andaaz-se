@@ -5,8 +5,8 @@ import { useSession } from '../auth/useSession'
 import { Logo } from './Logo'
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
-  `tap inline-flex items-center rounded-md px-3 text-[0.875rem] font-medium transition-colors duration-100 ${
-    isActive ? 'text-ink' : 'text-muted hover:text-ink'
+  `tap inline-flex items-center rounded-lg border-2 px-3 text-[0.95rem] font-bold transition-colors duration-100 ${
+    isActive ? 'border-edge bg-yolk text-ink' : 'border-transparent text-ink-2 hover:text-ink hover:border-edge'
   }`
 
 function Account() {
@@ -49,14 +49,14 @@ export function Layout() {
       >
         Skip to content
       </a>
-      <header className="relative z-40 border-b border-line bg-bg sm:sticky sm:top-0">
+      <header className="relative z-40 border-b-2 border-edge bg-bg sm:sticky sm:top-0">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 px-4 sm:px-6">
-          <Link to="/" className="-ml-1 inline-flex items-center rounded-md px-1" aria-label="Andaaz Se home">
+          <Link to="/" className="group -ml-1 inline-flex items-center rounded-md px-1" aria-label="Andaaz Se home">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="flex items-center text-[0.9rem]">
+          <nav aria-label="Main" className="flex items-center gap-1 text-[0.9rem]">
             <NavLink to="/demo" className={navClass}>
-              Demo
+              Try a recipe
             </NavLink>
             <NavLink to="/upload" className={navClass}>
               Upload
@@ -69,17 +69,24 @@ export function Layout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} Andaaz Se{isStaticMode ? ' · Demo mode: sample recording, no uploads.' : ''}</p>
-          <nav aria-label="Footer" className="flex gap-5">
-            <Link to="/demo" className="transition-colors duration-100 hover:text-ink">
-              Sample recipe
-            </Link>
-            <Link to="/upload" className="transition-colors duration-100 hover:text-ink">
-              Upload
-            </Link>
-          </nav>
+      <footer className="border-t-2 border-edge bg-tomato text-edge">
+        <div className="mx-auto max-w-6xl px-4 pt-10 pb-6 sm:px-6">
+          <p className="text-[clamp(2.6rem,9vw,6.5rem)] leading-[0.85] font-extrabold tracking-tight [font-variation-settings:'wdth'_75]">
+            Cook with andaaz,
+            <br />
+            <span className="voice font-normal">not measuring cups.</span>
+          </p>
+          <div className="mt-8 flex flex-col gap-3 border-t-2 border-edge pt-4 text-sm font-semibold sm:flex-row sm:items-center sm:justify-between">
+            <p>© {new Date().getFullYear()} Andaaz Se{isStaticMode ? ' · Demo mode: sample recording, no uploads.' : ''}</p>
+            <nav aria-label="Footer" className="flex gap-5">
+              <Link to="/demo" className="underline-offset-4 hover:underline">
+                Sample recipe
+              </Link>
+              <Link to="/upload" className="underline-offset-4 hover:underline">
+                Upload
+              </Link>
+            </nav>
+          </div>
         </div>
       </footer>
     </div>

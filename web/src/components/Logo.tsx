@@ -1,10 +1,10 @@
-export function LogoMark({ size = 24 }: { size?: number }) {
+export function LogoMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect width="64" height="64" rx="14" fill="var(--carrot)" />
-      <path d="M14 33h36a18 18 0 0 1-36 0z" fill="#fff" />
-      <path d="M11 33h42" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-      <path d="M26 13c4 4-4 8 0 12M38 13c4 4-4 8 0 12" stroke="#fff" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.7" />
+      <rect x="3" y="3" width="58" height="58" rx="14" fill="var(--tomato)" stroke="var(--edge)" strokeWidth="4" />
+      <path d="M13 32h38a19 17 0 0 1-38 0z" fill="var(--cream)" stroke="var(--edge)" strokeWidth="4" strokeLinejoin="round" />
+      <path d="M9 32h46" stroke="var(--edge)" strokeWidth="4.5" strokeLinecap="round" />
+      <path d="M26 11c4 4-4 7 0 11M38 11c4 4-4 7 0 11" stroke="var(--edge)" strokeWidth="4" fill="none" strokeLinecap="round" />
     </svg>
   )
 }
@@ -12,8 +12,12 @@ export function LogoMark({ size = 24 }: { size?: number }) {
 export function Logo() {
   return (
     <span className="inline-flex items-center gap-2">
-      <LogoMark />
-      <span className="text-[0.95rem] font-semibold text-ink">Andaaz Se</span>
+      <span className="inline-block -rotate-6 transition-transform duration-200 ease-[var(--ease-out)] group-hover:rotate-6">
+        <LogoMark />
+      </span>
+      <span className="text-[1.2rem] font-extrabold tracking-tight text-ink [font-variation-settings:'wdth'_80]">
+        andaaz<span className="text-carrot-ink">se</span>
+      </span>
     </span>
   )
 }

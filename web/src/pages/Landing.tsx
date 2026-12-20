@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { getDemo, getMedia } from '../api'
-import { ChevronIcon, PlayIcon, StopHandIcon } from '../components/Icons'
+import { Burst, Chili, Leaf, Squiggle, Steam } from '../components/Doodles'
+import { PlayIcon, StopHandIcon } from '../components/Icons'
 import { ProvenanceBadge } from '../components/ProvenanceBadge'
 import type { Provenance } from '../types'
 
@@ -29,119 +30,140 @@ const EXAMPLES: { said: string; ours: string; provenance: Provenance; prohibited
 ]
 
 const HOW = [
-  { title: 'Film', body: 'Record anyone cooking any dish, in Hindi, Hinglish or English.' },
-  { title: 'Upload', body: 'We watch and listen, lining up words, hands and cuts on one clock.' },
-  { title: 'Cook', body: 'Get clear steps, exact amounts and a replay of every move.' },
+  { title: 'Film it', body: 'Point a phone at anyone cooking: Hindi, Hinglish or English, mess and all.', bg: 'bg-yolk' },
+  { title: 'Upload it', body: 'We watch and listen, lining up words, hands and cuts on one clock.', bg: 'bg-lavender' },
+  { title: 'Cook it', body: 'Clear steps, honest amounts, and Dadi in 3D to walk you through.', bg: 'bg-lime' },
 ]
+
+const TICKER = ['thoda sa', 'ek chutki', 'aadha katori', 'jab tak khushboo na aaye', 'do chamach', 'andaaz se', 'halka sunehra', 'bas itna']
 
 export function Landing() {
   const poster = usePosterUrl()
   const [posterOk, setPosterOk] = useState(true)
-  const [open, setOpen] = useState(false)
   return (
     <>
-      <section className="mx-auto max-w-4xl px-4 pt-20 pb-16 text-center sm:px-6 md:pt-28">
-        <h1 className="enter text-[2.5rem] leading-[1.08] font-bold sm:text-[3.75rem]">Turn any cooking video into a recipe</h1>
-        <p className="enter mx-auto mt-5 max-w-xl text-[1.0625rem] text-ink-2" style={{ '--i': 1 } as CSSProperties}>
-          Upload a video of someone cooking. Get a complete, step-by-step recipe with every amount.
-        </p>
-        <div className="enter mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ '--i': 2 } as CSSProperties}>
-          <Link to="/upload" className="btn btn-primary w-full px-5 sm:w-auto">
-            Upload a video
-          </Link>
-          <Link to="/demo" className="btn btn-ghost w-full px-5 sm:w-auto">
-            <PlayIcon size={12} /> See a sample
-          </Link>
+      <section className="relative mx-auto grid max-w-6xl gap-12 px-4 pt-12 pb-20 sm:px-6 md:pt-20 lg:grid-cols-[1.15fr_1fr] lg:items-center lg:gap-8">
+        <div className="relative">
+          <span className="sticker enter" style={{ '--tilt': '-4deg' } as CSSProperties}>
+            Video in · Recipe out
+          </span>
+          <h1 className="enter mt-5 text-[clamp(3.2rem,9vw,6.4rem)] leading-[0.88] [font-variation-settings:'wdth'_75]" style={{ '--i': 1 } as CSSProperties}>
+            Dadi doesn’t measure.
+            <span className="relative mt-1 block text-carrot-ink">
+              We do.
+              <Squiggle className="absolute -bottom-3 left-0 h-4 w-[min(100%,15rem)]" />
+            </span>
+          </h1>
+          <p className="enter mt-8 max-w-md text-[1.15rem] text-ink-2" style={{ '--i': 2 } as CSSProperties}>
+            Film anyone cooking. Get a recipe where every pinch, katori and <span className="voice text-ink">“thoda sa”</span> is accounted for, with
+            the proof one tap away.
+          </p>
+          <div className="enter mt-8 flex flex-col gap-3 sm:flex-row" style={{ '--i': 3 } as CSSProperties}>
+            <Link to="/upload" className="btn btn-primary h-14 px-7 text-[1.1rem]">
+              Let’s cook!
+            </Link>
+            <Link to="/demo" className="btn btn-ghost h-14 px-6 text-[1.05rem]">
+              <PlayIcon size={12} /> Peek at a sample
+            </Link>
+          </div>
+          <Chili className="bob absolute -top-4 right-2 hidden sm:block" size={64} />
         </div>
 
-        <div className="enter mt-16 text-left" style={{ '--i': 3 } as CSSProperties}>
-          <Link
-            to="/demo"
-            className="group relative block overflow-hidden rounded-lg border border-line bg-surface"
-            aria-label="Open the papaya halwa demo"
-          >
-            <div className="aspect-[16/10] sm:aspect-video">
-              {poster && posterOk ? (
-                <img
-                  src={poster}
-                  alt="The finished papaya halwa from the demo recording"
-                  className="size-full object-cover"
-                  onError={() => setPosterOk(false)}
-                />
-              ) : (
-                <div className="size-full bg-surface-2" />
-              )}
-            </div>
-            <div className="absolute inset-x-3 bottom-3 rounded-md border border-line bg-bg p-3 sm:inset-x-4 sm:bottom-4 sm:max-w-sm">
-              <div className="flex items-center justify-between gap-2 text-xs text-muted">
-                <span>Step 3 · Ghee</span>
-                <span className="inline-flex items-center gap-1 tabular-nums">
-                  <PlayIcon size={9} /> 1:11
-                </span>
+        <div className="enter relative mx-auto w-full max-w-md lg:max-w-none" style={{ '--i': 2 } as CSSProperties}>
+          <Link to="/demo" className="group relative block rotate-2 transition-transform duration-300 ease-[var(--ease-out)] hover:rotate-0" aria-label="Open the papaya halwa demo">
+            <div className="overflow-hidden rounded-[14px] border-2 border-edge bg-surface p-2.5 pb-14 shadow-[var(--pop-lg)]">
+              <div className="aspect-[4/3] overflow-hidden rounded-lg border-2 border-edge bg-surface-2">
+                {poster && posterOk ? (
+                  <img src={poster} alt="The finished papaya halwa from the demo recording" className="size-full object-cover" onError={() => setPosterOk(false)} />
+                ) : (
+                  <div className="grid size-full place-items-center bg-tomato">
+                    <Steam size={56} />
+                  </div>
+                )}
               </div>
-              <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                <span className="text-[0.95rem] font-medium text-ink">2 spoonfuls (spoon size unknown)</span>
-                <ProvenanceBadge provenance="spoken" />
-              </div>
-              <q lang="hi-Latn" className="mt-1 block text-sm text-muted">
-                Kadhai mein ye do chamach ghee daal diye.
-              </q>
+              <p className="voice absolute bottom-3 left-5 text-[1.35rem] text-ink">Papaya halwa, Dadi style</p>
             </div>
           </Link>
+          <div className="absolute -bottom-10 -left-2 w-[17rem] -rotate-3 rounded-xl border-2 border-edge bg-cream p-3.5 shadow-[var(--pop)] sm:-left-8">
+            <div className="flex items-center justify-between text-xs font-bold text-muted uppercase">
+              <span>Step 3 · Ghee</span>
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <PlayIcon size={9} /> 1:11
+              </span>
+            </div>
+            <p className="mt-1.5 font-bold text-ink">2 spoonfuls (spoon size unknown)</p>
+            <q lang="hi-Latn" className="voice mt-1 block text-ink-2">
+              Kadhai mein ye do chamach ghee daal diye.
+            </q>
+            <div className="mt-2">
+              <ProvenanceBadge provenance="spoken" />
+            </div>
+          </div>
+          <Burst className="wobble absolute -top-8 -right-3 sm:-right-6" size={104}>
+            Every
+            <br />
+            amount
+            <br />
+            proven
+          </Burst>
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 pb-16 sm:px-6" aria-labelledby="how-title">
+      <div className="overflow-hidden border-y-2 border-edge bg-tomato py-3" aria-hidden>
+        <div className="ticker flex w-max gap-8 text-[1.5rem] font-extrabold whitespace-nowrap [font-variation-settings:'wdth'_75]">
+          {[...TICKER, ...TICKER].map((t, i) => (
+            <span key={i} className="flex items-center gap-8">
+              {t}
+              <span className="text-cream">✺</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <section aria-labelledby="how-title" className="border-b-2 border-edge">
         <h2 id="how-title" className="sr-only">
           How it works
         </h2>
-        <ol className="grid divide-y divide-line border-y border-line md:grid-cols-3 md:divide-x md:divide-y-0">
+        <ol className="mx-auto grid max-w-6xl md:grid-cols-3">
           {HOW.map((h, i) => (
-            <li key={h.title} className="p-5 md:p-6">
-              <span className="text-xs text-muted tabular-nums">0{i + 1}</span>
-              <h3 className="mt-2 text-[1.0625rem]">{h.title}</h3>
-              <p className="mt-1 text-[0.9375rem] text-muted">{h.body}</p>
+            <li key={h.title} className={`${h.bg} border-edge p-6 not-last:border-b-2 md:p-8 md:not-last:border-r-2 md:not-last:border-b-0`}>
+              <span className="text-[4.5rem] leading-none font-extrabold [font-variation-settings:'wdth'_75]">{i + 1}</span>
+              <h3 className="mt-3 text-[1.7rem]">{h.title}</h3>
+              <p className="mt-2 max-w-xs text-ink-2">{h.body}</p>
             </li>
           ))}
         </ol>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 pb-24 sm:px-6" aria-labelledby="honest-title">
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="honest-panel"
-          onClick={() => setOpen((o) => !o)}
-          className="tap mx-auto flex items-center gap-1.5 rounded-md text-[0.9375rem] font-medium text-ink-2 transition-colors duration-100 hover:text-ink"
-        >
-          <span id="honest-title">How we keep every amount honest</span>
-          <ChevronIcon size={16} className={`transition-transform duration-150 ${open ? 'rotate-180' : ''}`} />
-        </button>
-        {open && (
-          <div id="honest-panel" className="enter-fade mt-6">
-            <p className="mx-auto max-w-xl text-center text-ink-2">
-              Every number links to what the cook said or did. If the video can’t prove it, we say so. A spoonful stays a spoonful, and when the
-              words and the video disagree, you see both.
+      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6" aria-labelledby="honest-title">
+        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <span className="sticker" style={{ '--tilt': '3deg', background: 'var(--lavender)' } as CSSProperties}>
+              No made-up numbers
+            </span>
+            <h2 id="honest-title" className="mt-5 text-[clamp(2.4rem,5vw,3.6rem)] [font-variation-settings:'wdth'_80]">
+              What Dadi says, what you get.
+            </h2>
+            <p className="mt-4 max-w-sm text-ink-2">
+              Every number links to what the cook said or did. A spoonful stays a spoonful, and when the words and the video disagree, you see both.
             </p>
-            <ul className="mt-8 flex flex-col divide-y divide-line rounded-lg border border-line">
-              {EXAMPLES.map((ex) => (
-                <li key={ex.said} className="grid gap-1.5 p-4 md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-5">
-                  <q lang="hi-Latn" className="text-[0.9375rem] text-muted">
-                    {ex.said}
-                  </q>
-                  <span aria-hidden="true" className="hidden text-muted md:block">
-                    →
-                  </span>
-                  <span className="flex flex-wrap items-center gap-2 text-[0.9375rem]">
-                    {ex.prohibited && <StopHandIcon size={16} className="text-steel" />}
-                    <span className="font-medium text-ink">{ex.ours}</span>
-                    <ProvenanceBadge provenance={ex.provenance} />
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <Leaf className="mt-8 hidden lg:block" size={56} />
           </div>
-        )}
+          <ul className="card overflow-hidden p-0">
+            {EXAMPLES.map((ex, i) => (
+              <li key={ex.said} className={`grid gap-2 p-5 md:grid-cols-[1fr_1fr] md:gap-6 ${i ? 'border-t-2 border-dashed border-edge/30' : ''}`}>
+                <q lang="hi-Latn" className="voice text-[1.1rem] text-ink-2">
+                  {ex.said}
+                </q>
+                <span className="flex flex-wrap items-center gap-2">
+                  {ex.prohibited && <StopHandIcon size={16} className="text-chili" />}
+                  <span className="font-bold text-ink">{ex.ours}</span>
+                  <ProvenanceBadge provenance={ex.provenance} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
     </>
   )
