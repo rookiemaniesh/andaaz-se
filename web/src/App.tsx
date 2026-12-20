@@ -26,6 +26,8 @@ const router = createBrowserRouter(
       children: [
         { index: true, element: <Landing /> },
         { path: 'demo', element: <DemoRecipePage /> },
+        { path: 'demo/cook', lazy: () => import('./pages/CookModePage').then((m) => ({ Component: m.default })) },
+        { path: 'demo/:name/cook', lazy: () => import('./pages/CookModePage').then((m) => ({ Component: m.default })) },
         { path: 'demo/:name', element: <StaticRecipePage /> },
         {
           path: 'upload',
@@ -37,6 +39,7 @@ const router = createBrowserRouter(
         },
         { path: 'signin', element: <SignInPage /> },
         { path: 'r/:recordingId/:runId', element: <RunRecipePage /> },
+        { path: 'r/:recordingId/:runId/cook', lazy: () => import('./pages/CookModePage').then((m) => ({ Component: m.default })) },
         { path: 'r/:recordingId/:runId/status', element: <RunStatusPage /> },
         { path: '*', element: <NotFound /> },
       ],
