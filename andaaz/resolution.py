@@ -2455,7 +2455,9 @@ def _cited(g: RGraph, ids: set[str]) -> set[str]:
 def choose_reading(readings: list[RGraph], ids: set[str]) -> tuple[RGraph, int, int]:
     """The reading to build from: occurrences that readings agree on (same cited claims) are stable;
     where they disagree, the reading that places more of the batch's real claims wins, then the one
-    agreeing most with the others, then the greedy one. Returns (graph, agreed, total occurrences)."""
+    agreeing most with the others, then the one with fewer occurrences no claim stands behind (a
+    camera-only step comes and goes between readings; the cook's words do not), then the greedy one.
+    Returns (graph, agreed, total occurrences)."""
     if len(readings) == 1:
         return readings[0], len(readings[0].occurrences), len(readings[0].occurrences)
     keys = [
@@ -2466,7 +2468,10 @@ def choose_reading(readings: list[RGraph], ids: set[str]) -> tuple[RGraph, int, 
         sum(1 for k in keys[i] if any(k in keys[j] for j in range(len(keys)) if j != i))
         for i in range(len(keys))
     ]
-    best = max(range(len(readings)), key=lambda i: (len(_cited(readings[i], ids)), agree[i], -i))
+    bare = [
+        sum(1 for o in g.occurrences if not (set(o.claim_ids) & ids) and not o.is_summary) for g in readings
+    ]
+    best = max(range(len(readings)), key=lambda i: (len(_cited(readings[i], ids)), agree[i], -bare[i], -i))
     return readings[best], agree[best], len(keys[best])
 
 

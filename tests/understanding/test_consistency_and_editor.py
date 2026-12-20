@@ -617,3 +617,208 @@ def test_an_unnamed_step_is_named_from_the_video(monkeypatch):
     # "mango" was never said: described, not named
     assert recipe.steps[1].beginner_wording == "Add the yellow chunks (not named by the cook)."
     assert diags[-1].message.startswith("asked 2, named 1, appearance 1, unresolved 0")
+
+
+# ---- round 6: spoken names for looks, folded additions, steady step counts ------------------------------
+
+
+def _frame_answers(monkeypatch, *answers):
+    import andaaz.video.ingest as ingest
+    import andaaz.video.inspect as inspect
+    from andaaz.schemas import FrameSupport, ObservationEvidence
+
+    obs = [
+        [
+            ObservationEvidence(
+                id=f"O-{n}",
+                start_ms=4000,
+                end_ms=5000,
+                origin="inspection",
+                material_description=desc,
+                ingredient_candidates=cands,
+                phase="transfer",
+                visibility="clear",
+                support=[FrameSupport(frame_id="F004500", pts_ms=4500, claim="pouring")],
+            )
+        ]
+        for n, (desc, cands) in enumerate(answers)
+    ]
+    it = iter(obs)
+    monkeypatch.setattr(inspect, "inspect_interval", lambda *a, **k: next(it))
+    monkeypatch.setattr(ingest, "source_path", lambda *a, **k: "/dev/null")
+
+
+def _look_case(
+    monkeypatch,
+    ingredients,
+    others,
+    answer,
+    vague="Put the yellow fruit (unnamed in narration) into the jar.",
+):
+    """``others``: (wording, evidence id) of the steps around the unnamed one, which cites S5."""
+    from andaaz.visual_steps import resolve_vague_steps
+
+    _frame_answers(monkeypatch, answer)
+    rec = speech_recording(*[f"line {i}" for i in range(1, 31)])
+    steps = [
+        RecipeStep(
+            id=f"t-01:step:{i}",
+            order=i,
+            beginner_wording=w,
+            original_wording=[{"evidence_id": ev, "text": "x"}],
+        )
+        for i, (w, ev) in enumerate([*others, (vague, "S5")], 1)
+    ]
+    recipe = RecipeOutput(
+        recording_id="t-01",
+        steps=steps,
+        ingredients=[
+            IngredientLine(batch_id=n, name=n, total=QUnknown(), display="", provenance="spoken")
+            for n in ingredients
+        ],
+    )
+    diags = resolve_vague_steps(
+        SimpleNamespace(offline=False, model=object()),
+        rec,
+        recipe,
+        manifest=SimpleNamespace(duration_ms=120000),
+        index=SimpleNamespace(frames=[1]),
+    )
+    return recipe.steps[-1], diags
+
+
+def test_a_look_that_fits_the_one_ingredient_handled_here_gets_the_spoken_name(monkeypatch):
+    step, diags = _look_case(
+        monkeypatch, ["papaya", "milk"], [("Take the papaya.", "S4")], ("yellow fruit, likely a mango", [])
+    )
+    assert step.beginner_wording == "Put the papaya into the jar."  # said by the cook, seen in the frame
+    assert step.field_evidence["object"] == ["O-0"] and step.milestones[0].label == "Seen: the papaya"
+    assert diags[-1].message.startswith("asked 1, named 1, appearance 0")
+
+
+def test_a_look_stays_a_look_when_it_is_ambiguous_far_away_or_does_not_fit(monkeypatch):
+    look = "Put the yellow fruit (not named by the cook) into the jar."
+    both = [("Take the papaya.", "S4"), ("Take the mango.", "S6")]
+    step, _ = _look_case(monkeypatch, ["papaya", "mango"], both, ("yellow fruit", []))
+    assert step.beginner_wording == look  # two fruits fit: no guess
+    step, _ = _look_case(monkeypatch, ["papaya"], [("Take the papaya.", "S25")], ("yellow fruit", []))
+    assert step.beginner_wording == look  # the papaya is handled a minute later
+    step, _ = _look_case(monkeypatch, ["papaya", "milk"], [("Take the papaya.", "S4")], ("white powder", []))
+    assert "papaya" not in step.beginner_wording  # a white powder is not the papaya
+
+
+def test_an_addition_between_two_cooks_folds_into_one_step(tmp_path):
+    cs = [_claim(f"c{i}", f"S{i}", "cook", [("mixture", "mixture", "mixture")]) for i in range(1, 4)]
+    recipe, codes, _ = _editor_case(
+        tmp_path,
+        [
+            "Cook the mixture.",
+            "Add the rice flour (“थोड़ा सा”; amount not specified).",
+            "Cook down the mixture.",
+        ],
+        [[c] for c in cs],
+        None,
+        ingredients=("rice flour",),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == [
+        "Add the rice flour (“थोड़ा सा”; amount not specified) and keep cooking down the mixture."
+    ]
+    assert set(recipe.steps[0].action_ids) == {"a1", "a2", "a3"} and "editor.addition_folded" in codes
+    assert {w.evidence_id for w in recipe.steps[0].original_wording} == {"S1", "S2", "S3"}  # still the cook's
+
+
+def test_no_fold_across_a_rule_a_new_stop_condition_or_another_pan(tmp_path):
+    def run(texts, statuses=None, ingredients=("rice flour", "sugar")):
+        cs = [_claim(f"c{i}", f"S{i}", "cook", [("mixture", "mixture", "mixture")]) for i in range(1, 4)]
+        recipe, codes, _ = _editor_case(
+            tmp_path, texts, [[c] for c in cs], None, ingredients=ingredients, statuses=statuses
+        )
+        return [s.beginner_wording for s in recipe.steps], codes
+
+    got, codes = run(["Cook the mixture.", "Do not add the sugar.", "Cook the mixture."], {2: "prohibited"})
+    assert len(got) == 3 and "editor.addition_folded" not in codes  # a prohibition in between
+    got, codes = run(["Cook the mixture.", "Add the rice flour.", "Cook the mixture until it thickens."])
+    assert len(got) == 3 and "editor.addition_folded" not in codes  # a new stop condition
+    got, codes = run(["Cook the mixture.", "Add the rice flour to the other pan.", "Cook the mixture."])
+    assert len(got) == 3 and "editor.addition_folded" not in codes  # a change of pan
+    got, codes = run(["Cook the mixture.", "Add the rice flour (optional).", "Cook the mixture."])
+    assert len(got) == 3 and "editor.addition_folded" not in codes  # an optional addition stays visible
+    got, codes = run(["Cook the mixture.", "Add the rice flour.", "Stir the mixture."])
+    assert len(got) == 3  # a different verb is a different step
+
+
+def _papaya_with_camera_steps(tmp_path, extra: dict[int, str]):
+    """The recorded papaya recipe with camera-only steps (no cited speech) slipped in before the given
+    positions: the run-to-run noise of live readings, replayed deterministically."""
+    from tests.understanding.helpers import load_json
+
+    recipe = RecipeOutput.model_validate(
+        load_json("papaya-01", "recipe.json"), context={"trusted_artifact": True}
+    )
+    steps = []
+    for i, s in enumerate(recipe.steps):
+        if i in extra:
+            steps.append(RecipeStep(id="x", order=0, beginner_wording=extra[i]))
+        steps.append(s)
+    for n, s in enumerate(steps, 1):
+        s.id, s.order = f"papaya-01:step:{n}", n
+    recipe.steps = steps
+    graph = ActionGraph(recording_id="papaya-01", actions=[])
+    diags = run_editor(
+        make_ctx(tmp_path, None, "papaya-01"),
+        speech_recording(recording_id="papaya-01"),
+        ClaimSet(claims=[]),
+        graph,
+        recipe,
+    )
+    return [s.beginner_wording for s in recipe.steps], {d.code for d in diags}
+
+
+def test_camera_only_steps_do_not_change_the_papaya_step_count(tmp_path):
+    base, _ = _papaya_with_camera_steps(tmp_path, {})
+    assert len(base) == 13 and base[0] == "Take the papaya."
+    noise = {
+        2: "Stir the yellow mixture.",
+        5: "Add the white powder.",
+        8: "Scrape the pan.",
+        10: "Stir the mixture.",
+    }
+    for k in range(1, 5):
+        got, codes = _papaya_with_camera_steps(tmp_path, dict(list(noise.items())[:k]))
+        assert got == base and "editor.camera_only_dropped" in codes  # 13, 14, 15, 16 drafts → always 13
+
+
+def test_a_camera_only_step_stays_when_joined_to_a_claim_or_when_nothing_is_spoken(tmp_path):
+    said = _claim("c1", "S1", "add", [("ingredient", "chini", "sugar")])
+    seen = RecipeStep(id="t-01:step:2", order=2, beginner_wording="Stir the mixture.")
+    recipe, codes, _ = _editor_case(tmp_path, ["Add the sugar."], [[said]], None, ingredients=("sugar",))
+    assert [s.beginner_wording for s in recipe.steps] == ["Add the sugar."]
+    # only the camera: kept, a recipe made of nothing else would be empty
+    recipe.steps = [seen]
+    diags = run_editor(
+        make_ctx(tmp_path, None, "t-01"),
+        speech_recording("x"),
+        ClaimSet(claims=[]),
+        ActionGraph(recording_id="t-01"),
+        recipe,
+    )
+    assert [s.beginner_wording for s in recipe.steps] == ["Stir the mixture."]
+    assert not [d for d in diags if d.code == "editor.camera_only_dropped"]
+    # an accepted edit that joins the camera step to a spoken claim keeps it
+    reply = {"steps": [{"text": "Add the sugar and stir the mixture.", "sources": ["D1", "D2"]}]}
+    recipe, codes, _ = _editor_case(
+        tmp_path, ["Add the sugar.", "Stir the mixture."], [[said], []], reply, ingredients=("sugar",)
+    )
+    assert [s.beginner_wording for s in recipe.steps] == ["Add the sugar and stir the mixture."]
+
+
+def test_readings_that_differ_only_by_a_camera_only_step_settle_on_the_spoken_one():
+    from andaaz.resolution import RGraph, ROccurrence, choose_reading
+
+    def occ(lid, *cids):
+        return ROccurrence(local_id=lid, predicate="x", claim_ids=list(cids), execution_status="observed")
+
+    plain = RGraph(occurrences=[occ("o1", "c1"), occ("o2", "c2")])
+    noisy = RGraph(occurrences=[occ("o1", "c1"), occ("v1"), occ("o2", "c2"), occ("v2")])
+    for readings in ([noisy, plain], [plain, noisy]):
+        assert choose_reading(readings, {"c1", "c2"})[0] is plain
