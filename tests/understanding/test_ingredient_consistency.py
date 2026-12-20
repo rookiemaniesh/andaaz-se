@@ -167,7 +167,7 @@ def test_following_name(name, gap, expected):
     recording.evidence[-1].speaker = "second"
     check_ingredient_uses(recording, ClaimSet(claims=[claim()]), result)
     step = result.steps[0]
-    assert step.beginner_wording == (expected or "Add the ingredient (not named).")
+    assert step.beginner_wording == (expected or "Check which ingredient the cook adds here.")
     if expected:
         assert step.ingredients[0].evidence_ids == ["S2", "S3"]
 
@@ -214,3 +214,47 @@ def test_measured_mixture_marks_recovered_amount_actionable():
     assert water.resolution.instructional_status == "actionable"
     assert water.resolution.absolute_measurement == "resolved"
     assert step.field_evidence["quantity:water"] == ["S2"]
+
+
+@pytest.mark.parametrize(
+    "cue, recover", [("Dissolve it", True), ("Do not dissolve it", False), ("Set it aside", False)]
+)
+def test_preparation_inside_mixture_span(cue, recover):
+    result = recipe("Add the salt water.")
+    step = result.steps[0]
+    step.original_wording.append(OriginalWording(evidence_id="S4", text="Add salt water"))
+    result.steps.append(
+        RecipeStep(
+            id="other",
+            order=2,
+            beginner_wording="Add the ingredient (not named).",
+            original_wording=[OriginalWording(evidence_id="S3", text=cue)],
+        )
+    )
+    result.ingredients = [
+        IngredientLine(batch_id=n, name=n, total=QUnknown(), display="", provenance="spoken")
+        for n in ("salt", "water")
+    ]
+    c = claim(arguments=[Argument(role="mixture", text="salt water", normalized="salt water")])
+    check_ingredient_uses(
+        speech_recording("prepare", "add it", cue, "Add salt water"), ClaimSet(claims=[c]), result
+    )
+    assert step.beginner_wording.startswith("Dissolve") == recover
+    assert any(w.evidence_id == "S3" for w in step.original_wording) == recover
+    assert result.steps[1].beginner_wording.startswith("Check")
+
+
+def test_invalid_editor_use_cannot_survive_without_its_line():
+    result = recipe("Add the also.")
+    result.ingredients = [
+        IngredientLine(batch_id="b", name="also", total=QUnknown(), display="", provenance="spoken")
+    ]
+    step = result.steps[0]
+    step.ingredients = [
+        IngredientUse(batch_id="b", name="also", quantity=QUnknown(), display="", provenance="spoken")
+    ]
+    step.field_evidence["quantity:b"] = ["S2"]
+    check_ingredient_uses(speech_recording("prepare", "also"), ClaimSet(claims=[]), result)
+    assert not result.ingredients and not step.ingredients
+    assert "quantity:b" not in step.field_evidence
+    assert step.unresolved and step.beginner_wording.startswith("Check")

@@ -2,6 +2,7 @@
 editor pass and ingredient-line amounts."""
 
 from decimal import Decimal
+from itertools import permutations
 from types import SimpleNamespace
 
 from andaaz.editor import dedupe_prohibitions, run_editor
@@ -867,3 +868,40 @@ def test_readings_that_differ_only_by_a_camera_only_step_settle_on_the_spoken_on
     noisy = RGraph(occurrences=[occ("o1", "c1"), occ("v1"), occ("o2", "c2"), occ("v2")])
     for readings in ([noisy, plain], [plain, noisy]):
         assert choose_reading(readings, {"c1", "c2"})[0] is plain
+
+
+def test_identity_votes_are_independent_of_order_and_do_not_change_input():
+    for labels, expected in [(("salt", "pepper", "mint"), []), (("salt", "mint", "mint"), ["mint"])]:
+        samples = [
+            [_built(_claim(str(i), "S1", "add", [("ingredient", "word", name)]))]
+            for i, name in enumerate(labels)
+        ]
+        for order in permutations(samples):
+            kept, _ = vote_claims(list(order))
+            assert len(kept) == 1
+            action = kept[0].claim
+            assert action.predicate == "add"
+            assert [a.normalized for a in action.arguments] == expected
+            if not expected:
+                assert sorted(action.uncertainty.competing_meanings) == sorted(labels)
+        assert tuple(s[0].claim.arguments[0].normalized for s in samples) == labels
+
+
+def test_two_actions_on_one_food_survive_reversed_mentions():
+    def action(verb):
+        return _built(_claim(verb, "S1", verb, [("ingredient", "mint", "mint")]))
+
+    kept, _ = vote_claims([[action("chop"), action("add")], [action("add"), action("chop")], []])
+    assert sorted(b.claim.predicate for b in kept) == ["add", "chop"]
+
+
+def test_grammatical_fragments_cannot_become_ingredients_or_aliases():
+    from andaaz.referring import ingredient_name
+    from andaaz.resolution import _claim_ingredients
+
+    for text in ("भी", "also", "it", "इतना सा", "bhi"):
+        c = _claim("c", "S1", "add", [("ingredient", text, "milk")])
+        assert ingredient_name(c.arguments[0]) is None
+        assert _claim_ingredients(c) == []
+    for text in ("कोकम", "moringa", "black garlic"):
+        assert ingredient_name(Argument(role="ingredient", text=text)) == text

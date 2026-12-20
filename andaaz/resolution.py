@@ -49,7 +49,7 @@ from pydantic import Field
 from andaaz.extraction import QUALIFIER_KINDS, REFERENCE_NOTE, REMAINDER_NOTE
 from andaaz.model import ModelError, ModelRequest
 from andaaz.prompts import load_prompt
-from andaaz.referring import argument_refers
+from andaaz.referring import argument_refers, can_name_ingredient, ingredient_name
 from andaaz.runtime import RunContext
 from andaaz.schemas import (
     Action,
@@ -1200,17 +1200,15 @@ def _claim_ingredients(c: Claim) -> list[tuple[str, set[str]]]:
     """(display label, names) for each ingredient argument of a claim; pronouns are skipped."""
     out = []
     for a in c.arguments:
-        if a.role != "ingredient" or (_is_pronoun(a.normalized) and _is_pronoun(a.text) and not a.candidates):
+        if a.role != "ingredient":
             continue
-        names = {n for n in (_norm_name(a.normalized), _norm_name(a.text)) if n and not _is_pronoun(n)}
-        label = next((x for x in (a.normalized, a.text) if x and not _is_pronoun(x)), None)
-        if label and len(label.split()) > 4:
-            continue  # a clause, not a name ("जो भी हमारे जार में लगा हुआ है")
-        if not label and a.candidates:
-            label = a.candidates[0]
-            names |= {_norm_name(x) for x in a.candidates}
-        if label and names:
-            out.append((label, names))
+        label = ingredient_name(a)
+        if not label or _is_pronoun(label) or len(label.split()) > 4:
+            continue
+        names = {_norm_name(label)}
+        if not argument_refers(a) and can_name_ingredient(a.text) and not _is_pronoun(a.text):
+            names.add(_norm_name(a.text))
+        out.append((label, names))
     return out
 
 

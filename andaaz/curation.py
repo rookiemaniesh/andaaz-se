@@ -17,7 +17,7 @@ from __future__ import annotations
 import json
 import re
 
-from andaaz.referring import is_referring
+from andaaz.referring import can_name_ingredient
 from andaaz.schemas import Action, Entity, EntityKind, ExecutionStatus, QuantityRole
 
 INGREDIENT = {EntityKind.ingredient_batch, EntityKind.portion}
@@ -232,7 +232,7 @@ def curate(
     components: list[Entity] = []
     for e in ing:
         why = None
-        if is_referring(e.label):
+        if not can_name_ingredient(e.label):
             why = "referring words are not a name"
             remap[e.id] = None
         elif is_dish(e.label, dish_words):

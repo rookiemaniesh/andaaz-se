@@ -153,6 +153,64 @@ def is_referring(text: str | None) -> bool:
     return any(t in REFERRING_WORDS for t in tokens) and all(t in REFERRING_WORDS | PARTICLES for t in tokens)
 
 
+# A name needs at least one content word. Unknown regional names are valid.
+_NON_NAMES = (
+    REFERRING_WORDS
+    | PARTICLES
+    | {
+        "मैं",
+        "हम",
+        "इसमें",
+        "उसमें",
+        "also",
+        "too",
+        "i",
+        "we",
+        "a",
+        "an",
+        "some",
+        "little",
+        "bit",
+        "थोड़ा",
+        "थोड़ा",
+        "थोड़ी",
+        "थोड़ी",
+        "थोड़े",
+        "इतना",
+        "इतनी",
+        "इतने",
+        "सा",
+        "सी",
+        "से",
+        "thoda",
+        "thodi",
+        "itna",
+        "sa",
+        "si",
+        "और",
+        "तो",
+        "बस",
+        "more",
+        "only",
+    }
+)
+
+
+def can_name_ingredient(text: str | None) -> bool:
+    return any(t.lower() not in _NON_NAMES and not t.isnumeric() for t in _TOKEN.findall(text or ""))
+
+
+def ingredient_name(arg: Argument) -> str | None:
+    """A resolved reference can supply a name. A grammatical fragment cannot supply an alias."""
+    if arg.referent:
+        if arg.referent.basis == "unresolved":
+            return None
+        return arg.normalized if can_name_ingredient(arg.normalized) else None
+    if argument_refers(arg) or not can_name_ingredient(arg.text):
+        return None
+    return arg.normalized if can_name_ingredient(arg.normalized) else arg.text
+
+
 def argument_refers(arg) -> bool:
     return bool(getattr(arg, "referring", False)) or is_referring(arg.text)
 
@@ -172,7 +230,7 @@ def _add_unspoken_object(c: Claim) -> None:
         return
     if c.predicate.strip().lower() not in TRANSFER_WORDS:
         return
-    if any(x.role in {"ingredient", "portion"} for x in c.arguments):
+    if c.uncertainty.competing_meanings or any(x.role in {"ingredient", "portion"} for x in c.arguments):
         return
     words = [w.lower() for w in _TOKEN.findall(c.original_text)]
     pointer = next((w for w in words if w in REFERRING_WORDS and w not in QUANTIFIERS), None)
@@ -195,7 +253,7 @@ def resolve_referents(
         (x.normalized or "").strip().lower()
         for c in claims
         for x in c.arguments
-        if x.role in NAMING_ROLES and not argument_refers(x) and x.normalized
+        if x.role in NAMING_ROLES and not argument_refers(x) and ingredient_name(x) and x.normalized
     }
     out: list[tuple[str, str]] = []
     for c in ordered:
@@ -238,7 +296,7 @@ def resolve_referents(
                 if prev.kind in {ClaimKind.prohibition, ClaimKind.summary, ClaimKind.outcome}:
                     continue
                 for pa in prev.arguments:
-                    name = pa.normalized or pa.text
+                    name = ingredient_name(pa)
                     if (
                         pa.role == "ingredient"
                         and not argument_refers(pa)

@@ -34,6 +34,7 @@ from pydantic import Field, field_validator
 from andaaz import numwords
 from andaaz.model import ModelError, ModelRequest
 from andaaz.prompts import load_prompt
+from andaaz.referring import can_name_ingredient
 from andaaz.runtime import RunContext
 from andaaz.schemas import Argument as _Argument
 from andaaz.schemas import (
@@ -780,6 +781,7 @@ class _Built:
     local_id: str
     corrects_local: str | None
     sort_key: tuple
+    sample: int = 0
 
 
 def _convert_chunk(
@@ -1052,7 +1054,7 @@ def _agree(a: _Built, b: _Built) -> bool:
     eb, kb, pb, ob = _features(b)
     if not (ea & eb) or ka != kb:
         return False
-    return pa == pb or bool(oa & ob) or (not oa and not ob and not pa and not pb)
+    return pa == pb or (not (pa and pb) and bool(oa & ob))
 
 
 def _majority(values: list, default):
@@ -1060,7 +1062,7 @@ def _majority(values: list, default):
     for v in values:
         counts.setdefault(json.dumps(v, sort_keys=True, default=str), []).append(v)
     best = max(counts.values(), key=len)
-    return best[0] if len(best) >= 2 else default
+    return best[0] if len(best) > len(values) // 2 else default
 
 
 _MELT_QUOTE = re.compile(r"पिघ|pighl|pighal|\bmelt|मेल्ट", re.I)
@@ -1075,6 +1077,9 @@ def vote_claims(samples: list[list[_Built]]) -> tuple[list[_Built], list[Diagnos
         return (samples[0] if samples else []), []
     need = 2 if n >= 3 else 1
     clusters: list[list[tuple[int, _Built]]] = []
+    # Stable representatives even when the model replies arrive in a different order.
+    # Keep the low-temperature reading for wording, not as a tie-break for food identity.
+    samples = sorted(samples, key=lambda sample: [(b.sample, _content_key(b.claim)) for b in sample])
     for k, built in enumerate(samples):
         for b in built:
             home = next((cl for cl in clusters if all(j != k for j, _ in cl) and _agree(cl[0][1], b)), None)
@@ -1085,7 +1090,7 @@ def vote_claims(samples: list[list[_Built]]) -> tuple[list[_Built], list[Diagnos
     kept: list[_Built] = []
     diags: list[Diagnostic] = []
     for cl in clusters:
-        rep_b = cl[0][1]
+        rep_b = replace(cl[0][1], claim=cl[0][1].claim.model_copy(deep=True))
         c = rep_b.claim
         if len(cl) >= need:
             members = [b.claim for _, b in cl]
@@ -1106,7 +1111,41 @@ def vote_claims(samples: list[list[_Built]]) -> tuple[list[_Built], list[Diagnos
                 objs = _majority([sorted(_features(b)[3]) for _, b in cl], None)
                 if objs is not None and sorted(_features(rep_b)[3]) != objs:
                     donor = next(b for _, b in cl if sorted(_features(b)[3]) == objs)
-                    c.arguments = donor.claim.arguments
+                    c.arguments = donor.claim.model_copy(deep=True).arguments
+
+                # Vote on named ingredients separately from verbs, mixtures and portions.
+                names = [
+                    sorted(
+                        (a.normalized or a.text).lower()
+                        for a in m.arguments
+                        if a.role == "ingredient"
+                        and len(a.text.split()) <= 4
+                        and can_name_ingredient(a.text)
+                        and can_name_ingredient(a.normalized or a.text)
+                    )
+                    for m in members
+                ]
+                choices = sorted({name for group in names for name in group})
+                agreed = _majority(names, None)
+                if agreed and names[0] != agreed:
+                    donor = members[names.index(agreed)]
+                    c.arguments = [a for a in c.arguments if a.role != "ingredient"]
+                    c.arguments.extend(
+                        a.model_copy(deep=True) for a in donor.arguments if a.role == "ingredient"
+                    )
+                elif c.predicate and agreed is None and choices:
+                    # A shared verb does not establish which food was used.
+                    c.arguments = [a for a in c.arguments if a.role != "ingredient"]
+                    c.uncertainty.missing_arguments.append("ingredient")
+                    c.uncertainty.competing_meanings.extend(choices)
+                    diags.append(
+                        _diag(
+                            "extraction.identity_unresolved",
+                            Severity.warning,
+                            "readings disagree on the ingredient",
+                            [s.evidence_id for s in c.sources],
+                        )
+                    )
             kept.append(rep_b)
             continue
         numeric = c.quantity is not None and c.quantity.kind in _NUMERIC
@@ -1183,6 +1222,7 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
                     diags += d2
                     raw_questions += [(chunk.index, q) for q in questions]
                 for b in built:
+                    b.sample = k
                     if k:
                         b.local_id = f"s{k}.{b.local_id}"
                         b.corrects_local = f"s{k}.{b.corrects_local}" if b.corrects_local else None

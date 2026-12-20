@@ -10,6 +10,7 @@ from andaaz.alignment.lexicon import INGREDIENT_SYNONYMS
 from andaaz.extraction import hedge_word
 from andaaz.lexicon import FOODS
 from andaaz.quantities import display_quantity
+from andaaz.referring import can_name_ingredient, ingredient_name
 from andaaz.render import _contains_word, _resolution, is_transfer
 from andaaz.schemas import (
     ActionGraph,
@@ -181,12 +182,19 @@ def _following_name(
     _link(step, line, [w.evidence_id for w in step.original_wording])
 
 
-def _restore_preparation(step: RecipeStep, mixture: str, lines: list[IngredientLine], claims: list[Claim]):
+def _restore_preparation(
+    step: RecipeStep,
+    mixture: str,
+    lines: list[IngredientLine],
+    claims: list[Claim],
+    cue: OriginalWording | None = None,
+):
     """Expand a bare mixture addition only when its own evidence includes a preparation verb."""
     parts = [line for line in lines if _contains_word(mixture, line.name)]
     if len(parts) != 2 or not re.fullmatch(r"Add (?:[^.!?]|[.](?=\d))+[.]?", step.beginner_wording):
         return
-    text = " ".join(w.text for w in step.original_wording)
+    wording = step.original_wording + ([cue] if cue else [])
+    text = " ".join(w.text for w in wording)
     if re.search(r"नहीं|मत |\b(?:not|never|without)\b", text, re.I):
         return
     if re.search(r"घोल|\bdissolv", text, re.I):
@@ -195,7 +203,7 @@ def _restore_preparation(step: RecipeStep, mixture: str, lines: list[IngredientL
         verb = "Mix"
     else:
         return
-    ids = [w.evidence_id for w in step.original_wording]
+    ids = [w.evidence_id for w in wording]
     measured = [
         (line, c.quantity)
         for line in parts
@@ -227,6 +235,7 @@ def _restore_preparation(step: RecipeStep, mixture: str, lines: list[IngredientL
     else:
         endpoint = " until dissolved" if verb == "Dissolve" else ""
         instruction = f"Mix the {other.name} with {portion}{endpoint}."
+    step.original_wording = wording
     step.beginner_wording = f"{instruction} Add the mixture."
     for u in step.ingredients:
         if u.name == mixture:
@@ -248,6 +257,16 @@ def _restore_preparation(step: RecipeStep, mixture: str, lines: list[IngredientL
 
 def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: RecipeOutput) -> None:
     """Restore only explicitly supported uses. Surface other missing instructions for review."""
+    invalid = {line.batch_id for line in recipe.ingredients if not can_name_ingredient(line.name)}
+    recipe.ingredients = [line for line in recipe.ingredients if line.batch_id not in invalid]
+    for step in recipe.steps:
+        for use in list(step.ingredients):
+            if use.batch_id in invalid or not can_name_ingredient(use.name):
+                step.ingredients.remove(use)
+                step.field_evidence.pop(f"quantity:{use.batch_id}", None)
+                step.unresolved.append("Ingredient identity needs review.")
+                if _contains_word(step.beginner_wording, use.name):
+                    step.beginner_wording = "Check the ingredient and action in the recording."
     steps = [s for s in recipe.steps if s.status == "required" and s.execution_status != "negated"]
     by_source = {w.evidence_id: s for s in steps for w in s.original_wording}
     refused = {(a.normalized or a.text).lower() for c in claims.claims if _negative(c) for a in c.arguments}
@@ -256,7 +275,7 @@ def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: R
     foods.update({alias: en for word, (roman, en) in FOODS.items() for alias in (word, roman, en)})
     for claim in claims.claims:
         for arg in claim.arguments:
-            if arg.role == "ingredient" and arg.normalized and not arg.referring:
+            if arg.role == "ingredient" and arg.normalized and not arg.referring and ingredient_name(arg):
                 foods.setdefault(arg.text.lower(), arg.normalized.lower())
     speech = sorted(
         (e for e in recording.evidence if isinstance(e, SpeechEvidence)), key=lambda e: e.start_ms
@@ -276,7 +295,7 @@ def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: R
         text = left.text.lower().strip().rstrip(",，")
         tail = max((w for w in foods if text == w or text.endswith(" " + w)), key=len, default="")
         name = foods.get(tail)
-        if not name or name in refused:
+        if not can_name_ingredient(name) or name in refused:
             continue
         if re.search(
             r"नहीं|मत |निकाल|हटा|फेंक|\b(?:not|no|never|without|instead|remove|discard|skip)\b",
@@ -325,6 +344,34 @@ def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: R
             step.beginner_wording = f"Add the {line.name}. {step.beginner_wording}"
         _link(step, line, ids)
 
+    # An unnamed action can split a preparation across two steps. Only borrow
+    # its words inside the same speaker's existing mixture evidence interval.
+    preparation_cues = {}
+    positions = {e.id: i for i, e in enumerate(speech)}
+    for index, step in enumerate(steps):
+        if "the ingredient (not named)" not in step.beginner_wording:
+            continue
+        if index and len(step.original_wording) == 1 and not step.ingredients:
+            prev = steps[index - 1]
+            cue = step.original_wording[0]
+            pos = positions.get(cue.evidence_id)
+            bounds = [positions[w.evidence_id] for w in prev.original_wording if w.evidence_id in positions]
+            if (
+                pos is not None
+                and bounds
+                and min(bounds) < pos < max(bounds)
+                and prev.branch_group_id == step.branch_group_id
+                and all(s.speaker == speech[pos].speaker for s in speech[min(bounds) : max(bounds) + 1])
+                and re.search(r"घोल|मिला|मिक्स|\b(?:dissolv|mix|whisk|blend)", cue.text, re.I)
+            ):
+                preparation_cues[prev.id] = cue
+        step.beginner_wording = re.sub(
+            r"[^.!?]*the ingredient \(not named\)[^.!?]*[.!?]?",
+            " Check which ingredient the cook adds here.",
+            step.beginner_wording,
+        ).strip()
+        step.unresolved.append("Ingredient identity needs review.")
+
     for c in claims.claims:
         if _negative(c) or c.context != ClaimContext.current_batch or not is_transfer(c.predicate or ""):
             continue
@@ -332,8 +379,13 @@ def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: R
             if a.role == "mixture" and a.normalized and not a.referring:
                 for source in c.sources:
                     if source.evidence_id in by_source:
+                        target = by_source[source.evidence_id]
                         _restore_preparation(
-                            by_source[source.evidence_id], a.normalized, recipe.ingredients, claims.claims
+                            target,
+                            a.normalized,
+                            recipe.ingredients,
+                            claims.claims,
+                            preparation_cues.get(target.id),
                         )
 
     for line in recipe.ingredients:

@@ -18,7 +18,7 @@ from andaaz.extraction import QUALIFIER_KINDS
 from andaaz.model import ModelError, ModelRequest
 from andaaz.prompts import load_prompt
 from andaaz.quantities import display_quantity, is_exact
-from andaaz.referring import argument_refers
+from andaaz.referring import argument_refers, can_name_ingredient, ingredient_name
 from andaaz.runtime import RunContext
 from andaaz.schemas import (
     Action,
@@ -348,15 +348,20 @@ def _timing_phrase(claims: list[Claim]) -> str | None:
     return None
 
 
+def _transfer_object(c: Claim) -> str | None:
+    # A description can be useful in an instruction without naming a new food.
+    for arg in c.arguments:
+        if arg.role == "ingredient" and re.match(r"^contents of ", arg.normalized or "", re.I):
+            return arg.normalized
+    return _ingredient_word(c)
+
+
 def _ingredient_word(c: Claim) -> str | None:
     for a in c.arguments:
         if a.role != "ingredient":
             continue
-        if argument_refers(a):  # a pointing word is a name only once its referent is resolved
-            if a.referent is not None and a.referent.basis != "unresolved" and a.normalized:
-                return a.normalized
-            continue
-        return a.normalized or a.text
+        if name := ingredient_name(a):
+            return name
     return None
 
 
@@ -555,7 +560,7 @@ def _spoken_ingredients(claims: list[Claim], superseded: set[str]):
             n = (x.normalized or "").strip().lower()
             if x.role not in {"ingredient", "mixture"} or argument_refers(x) or not n or not n.isascii():
                 continue
-            if n in removed:
+            if n in removed or not can_name_ingredient(n) or not ingredient_name(x):
                 continue
             if x.role == "mixture" or re.search(r"\b(with|and)\b", n):
                 # "custard powder milk" / "milk with custard powder": its named parts are ingredients
@@ -1421,7 +1426,7 @@ def render_recipe(
                 dict.fromkeys(
                     noun_phrase(w)
                     for c in mentions
-                    if (w := _ingredient_word(c))
+                    if (w := _transfer_object(c))
                     and w.strip().lower() not in PART_LABELS
                     and not is_participle(w)
                 )
