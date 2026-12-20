@@ -28,6 +28,8 @@ from pydantic import BaseModel
 
 from andaaz.model import ModelError, ModelRequest
 from andaaz.prompts import load_prompt
+from andaaz.referring import ingredient_name
+from andaaz.render import is_transfer
 from andaaz.runtime import RunContext
 from andaaz.schemas import (
     ActionGraph,
@@ -791,6 +793,58 @@ def _merge_steps(rid: str, n: int, item: _Item, recording: RecordingInput, graph
     return base
 
 
+_PREPARATIONS = {
+    "take out",
+    "crush",
+    "grind",
+    "chop",
+    "slice",
+    "dice",
+    "grate",
+    "peel",
+    "pound",
+    "mince",
+    "sift",
+}
+
+
+def _ground_actions(items: list[_Item], times: dict[str, int]) -> list[_Item]:
+    """Check unnamed transfers and adjacent preparation dependencies before numbering."""
+    kept = []
+    for item in items:
+        claims = item.claims + [c for d in item.drafts for c in d.claims]
+        if (
+            "the ingredient (not named)" in item.text
+            and claims
+            and all(c.kind in {ClaimKind.initial_state, ClaimKind.summary, ClaimKind.outcome} for c in claims)
+            and not any(d.step.ingredients or d.step.execution_status == "observed" for d in item.drafts)
+        ):
+            continue
+        kept.append(item)
+
+    def foods(item, preparing):
+        return {
+            name.casefold(): times[c.id]
+            for c in item.claims + [c for d in item.drafts for c in d.claims]
+            if c.id in times
+            and c.kind in {ClaimKind.action_mention, ClaimKind.instruction}
+            and (c.predicate in _PREPARATIONS if preparing else is_transfer(c.predicate or ""))
+            for a in c.arguments
+            if a.role == "ingredient" and (name := ingredient_name(a))
+        }
+
+    for i in range(1, len(kept)):
+        use, prep = kept[i - 1 : i + 1]
+        if not any(prep.text.lower().startswith(verb + " ") for verb in _PREPARATIONS):
+            continue
+        if any(d.step.status != "required" or d.step.branch_group_id for d in use.drafts + prep.drafts):
+            continue
+        added, prepared = foods(use, False), foods(prep, True)
+        if any(prepared[n] < added[n] for n in prepared.keys() & added.keys()):
+            kept[i - 1], kept[i] = prep, use
+    return kept
+
+
 def run_editor(
     ctx: RunContext, recording: RecordingInput, claims: ClaimSet, graph: ActionGraph, recipe: RecipeOutput
 ) -> list[Diagnostic]:
@@ -970,12 +1024,14 @@ def run_editor(
     rid = recording.recording_id
     new_steps: list[RecipeStep] = []
     old_to_new: dict[str, str] = {}
-    for n, it in enumerate(final, 1):
+    for it in final:
         filled = it.text
         for d in it.drafts:
             for k, v in d.holders.items():
                 filled = filled.replace(k, v)
         it.text = optional_first(filled)
+    final = _ground_actions(final, ctime)
+    for n, it in enumerate(final, 1):
         step = _merge_steps(rid, n, it, recording, graph)
         new_steps.append(step)
         for d in it.drafts:

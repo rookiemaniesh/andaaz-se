@@ -258,6 +258,43 @@
    "branch_group_id": null,
    "original_wording": [
     {
+     "evidence_id": "S066110",
+     "text": "तो ये देखिये इलायची पाउडर को मैं निकाल लिया और उसे कूट लिया हूँ ये इलायची बते हैं ये हम घी",
+     "translation_en": "I crushed it"
+    }
+   ],
+   "beginner_wording": "Crush the cardamom.",
+   "action_ids": [
+    "papaya-01:act:S066110:crush"
+   ],
+   "ingredients": [],
+   "prerequisites": [],
+   "stop_condition": null,
+   "status": "required",
+   "execution_status": "reported_completed",
+   "execution_basis": [
+    "reported"
+   ],
+   "intended_outcome": null,
+   "reported_outcome": null,
+   "observed_outcome": null,
+   "field_evidence": {
+    "execution": [
+     "S066110"
+    ]
+   },
+   "replay": [],
+   "milestones": [],
+   "beginner_checks": [],
+   "unresolved": [],
+   "unavailable_reasons": []
+  },
+  {
+   "id": "papaya-01:step:5",
+   "order": 5,
+   "branch_group_id": null,
+   "original_wording": [
+    {
      "evidence_id": "S073699",
      "text": "इस तरह से मैं डाल दे रही हूँ।",
      "translation_en": "I am adding it this way."
@@ -362,43 +399,6 @@
     "Candidate clip A/Q:papaya-01:c:S087610:1:occurrence/VD-082000-b017-2 is needs_review; not shown.",
     "No verified clip for this step."
    ]
-  },
-  {
-   "id": "papaya-01:step:5",
-   "order": 5,
-   "branch_group_id": null,
-   "original_wording": [
-    {
-     "evidence_id": "S066110",
-     "text": "तो ये देखिये इलायची पाउडर को मैं निकाल लिया और उसे कूट लिया हूँ ये इलायची बते हैं ये हम घी",
-     "translation_en": "I crushed it"
-    }
-   ],
-   "beginner_wording": "Crush the cardamom.",
-   "action_ids": [
-    "papaya-01:act:S066110:crush"
-   ],
-   "ingredients": [],
-   "prerequisites": [],
-   "stop_condition": null,
-   "status": "required",
-   "execution_status": "reported_completed",
-   "execution_basis": [
-    "reported"
-   ],
-   "intended_outcome": null,
-   "reported_outcome": null,
-   "observed_outcome": null,
-   "field_evidence": {
-    "execution": [
-     "S066110"
-    ]
-   },
-   "replay": [],
-   "milestones": [],
-   "beginner_checks": [],
-   "unresolved": [],
-   "unavailable_reasons": []
   },
   {
    "id": "papaya-01:step:6",

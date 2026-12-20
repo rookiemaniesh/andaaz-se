@@ -905,3 +905,24 @@ def test_grammatical_fragments_cannot_become_ingredients_or_aliases():
         assert _claim_ingredients(c) == []
     for text in ("कोकम", "moringa", "black garlic"):
         assert ingredient_name(Argument(role="ingredient", text=text)) == text
+
+
+def test_preparation_requires_same_food_and_earlier_speech():
+    from andaaz.editor import _ground_actions, _Item
+
+    use = _Item("Add the onion.", [], [_claim("use", "S2", "add", [("ingredient", "onion", "onion")])], True)
+    for food, time, reorder in [("onion", 1, True), ("garlic", 1, False), ("onion", 3, False)]:
+        prep = _Item(
+            f"Slice the {food}.", [], [_claim("prep", "S1", "slice", [("ingredient", food, food)])], True
+        )
+        result = _ground_actions([use, prep], {"prep": time, "use": 2})
+        assert (result[0] is prep) == reorder
+
+
+def test_description_alone_cannot_support_an_unnamed_addition():
+    from andaaz.editor import _ground_actions, _Item
+
+    outcome = _claim("end", "S2", None, [], kind=ClaimKind.outcome)
+    add = _claim("add", "S1", "add", [])
+    items = [_Item("Add the ingredient (not named).", [], [c], False) for c in (add, outcome)]
+    assert _ground_actions(items, {"end": 2, "add": 1}) == [items[0]]

@@ -258,3 +258,28 @@ def test_invalid_editor_use_cannot_survive_without_its_line():
     assert not result.ingredients and not step.ingredients
     assert "quantity:b" not in step.field_evidence
     assert step.unresolved and step.beginner_wording.startswith("Check")
+
+
+@pytest.mark.parametrize(("text", "keep"), [("it", False), ("cumin", True)])
+def test_measure_after_refusal_needs_an_owner(text, keep):
+    negative = claim()
+    negative.id = "refusal"
+    negative.kind = "prohibition"
+    negative.sources = [SourceSpan(evidence_id="S2", char_start=0, char_end=12)]
+    amount = QQualitative(phrase="one pinch", sources=["S2"])
+    positive = claim(
+        "toast", quantity=amount, arguments=[Argument(role="ingredient", text=text, normalized="cumin")]
+    )
+    positive.sources = [SourceSpan(evidence_id="S2", char_start=13, char_end=35)]
+    movement = Movement(id="m", role="use", amount=amount, batch_ref="cumin")
+    graph = ActionGraph(
+        recording_id="r",
+        actions=[
+            Action(
+                id="a", predicate="toast", execution_status="observed", claim_ids=["c"], movements=[movement]
+            )
+        ],
+    )
+    guard_quantities(ClaimSet(claims=[positive, negative]), graph)
+    assert (positive.quantity is not None) == keep
+    assert (movement.amount.kind != "unknown") == keep

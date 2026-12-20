@@ -10,7 +10,7 @@ from andaaz.alignment.lexicon import INGREDIENT_SYNONYMS
 from andaaz.extraction import hedge_word
 from andaaz.lexicon import FOODS
 from andaaz.quantities import display_quantity
-from andaaz.referring import can_name_ingredient, ingredient_name
+from andaaz.referring import argument_refers, can_name_ingredient, ingredient_name
 from andaaz.render import _contains_word, _resolution, is_transfer
 from andaaz.schemas import (
     ActionGraph,
@@ -92,6 +92,8 @@ def guard_quantities(claims: ClaimSet, graph: ActionGraph) -> None:
         if _negative(c) and c.quantity
         for s in c.sources
     ]
+    rejected = []
+    refusals = [s for c in claims.claims if _negative(c) and not c.quantity for s in c.sources]
     recovered = {}
 
     def overlaps(s: SourceSpan, t: SourceSpan) -> bool:
@@ -108,13 +110,37 @@ def guard_quantities(claims: ClaimSet, graph: ActionGraph) -> None:
         if not c.quantity or _negative(c):
             continue
         value = display_quantity(c.quantity)
-        if all(any(overlaps(s, t) and value == v for t, v in blocked) for s in c.sources):
+        # A trailing measure can be split off a refusal into the next clause.
+        # A pronoun alone cannot establish a new owner for that measure.
+        named = any(
+            a.role in {"ingredient", "mixture", "portion"} and not argument_refers(a) and ingredient_name(a)
+            for a in c.arguments
+        )
+        ambiguous = not named and all(
+            any(
+                t.evidence_id == s.evidence_id
+                and (
+                    overlaps(s, t)
+                    or (
+                        t.char_end is not None
+                        and s.char_start is not None
+                        and 0 <= s.char_start - t.char_end <= 1
+                    )
+                )
+                for t in refusals
+            )
+            for s in c.sources
+        )
+        if ambiguous:
+            rejected.extend((s, value) for s in c.sources)
+        if ambiguous or all(any(overlaps(s, t) and value == v for t, v in blocked) for s in c.sources):
             c.quantity = None
         elif isinstance(c.quantity, QQualitative):
             old = c.quantity
             c.quantity = _spoken_measure(old, c.original_text)
             if c.quantity != old:
                 recovered[(old.phrase, tuple(old.sources))] = c.quantity
+    blocked.extend(rejected)
     by_id = {c.id: c for c in claims.claims}
     for action in graph.actions:
         supported = {
