@@ -100,3 +100,117 @@ def test_negative_measure_only_blocks_overlapping_quote(start, keep):
     assert (positive.quantity is not None) == keep
     assert (m.amount.kind == "qualitative") == keep
     assert negative.quantity == amount
+
+
+@pytest.mark.parametrize(
+    ("phrase", "kind", "unit"),
+    [
+        ("1/2 कप के जैसा", "approximate", "cup"),
+        ("लगभग आधा कप", "approximate", "cup"),
+        ("About half a cup", "approximate", "cup"),
+        ("around 300 ml", "approximate", "ml"),
+        ("2 tbsp", "exact", "tbsp"),
+        ("एक चम्मच के करीब", "household_count", "spoon"),
+        ("दो से तीन चम्मच", "interval", "spoon"),
+        ("इतना सा", "qualitative", None),
+        ("one cup and two spoons", "qualitative", None),
+        ("a little", "qualitative", None),
+    ],
+)
+def test_recover_quoted_measure(phrase, kind, unit):
+    amount = QQualitative(phrase=phrase, sources=["S2"])
+    c = claim(quantity=amount)
+    c.original_text = phrase
+    m = Movement(id="m", role="use", amount=amount, batch_ref="stock")
+    graph = ActionGraph(
+        recording_id="r",
+        actions=[
+            Action(id="a", predicate="pour", execution_status="observed", claim_ids=["c"], movements=[m])
+        ],
+    )
+    guard_quantities(ClaimSet(claims=[c]), graph)
+    assert c.quantity.kind == kind
+    assert getattr(c.quantity, "unit", None) == unit
+    assert c.quantity == m.amount
+    if unit == "cup":
+        assert c.quantity.value == 0.5
+
+
+def test_never_invent_a_measure_or_recover_a_prohibition():
+    c = claim(quantity=QQualitative(phrase="2 cups", sources=["S2"]))
+    c.original_text = "a little"
+    guard_quantities(ClaimSet(claims=[c]), ActionGraph(recording_id="r"))
+    assert c.quantity.kind == "qualitative"
+    c.original_text = "do not add 2 cups"
+    c.kind = "prohibition"
+    guard_quantities(ClaimSet(claims=[c]), ActionGraph(recording_id="r"))
+    assert c.quantity.kind == "qualitative"
+
+
+@pytest.mark.parametrize(
+    ("name", "gap", "expected"),
+    [
+        ("ये तिल है।", 500, "Add the sesame."),
+        ("This is rice.", 500, "Add the rice."),
+        ("This is not rice.", 500, None),
+        ("This is rice or sesame.", 500, None),
+        ("This is rice.", 4000, None),
+    ],
+)
+def test_following_name(name, gap, expected):
+    result = recipe("Add the ingredient (not named).")
+    result.ingredients = [
+        IngredientLine(batch_id=n, name=n, total=QUnknown(), display="", provenance="spoken")
+        for n in ("rice", "sesame")
+    ]
+    recording = speech_recording("prepare", "add it", name, gap_ms=gap)
+    recording.evidence[-1].speaker = "second"
+    check_ingredient_uses(recording, ClaimSet(claims=[claim()]), result)
+    step = result.steps[0]
+    assert step.beginner_wording == (expected or "Add the ingredient (not named).")
+    if expected:
+        assert step.ingredients[0].evidence_ids == ["S2", "S3"]
+
+
+@pytest.mark.parametrize(
+    ("spoken", "expected"),
+    [
+        ("Mix the mint and yogurt", "Mix the mint with the yogurt. Add the mixture."),
+        ("I have the mint yogurt", "Add the mint yogurt."),
+        ("Do not mix yet", "Add the mint yogurt."),
+    ],
+)
+def test_preparation_requires_an_explicit_cue(spoken, expected):
+    result = recipe("Add the mint yogurt.")
+    result.steps[0].original_wording[0].text = spoken
+    result.ingredients = [
+        IngredientLine(batch_id=n, name=n, total=QUnknown(), display="", provenance="spoken")
+        for n in ("mint", "yogurt")
+    ]
+    c = claim(arguments=[Argument(role="mixture", text="mint yogurt", normalized="mint yogurt")])
+    check_ingredient_uses(speech_recording("prepare", spoken), ClaimSet(claims=[c]), result)
+    assert result.steps[0].beginner_wording == expected
+
+
+def test_measured_mixture_marks_recovered_amount_actionable():
+    result = recipe("Add the lemon water.")
+    step = result.steps[0]
+    step.original_wording[0].text = "Mix the lemon with about 250 ml water."
+    result.ingredients = [
+        IngredientLine(batch_id=n, name=n, total=QUnknown(), display="", provenance="spoken")
+        for n in ("lemon", "water")
+    ]
+    c = claim(arguments=[Argument(role="mixture", text="lemon water", normalized="lemon water")])
+    measure = claim(
+        arguments=[Argument(role="ingredient", text="water", normalized="water")],
+        quantity=QQualitative(phrase="about 250 ml", sources=["S2"]),
+    )
+    measure.id = "measure"
+    measure.original_text = step.original_wording[0].text
+    claims = ClaimSet(claims=[c, measure])
+    guard_quantities(claims, ActionGraph(recording_id="r"))
+    check_ingredient_uses(speech_recording("prepare", measure.original_text), claims, result)
+    water = next(u for u in step.ingredients if u.name == "water")
+    assert water.resolution.instructional_status == "actionable"
+    assert water.resolution.absolute_measurement == "resolved"
+    assert step.field_evidence["quantity:water"] == ["S2"]

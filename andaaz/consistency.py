@@ -5,10 +5,12 @@ from __future__ import annotations
 import re
 from itertools import pairwise
 
+from andaaz import numwords
 from andaaz.alignment.lexicon import INGREDIENT_SYNONYMS
+from andaaz.extraction import hedge_word
 from andaaz.lexicon import FOODS
 from andaaz.quantities import display_quantity
-from andaaz.render import _contains_word, is_transfer
+from andaaz.render import _contains_word, _resolution, is_transfer
 from andaaz.schemas import (
     ActionGraph,
     Claim,
@@ -19,6 +21,12 @@ from andaaz.schemas import (
     IngredientUse,
     Modality,
     OpenIssue,
+    OriginalWording,
+    QApprox,
+    QExact,
+    QHouseholdCount,
+    QInterval,
+    QQualitative,
     QUnknown,
     RecipeOutput,
     RecipeStep,
@@ -32,16 +40,58 @@ def _negative(c: Claim) -> bool:
     return c.kind == ClaimKind.prohibition or c.modality in {Modality.negated, Modality.prohibited}
 
 
+def _spoken_measure(q: QQualitative, quote: str):
+    """Recover a single quoted number and unit, never estimate a vague amount."""
+    phrase = q.phrase.strip()
+    if not phrase or phrase not in quote:
+        return q
+    hedge = hedge_word(phrase) or hedge_word(quote)
+    bare = phrase.lower().replace(hedge, " ") if hedge else phrase
+    words = [w for w in numwords.tokens(bare) if w not in {"के", "की", "का"}]
+    if len(words) == 3 and words[0] in {"half", "quarter"} and words[1] == "a":
+        words.pop(1)
+    span = len(words) == 4 and words[1] in {"to", "से"}
+    if (len(words) != 2 and not span) or words[0] in {"a", "an"}:
+        return q
+    values = numwords.candidate_values(words[0])
+    if len(values) != 1:
+        return q
+    value = values.pop()
+    unit = {
+        "कप": "cup",
+        "टीस्पून": "tsp",
+        "टेबलस्पून": "tbsp",
+        "चम्मच": "spoon",
+        "chamach": "spoon",
+        "spoons": "spoon",
+        "cups": "cup",
+    }.get(words[-1], words[-1])
+    unit = numwords.canonical_metric_unit(unit) or unit
+    if span and (unit == "spoon" or numwords.is_measure_unit(unit)):
+        high = numwords.candidate_values(words[2])
+        if len(high) == 1 and value < max(high):
+            return QInterval(low=value, high=high.pop(), unit=unit, sources=q.sources)
+        return q
+    if unit == "spoon":
+        return QHouseholdCount(
+            value=value, unit=unit, qualifier="about" if hedge else None, sources=q.sources
+        )
+    if not numwords.is_measure_unit(unit):
+        return q
+    if hedge:
+        return QApprox(value=value, unit=unit, qualifier="about", sources=q.sources)
+    return QExact(value=value, unit=unit, sources=q.sources)
+
+
 def guard_quantities(claims: ClaimSet, graph: ActionGraph) -> None:
-    """A measure copied from a prohibition is not evidence for a neighbouring action."""
+    """Reject copied prohibitions before recovering explicit measurements in vague labels."""
     blocked = [
         (s, display_quantity(c.quantity))
         for c in claims.claims
         if _negative(c) and c.quantity
         for s in c.sources
     ]
-    if not blocked:
-        return
+    recovered = {}
 
     def overlaps(s: SourceSpan, t: SourceSpan) -> bool:
         return s.evidence_id == t.evidence_id and not (
@@ -59,6 +109,11 @@ def guard_quantities(claims: ClaimSet, graph: ActionGraph) -> None:
         value = display_quantity(c.quantity)
         if all(any(overlaps(s, t) and value == v for t, v in blocked) for s in c.sources):
             c.quantity = None
+        elif isinstance(c.quantity, QQualitative):
+            old = c.quantity
+            c.quantity = _spoken_measure(old, c.original_text)
+            if c.quantity != old:
+                recovered[(old.phrase, tuple(old.sources))] = c.quantity
     by_id = {c.id: c for c in claims.claims}
     for action in graph.actions:
         supported = {
@@ -67,6 +122,8 @@ def guard_quantities(claims: ClaimSet, graph: ActionGraph) -> None:
             if (c := by_id.get(cid)) and c.quantity and not _negative(c)
         }
         for m in action.movements:
+            if isinstance(m.amount, QQualitative):
+                m.amount = recovered.get((m.amount.phrase, tuple(m.amount.sources)), m.amount)
             value = display_quantity(m.amount)
             sources = m.amount.sources or action.evidence_ids
             if (
@@ -91,6 +148,104 @@ def _link(step: RecipeStep, line: IngredientLine, ids: list[str]) -> None:
         )
 
 
+def _following_name(
+    step: RecipeStep | None,
+    following: SpeechEvidence,
+    foods: dict[str, str],
+    recipe: RecipeOutput,
+    refused: set[str],
+):
+    """Resolve an unnamed transfer followed immediately by a short naming fragment."""
+    if not step or not re.fullmatch(
+        r"(Add|Pour|Put|Sprinkle) (?:the ingredient \(not named\)|it|this)\.", step.beginner_wording
+    ):
+        return
+    text = following.text.lower().strip(" .।,")
+    if len(text.split()) > 6 or not (text in foods or re.match(r"^(?:ये|यह|वो|this is|that's|the) ", text)):
+        return
+    if re.search(r"नहीं|मत |डाल|कर |निकाल|\b(?:not|or|add|pour|remove|without)\b", text):
+        return
+    names = {name for word, name in foods.items() if _contains_word(text, word)}
+    matches = [line for line in recipe.ingredients if line.name.lower() in names]
+    if len(matches) != 1 or len(names) != 1 or names & refused or "(optional)" in matches[0].display:
+        return
+    line = matches[0]
+    step.beginner_wording = f"{step.beginner_wording.split()[0]} the {line.name}."
+    if not any(w.evidence_id == following.id for w in step.original_wording):
+        step.original_wording.append(OriginalWording(evidence_id=following.id, text=following.text))
+    step.unresolved = [
+        u
+        for u in step.unresolved
+        if u not in {"The cook did not name what is added here.", "Ingredient not specified", "ingredient"}
+    ]
+    _link(step, line, [w.evidence_id for w in step.original_wording])
+
+
+def _restore_preparation(step: RecipeStep, mixture: str, lines: list[IngredientLine], claims: list[Claim]):
+    """Expand a bare mixture addition only when its own evidence includes a preparation verb."""
+    parts = [line for line in lines if _contains_word(mixture, line.name)]
+    if len(parts) != 2 or not re.fullmatch(r"Add (?:[^.!?]|[.](?=\d))+[.]?", step.beginner_wording):
+        return
+    text = " ".join(w.text for w in step.original_wording)
+    if re.search(r"नहीं|मत |\b(?:not|never|without)\b", text, re.I):
+        return
+    if re.search(r"घोल|\bdissolv", text, re.I):
+        verb = "Dissolve"
+    elif re.search(r"मिला|मिक्स|\b(?:mix|whisk|blend)\w*\b", text, re.I):
+        verb = "Mix"
+    else:
+        return
+    ids = [w.evidence_id for w in step.original_wording]
+    measured = [
+        (line, c.quantity)
+        for line in parts
+        for c in claims
+        if not _negative(c)
+        and c.context == ClaimContext.current_batch
+        and c.quantity
+        and c.quantity.kind in {"exact", "approximate", "household_count", "interval"}
+        and any(s.evidence_id in ids for s in c.sources)
+        and any(a.role == "ingredient" and a.normalized == line.name and not a.referring for a in c.arguments)
+    ]
+    if len(measured) > 1:
+        return
+    base, amount = measured[0] if measured else (parts[1], None)
+    other = next(line for line in parts if line != base)
+    target = step.beginner_wording[4:].rstrip(".")
+    if target not in {
+        mixture,
+        f"the {mixture}",
+        f"the {base.name}",
+        f"{display_quantity(amount)} of {base.name}" if amount else base.name,
+    }:
+        return
+    if any(u.quantity.kind != "unknown" and u.name != base.name for u in step.ingredients):
+        return
+    portion = f"{display_quantity(amount)} of {base.name}" if amount else f"the {base.name}"
+    if verb == "Dissolve" and mixture.endswith(base.name):
+        instruction = f"Dissolve the {other.name} in {portion}."
+    else:
+        endpoint = " until dissolved" if verb == "Dissolve" else ""
+        instruction = f"Mix the {other.name} with {portion}{endpoint}."
+    step.beginner_wording = f"{instruction} Add the mixture."
+    for u in step.ingredients:
+        if u.name == mixture:
+            step.field_evidence.pop(f"quantity:{u.batch_id}", None)
+    step.ingredients = [u for u in step.ingredients if u.name != mixture]
+    step.unresolved = [msg for msg in step.unresolved if msg != f"Amount of {mixture} not stated."]
+    for line in parts:
+        _link(step, line, ids)
+    if not amount:
+        return
+    use = next(u for u in step.ingredients if u.batch_id == base.batch_id)
+    use.quantity = amount
+    use.display = display_quantity(amount)
+    use.provenance = "spoken"
+    use.resolution = _resolution(amount, bool(step.replay), bool(step.stop_condition))
+    use.evidence_ids = list(amount.sources)
+    step.field_evidence[f"quantity:{base.batch_id}"] = list(amount.sources)
+
+
 def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: RecipeOutput) -> None:
     """Restore only explicitly supported uses. Surface other missing instructions for review."""
     steps = [s for s in recipe.steps if s.status == "required" and s.execution_status != "negated"]
@@ -108,7 +263,15 @@ def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: R
     )
     for left, right in pairwise(speech):
         step = by_source.get(right.id)
-        if not step or left.speaker != right.speaker or right.start_ms - left.end_ms > 2000:
+        gap = right.start_ms - left.end_ms
+        if gap > 2000:
+            continue
+        # A direct identification can also be an immediate answer from a second speaker.
+        if left.speaker == right.speaker or (
+            0 <= gap <= 1000 and re.match(r"^(ये|यह|this is) ", right.text, re.I)
+        ):
+            _following_name(by_source.get(left.id), right, foods, recipe, refused)
+        if not step or left.speaker != right.speaker:
             continue
         text = left.text.lower().strip().rstrip(",，")
         tail = max((w for w in foods if text == w or text.endswith(" " + w)), key=len, default="")
@@ -161,6 +324,17 @@ def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: R
         elif not _contains_word(step.beginner_wording, line.name):
             step.beginner_wording = f"Add the {line.name}. {step.beginner_wording}"
         _link(step, line, ids)
+
+    for c in claims.claims:
+        if _negative(c) or c.context != ClaimContext.current_batch or not is_transfer(c.predicate or ""):
+            continue
+        for a in c.arguments:
+            if a.role == "mixture" and a.normalized and not a.referring:
+                for source in c.sources:
+                    if source.evidence_id in by_source:
+                        _restore_preparation(
+                            by_source[source.evidence_id], a.normalized, recipe.ingredients, claims.claims
+                        )
 
     for line in recipe.ingredients:
         if "(optional)" in line.display or any(

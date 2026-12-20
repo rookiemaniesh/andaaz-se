@@ -516,7 +516,7 @@
      "translation_en": "I have added the custard powder milk to it."
     }
    ],
-   "beginner_wording": "Add about 0.5 cups of milk mixed with the custard powder.",
+   "beginner_wording": "Dissolve the custard powder in about 0.5 cups of milk. Add the mixture.",
    "action_ids": [
     "papaya-01:act:S126739:add"
    ],
@@ -564,6 +564,8 @@
       "instructional_status": "unresolved"
      },
      "evidence_ids": [
+      "S114690",
+      "S126739",
       "S137520"
      ]
     }
