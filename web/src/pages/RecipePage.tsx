@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getDemo, getMedia, getRecipe, getStaticMedia, getStaticRecipe, isStaticMode } from '../api'
+import { isStaticMode } from '../api'
 import { EvidenceTimeline } from '../components/EvidenceTimeline'
 import { IngredientList } from '../components/Ingredients'
 import { LedgerView } from '../components/LedgerView'
@@ -13,45 +13,8 @@ import { prefersReducedMotion, stepEvidenceIds } from '../lib/meta'
 import { RecipeCtx } from '../lib/recipe-context'
 import { buildRecipeContext } from '../lib/recipe-value'
 import { panelId, tabId } from '../lib/tabs'
+import { useRecipeData, type Source } from '../lib/useRecipeData'
 import type { MediaInfo, RecipeOutput } from '../types'
-
-type Load =
-  | { status: 'loading' }
-  | { status: 'error'; message: string }
-  | { status: 'ready'; recipe: RecipeOutput; media: MediaInfo }
-
-type Source = { kind: 'demo' } | { kind: 'static'; name: string } | { kind: 'run'; recordingId: string; runId: string }
-
-function useRecipeData(source: Source): Load {
-  const [state, setState] = useState<Load>({ status: 'loading' })
-  const recordingId = source.kind === 'run' ? source.recordingId : null
-  const runId = source.kind === 'run' ? source.runId : null
-  const staticName = source.kind === 'static' ? source.name : null
-  useEffect(() => {
-    let alive = true
-    ;(async () => {
-      if (staticName) {
-        const recipe = await getStaticRecipe(staticName)
-        if (alive) setState({ status: 'ready', recipe, media: getStaticMedia(staticName) })
-        return
-      }
-      const ref = recordingId && runId ? { recording_id: recordingId, run_id: runId } : await getDemo()
-      // The recipe stands on its own: if the video can't be fetched, show it without the player.
-      const noVideo: MediaInfo = { video_url: null, poster_url: null, duration_ms: null }
-      const [recipe, media] = await Promise.all([
-        getRecipe(ref.recording_id, ref.run_id),
-        getMedia(ref.recording_id).catch(() => noVideo),
-      ])
-      if (alive) setState({ status: 'ready', recipe, media })
-    })().catch((err: unknown) => {
-      if (alive) setState({ status: 'error', message: err instanceof Error ? err.message : 'Something went wrong' })
-    })
-    return () => {
-      alive = false
-    }
-  }, [recordingId, runId, staticName])
-  return state
-}
 
 export function DemoRecipePage() {
   return <RecipeLoader source={{ kind: 'demo' }} />
@@ -175,6 +138,11 @@ export function RecipeView({ recipe, media }: { recipe: RecipeOutput; media: Med
                   {demoNote && recipe.partial ? ' ' : ''}
                   {recipe.partial && 'Some details couldn’t be confirmed. They’re marked where they appear instead of being filled in.'}
                 </p>
+              )}
+              {steps.length > 0 && (
+                <Link to="cook" relative="path" className="btn btn-primary mt-4 gap-2">
+                  <span aria-hidden>👵</span> Cook step by step with Dadi
+                </Link>
               )}
             </header>
 
