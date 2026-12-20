@@ -283,3 +283,46 @@ def test_measure_after_refusal_needs_an_owner(text, keep):
     guard_quantities(ClaimSet(claims=[positive, negative]), graph)
     assert (positive.quantity is not None) == keep
     assert (movement.amount.kind != "unknown") == keep
+
+
+def test_linked_preparation_is_reused_before_transfer():
+    result = recipe("Add the salt and water.")
+    result.steps[0].original_wording[0].text = "Dissolve it and add the salt water."
+    result.steps.append(
+        RecipeStep(
+            id="prep",
+            order=2,
+            beginner_wording="Dissolve the mixture.",
+            action_ids=["p"],
+            original_wording=[OriginalWording(evidence_id="S2", text="Dissolve it and add the salt water.")],
+        )
+    )
+    result.ingredients = [
+        IngredientLine(batch_id=n, name=n, total=QUnknown(), display="", provenance="spoken")
+        for n in ("salt", "water")
+    ]
+    c = claim(arguments=[Argument(role="mixture", text="salt water", normalized="salt water")])
+    check_ingredient_uses(
+        speech_recording("prepare", "Dissolve it and add the salt water."), ClaimSet(claims=[c]), result
+    )
+    assert [s.beginner_wording for s in result.steps] == [
+        "Dissolve the salt in the water.",
+        "Add the mixture.",
+    ]
+    assert result.steps[0].action_ids == ["p"]
+    assert [s.order for s in result.steps] == [1, 2]
+
+
+def test_container_transfer_uses_supported_description_without_ingredient_line():
+    result = recipe("Transfer the pan contents to the pot.")
+    result.steps[0].ingredients = [
+        IngredientUse(batch_id="b", name="pan contents", quantity=QUnknown(), display="", provenance="spoken")
+    ]
+    c = claim(
+        arguments=[Argument(role="portion", text="contents of the bowl", normalized="contents of the bowl")]
+    )
+    check_ingredient_uses(
+        speech_recording("prepare", "transfer the contents of the bowl"), ClaimSet(claims=[c]), result
+    )
+    assert not result.ingredients and not result.steps[0].ingredients
+    assert result.steps[0].beginner_wording == "Transfer the contents of the bowl to the pot."

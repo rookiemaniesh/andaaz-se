@@ -808,6 +808,44 @@ _PREPARATIONS = {
 }
 
 
+# A citation alone does not mean the edit still tells the cook to do the work.
+_TRANSFORMS = (_PREPARATIONS - {"take out"}) | {
+    "soak",
+    "roast",
+    "toast",
+    "fry",
+    "blend",
+    "knead",
+    "whisk",
+    "mix",
+    "dissolve",
+    "melt",
+    "boil",
+    "simmer",
+    "bake",
+    "steam",
+    "strain",
+    "drain",
+    "cool",
+    "marinate",
+    "reduce",
+}
+_EQUIVALENTS = {"reduce": "reduce|cook down", "crush": "crush|pound", "roast": "roast|toast"}
+
+
+def _lost_operation(draft: _Draft, text: str) -> bool:
+    if draft.negated or not draft.masked:
+        return False
+    verb = draft.masked.lower().split()[0]
+    if verb in {"add", "pour", "transfer"} and draft.step.ingredients:
+        return not re.search(r"\b(add|pour|transfer|put|stir in|fold in|sprinkle)\b", text, re.I)
+    if draft.masked.lower().startswith("cook down "):
+        verb = "reduce"
+    elif verb not in _TRANSFORMS or not any(c.predicate == verb for c in draft.claims):
+        return False
+    return not re.search(rf"\b(?:{_EQUIVALENTS.get(verb, verb)})\b", text, re.I)
+
+
 def _ground_actions(items: list[_Item], times: dict[str, int]) -> list[_Item]:
     """Check unnamed transfers and adjacent preparation dependencies before numbering."""
     kept = []
@@ -929,7 +967,10 @@ def run_editor(
         # a surviving draft keeps all its placeholders, else every step citing it falls back
         for d in drafts:
             citing = [it for it in items if d in it.drafts]
-            if citing and any(k not in " ".join(it.text for it in citing) for k in d.holders):
+            wording = " ".join(it.text for it in citing)
+            lost = _lost_operation(d, wording)
+            if citing and (lost or any(k not in wording for k in d.holders)):
+                reason = "operation" if lost else "protected amount"
                 for it in citing:
                     if it in items:
                         items.remove(it)
@@ -938,7 +979,7 @@ def run_editor(
                             _diag(
                                 "editor.step_rejected",
                                 Severity.info,
-                                f"'{it.text[:60]}': lost a protected amount of {d.did}",
+                                f"'{it.text[:60]}': lost {reason} from {d.did}",
                                 [d.did],
                             )
                         )
@@ -951,7 +992,13 @@ def run_editor(
     for d in drafts:
         if d.did in covered:
             continue
-        if d.did in dropped_ok and not d.holders and not d.negated and not d.conditions:
+        if (
+            d.did in dropped_ok
+            and not _lost_operation(d, "")
+            and not d.holders
+            and not d.negated
+            and not d.conditions
+        ):
             diags.append(
                 _diag(
                     "editor.dropped",

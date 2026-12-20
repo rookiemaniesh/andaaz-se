@@ -214,6 +214,7 @@ def _restore_preparation(
     lines: list[IngredientLine],
     claims: list[Claim],
     cue: OriginalWording | None = None,
+    steps: list[RecipeStep] | None = None,
 ):
     """Expand a bare mixture addition only when its own evidence includes a preparation verb."""
     parts = [line for line in lines if _contains_word(mixture, line.name)]
@@ -249,6 +250,8 @@ def _restore_preparation(
     if target not in {
         mixture,
         f"the {mixture}",
+        f"the {other.name} and {base.name}",
+        f"the {base.name} and {other.name}",
         f"the {base.name}",
         f"{display_quantity(amount)} of {base.name}" if amount else base.name,
     }:
@@ -261,8 +264,47 @@ def _restore_preparation(
     else:
         endpoint = " until dissolved" if verb == "Dissolve" else ""
         instruction = f"Mix the {other.name} with {portion}{endpoint}."
-    step.original_wording = wording
-    step.beginner_wording = f"{instruction} Add the mixture."
+    # Reuse an existing preparation linked to the same speech instead of
+    # synthesizing a second one. Keep each step's own action IDs and replay.
+    linked = [
+        s
+        for s in steps or []
+        if s is not step
+        and s.branch_group_id == step.branch_group_id
+        and s.status == "required"
+        and s.execution_status != "negated"
+        and s.beginner_wording.startswith(verb + " ")
+        and any(w.evidence_id in ids for w in s.original_wording)
+    ]
+    if linked:
+        prep = linked[0]
+        if (
+            len(linked) != 1
+            or prep.beginner_wording != f"{verb} the mixture."
+            or abs(prep.order - step.order) != 1
+            or prep.ingredients
+            or step.id in prep.prerequisites
+        ):
+            return
+        if prep.order > step.order:
+            i, j = steps.index(step), steps.index(prep)
+            steps[i], steps[j] = prep, step
+            prep.order, step.order = step.order, prep.order
+        prep.original_wording.extend(w for w in wording if w not in prep.original_wording)
+        amounts = [msg for msg in step.unresolved if msg.startswith("Amount of ")]
+        prep.unresolved.extend(amounts)
+        step.unresolved = [msg for msg in step.unresolved if msg not in amounts]
+        step.beginner_wording = "Add the mixture."
+        prep.beginner_wording = instruction
+        prep.ingredients, step.ingredients = step.ingredients, []
+        for use in prep.ingredients:
+            key = f"quantity:{use.batch_id}"
+            if key in step.field_evidence:
+                prep.field_evidence[key] = step.field_evidence.pop(key)
+        step = prep
+    else:
+        step.original_wording = wording
+        step.beginner_wording = f"{instruction} Add the mixture."
     for u in step.ingredients:
         if u.name == mixture:
             step.field_evidence.pop(f"quantity:{u.batch_id}", None)
@@ -290,6 +332,39 @@ def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: R
             if use.batch_id in invalid or not can_name_ingredient(use.name):
                 step.ingredients.remove(use)
                 step.field_evidence.pop(f"quantity:{use.batch_id}", None)
+                # A named vessel's contents are a valid transfer object, not a new food.
+                ids = {w.evidence_id for w in step.original_wording}
+                contents = {
+                    a.normalized
+                    for c in claims.claims
+                    if not _negative(c)
+                    and c.context == ClaimContext.current_batch
+                    and is_transfer(c.predicate or "")
+                    and any(s.evidence_id in ids for s in c.sources)
+                    for a in c.arguments
+                    if a.role in {"ingredient", "mixture", "portion"}
+                    and re.fullmatch(r"contents of (?:the )?[\w -]+", a.normalized or "", re.I)
+                }
+                if (
+                    len(contents) == 1
+                    and not step.ingredients
+                    and step.status == "required"
+                    and step.execution_status != "negated"
+                    and "contents" in use.name.lower()
+                    and _contains_word(step.beginner_wording, use.name)
+                    and re.fullmatch(r"(?:Add|Transfer|Pour) [^.!?]+[.]?", step.beginner_wording)
+                    and use.quantity.kind in {"unknown", "qualitative"}
+                ):
+                    material = next(iter(contents))
+                    step.beginner_wording = re.sub(
+                        re.escape(use.name) + r"(?:\s*\([^)]*amount not specified\))?",
+                        material,
+                        step.beginner_wording,
+                        count=1,
+                        flags=re.I,
+                    )
+                    step.unresolved = [msg for msg in step.unresolved if use.name not in msg]
+                    continue
                 step.unresolved.append("Ingredient identity needs review.")
                 if _contains_word(step.beginner_wording, use.name):
                     step.beginner_wording = "Check the ingredient and action in the recording."
@@ -398,21 +473,31 @@ def check_ingredient_uses(recording: RecordingInput, claims: ClaimSet, recipe: R
         ).strip()
         step.unresolved.append("Ingredient identity needs review.")
 
+    # One span may support both preparation and transfer. Select the addition
+    # explicitly instead of letting the last step overwrite the first.
     for c in claims.claims:
         if _negative(c) or c.context != ClaimContext.current_batch or not is_transfer(c.predicate or ""):
             continue
         for a in c.arguments:
-            if a.role == "mixture" and a.normalized and not a.referring:
-                for source in c.sources:
-                    if source.evidence_id in by_source:
-                        target = by_source[source.evidence_id]
-                        _restore_preparation(
-                            target,
-                            a.normalized,
-                            recipe.ingredients,
-                            claims.claims,
-                            preparation_cues.get(target.id),
-                        )
+            if a.role != "mixture" or not a.normalized or a.referring:
+                continue
+            ids = {source.evidence_id for source in c.sources}
+            targets = [
+                s
+                for s in steps
+                if s.beginner_wording.startswith("Add ")
+                and any(w.evidence_id in ids for w in s.original_wording)
+            ]
+            if len(targets) == 1:
+                target = targets[0]
+                _restore_preparation(
+                    target,
+                    a.normalized,
+                    recipe.ingredients,
+                    claims.claims,
+                    preparation_cues.get(target.id),
+                    recipe.steps,
+                )
 
     for line in recipe.ingredients:
         if "(optional)" in line.display or any(

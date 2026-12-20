@@ -926,3 +926,39 @@ def test_description_alone_cannot_support_an_unnamed_addition():
     add = _claim("add", "S1", "add", [])
     items = [_Item("Add the ingredient (not named).", [], [c], False) for c in (add, outcome)]
     assert _ground_actions(items, {"end": 2, "add": 1}) == [items[0]]
+
+
+def test_editor_preserves_preparation_across_merge_and_drop(tmp_path):
+    prep = _claim("prep", "S1", "roast", [("ingredient", "cumin", "cumin")])
+    grind = _claim("grind", "S2", "grind", [("ingredient", "cumin", "cumin")])
+    drafts = ["Roast the cumin.", "Grind the cumin."]
+    for reply in [
+        {"steps": [{"text": "Grind the cumin.", "sources": ["D1", "D2"]}]},
+        {
+            "steps": [{"text": "Grind the cumin.", "sources": ["D2"]}],
+            "dropped": [{"id": "D1", "reason": "duplicate"}],
+        },
+    ]:
+        recipe, _, _ = _editor_case(tmp_path, drafts, [[prep], [grind]], reply, ingredients=("cumin",))
+        assert [s.beginner_wording for s in recipe.steps] == drafts
+    combined = "Toast and grind the cumin."
+    recipe, _, _ = _editor_case(
+        tmp_path,
+        drafts,
+        [[prep], [grind]],
+        {"steps": [{"text": combined, "sources": ["D1", "D2"]}]},
+        ingredients=("cumin",),
+    )
+    assert len(recipe.steps) == 1 and "grind" in recipe.steps[0].beginner_wording
+
+
+def test_editor_preserves_reduction(tmp_path):
+    dry = _claim("dry", "S1", "dry", [])
+    cook = _claim("cook", "S2", "cook", [])
+    recipe, _, _ = _editor_case(
+        tmp_path,
+        ["Cook down the mixture.", "Cook the mixture."],
+        [[dry], [cook]],
+        {"steps": [{"text": "Cook the mixture.", "sources": ["D1", "D2"]}]},
+    )
+    assert [s.beginner_wording for s in recipe.steps] == ["Cook down the mixture."]
