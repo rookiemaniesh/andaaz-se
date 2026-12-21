@@ -326,3 +326,43 @@ def test_container_transfer_uses_supported_description_without_ingredient_line()
     )
     assert not result.ingredients and not result.steps[0].ingredients
     assert result.steps[0].beginner_wording == "Transfer the contents of the bowl to the pot."
+
+
+@pytest.mark.parametrize(
+    ("cue", "expected"),
+    [
+        ("I dissolved it.", True),
+        ("इसे अच्छे से घोल लें।", True),
+        ("Do not dissolve it.", False),
+        ("Should we dissolve it?", False),
+        ("Dissolve sugar in water.", False),
+        ("Mix the onion and oil.", False),
+        ("If you want, dissolve it.", False),
+        ("Set it aside.", False),
+    ],
+)
+def test_graph_preparation_requires_affirmative_compatible_evidence(cue, expected):
+    from andaaz.consistency import preparation_plans
+    from andaaz.schemas import QExact
+
+    rec = speech_recording("one cup milk", cue, "add the saffron milk")
+    measure = claim(
+        arguments=[Argument(role="ingredient", text="milk", normalized="milk")],
+        quantity=QExact(value=1, unit="cup", sources=["S1"]),
+    )
+    measure.id = "m"
+    measure.sources = [SourceSpan(evidence_id="S1")]
+    mix = claim(arguments=[Argument(role="mixture", text="saffron milk", normalized="saffron milk")])
+    mix.id = "x"
+    mix.sources = [SourceSpan(evidence_id="S3")]
+    spice = claim(arguments=[Argument(role="ingredient", text="saffron", normalized="saffron")])
+    spice.id = "spice"
+    spice.sources = [SourceSpan(evidence_id="S1")]
+    cs = ClaimSet(claims=[measure, claim(), mix, spice])
+    graph = ActionGraph(
+        recording_id="r",
+        actions=[Action(id="a", predicate="add", claim_ids=["m", "c", "x"], execution_status="observed")],
+    )
+    assert bool(preparation_plans(rec, cs, graph)) == expected
+    rec.evidence[1].speaker = "second"
+    assert not preparation_plans(rec, cs, graph)

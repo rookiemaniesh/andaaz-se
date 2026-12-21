@@ -962,3 +962,59 @@ def test_editor_preserves_reduction(tmp_path):
         {"steps": [{"text": "Cook the mixture.", "sources": ["D1", "D2"]}]},
     )
     assert [s.beginner_wording for s in recipe.steps] == ["Cook down the mixture."]
+
+
+def test_complementary_reading_is_only_a_hint():
+    from andaaz.extraction import _preparation_candidates
+
+    samples = [
+        [_built(_claim(str(i), "S1", verb, [], text="Add it and whisk the mixture."))]
+        for i, verb in enumerate(["add", "add", "mix"])
+    ]
+    for order in permutations(samples):
+        kept, _ = vote_claims(list(order))
+        assert [b.claim.predicate for b in kept] == ["add"]
+        assert _preparation_candidates(order, kept) == {"S1": "mix"}
+    samples[-1][0].claim.original_text = "Do not whisk it."
+    assert not _preparation_candidates(samples, kept)
+
+
+def test_editor_respects_transfer_identity_direction_and_polarity(tmp_path):
+    for start, changed in [
+        ("Add the salt.", "Add the sugar."),
+        ("Add the salt.", "Add the salt and sugar."),
+        ("Add the salt.", "Do not add the salt."),
+        ("Pour the milk into the red bowl.", "Pour the milk into the red pan."),
+    ]:
+        food = "salt" if "salt" in start else "milk"
+        c = _claim("a", "S1", start.split()[0].lower(), [("ingredient", food, food)])
+        result, _, _ = _editor_case(
+            tmp_path,
+            [start],
+            [[c]],
+            {"steps": [{"text": changed, "sources": ["D1"]}]},
+            ingredients=("salt", "sugar", "milk"),
+        )
+        assert result.steps[0].beginner_wording == start
+    transfers = [_claim(str(i), f"S{i}", "pour", [("ingredient", "milk", "milk")]) for i in (1, 2)]
+    drafts = ["Pour the milk into the bowl.", "Pour the milk into the pot."]
+    result, _, _ = _editor_case(
+        tmp_path,
+        drafts,
+        [[c] for c in transfers],
+        {"steps": [{"text": drafts[1], "sources": ["D1", "D2"]}]},
+        ingredients=("milk",),
+    )
+    assert [s.beginner_wording for s in result.steps] == drafts
+
+
+def test_editor_cannot_drop_implied_transfer_to_named_vessel(tmp_path):
+    add = _claim("add", "S1", "put", [("ingredient", "rice", "rice"), ("destination", "bowl", "bowl")])
+    recipe, _, _ = _editor_case(
+        tmp_path,
+        ["Put the rice into the bowl."],
+        [[add]],
+        {"steps": [], "dropped": [{"id": "D1", "reason": "implied"}]},
+        ingredients=("rice",),
+    )
+    assert [s.beginner_wording for s in recipe.steps] == ["Put the rice into the bowl."]

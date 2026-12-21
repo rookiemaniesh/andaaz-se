@@ -1177,6 +1177,47 @@ def vote_claims(samples: list[list[_Built]]) -> tuple[list[_Built], list[Diagnos
     return kept, diags
 
 
+def preparation_verb(text: str) -> str | None:
+    """Only affirmative preparation cues. Questions and suggestions need review."""
+    if re.search(
+        r"[?？]|नहीं|नही |मत |अगर|क्या |"
+        r"\b(no|not|never|without|avoid|skip|optional|could|might|should|if|don't)\b",
+        text,
+        re.I,
+    ):
+        return None
+    if re.search(r"घोल|\bdissolv(?:e[ds]?|ing)\b", text, re.I):
+        return "dissolve"
+    if re.search(r"मिला|मिक्स|\b(?:mix|whisk|blend)(?:ed|ing|es|s)?\b", text, re.I):
+        return "mix"
+    return None
+
+
+def _preparation_candidates(readings, voted):
+    """Retain a complementary reading beside a voted action on the same span."""
+    actions = {
+        (s.evidence_id, b.claim.predicate)
+        for b in voted
+        for s in b.claim.sources
+        if b.claim.kind in {ClaimKind.instruction, ClaimKind.action_mention}
+    }
+    spans = {sid for sid, _ in actions}
+    hints = {
+        (s.evidence_id, c.predicate)
+        for row in readings
+        for b in row
+        if (c := b.claim).predicate in {"mix", "dissolve"}
+        and c.context == ClaimContext.current_batch
+        and c.kind in {ClaimKind.instruction, ClaimKind.action_mention}
+        and c.modality
+        in {Modality.reported_completed, Modality.observed, Modality.announced, Modality.intended}
+        and preparation_verb(c.original_text) == c.predicate
+        for s in c.sources
+        if s.evidence_id in spans and (s.evidence_id, c.predicate) not in actions
+    }
+    return {sid: verb for sid, verb in hints if len({v for k, v in hints if k == sid}) == 1}
+
+
 def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[ClaimSet]:
     if ctx.model is None:
         raise ModelError("extract_claims needs a model client (FixtureClient in offline mode)")
@@ -1200,6 +1241,7 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
     by_chunk: dict[int, list] = {}
     for (chunk, k), res in zip(jobs, results, strict=True):
         by_chunk.setdefault(chunk.index, []).append((k, res))
+    candidates = {}
     readings_used: list[int] = []
     for chunk in work:
         readings: list[list[_Built]] = []
@@ -1236,6 +1278,7 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
             continue
         readings_used.append(len(readings))
         voted, dv = vote_claims(readings)
+        candidates.update(_preparation_candidates(readings, voted))
         diags += dv
         all_built += [(chunk.index, b) for b in voted]
     if n_samples > 1:
@@ -1320,7 +1363,9 @@ def extract_claims(ctx: RunContext, recording: RecordingInput) -> Artifact[Claim
     )
     questions = _build_questions(claims, raw_questions, local_map)
 
-    payload = ClaimSet(claims=claims, questions=questions, failed_spans=failed)
+    payload = ClaimSet(
+        claims=claims, questions=questions, failed_spans=failed, preparation_candidates=candidates
+    )
     prompt = load_prompt(PROMPT_NAME, PROMPT_VERSION)
     env = ctx.envelope(
         Stage.extraction, model_id=",".join(sorted(model_ids)) or None, prompt_version=prompt.id

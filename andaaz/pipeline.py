@@ -13,7 +13,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from andaaz.consistency import check_ingredient_uses, guard_quantities
+from andaaz.consistency import check_ingredient_uses, guard_quantities, preparation_plans, prepare_drafts
 from andaaz.extraction import extract_claims
 from andaaz.model import FixtureClient, ModelRequest, ModelResponse
 from andaaz.pointing import inspect_pointers
@@ -135,6 +135,7 @@ def run_text_pipeline(
     )
     keys["replay"] = ctx.save(ledger)
 
+    plans = preparation_plans(recording, claims.payload, graph.payload)
     recipe = render_recipe(
         ctx, recording, claims.payload, graph.payload, ledger_payload, associations, wording_pass=wording_pass
     )
@@ -145,6 +146,7 @@ def run_text_pipeline(
         ctx, recording, recipe.payload, manifest=manifest, index=frame_index
     )
 
+    prepare_drafts(plans, claims.payload, recipe.payload)
     recipe.payload.diagnostics = recipe.payload.diagnostics + run_editor(
         ctx, recording, claims.payload, graph.payload, recipe.payload
     )

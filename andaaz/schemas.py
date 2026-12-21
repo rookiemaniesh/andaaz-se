@@ -649,6 +649,8 @@ class VisualQuestion(Strict):
 
 class ClaimSet(Strict):
     claims: list[Claim]
+    # Minority readings are hints, never executable claims.
+    preparation_candidates: dict[Id, str] = {}
     questions: list[VisualQuestion] = []
     failed_spans: list[Id] = []
 

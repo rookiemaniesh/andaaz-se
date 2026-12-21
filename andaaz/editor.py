@@ -349,6 +349,17 @@ def _word_before(text: str, key: str) -> str:
     return words[-1].lower() if words else ""
 
 
+def _destination(text: str) -> str | None:
+    if not re.match(r"^(add|put|pour|transfer|sprinkle)\b", text, re.I):
+        return None
+    m = re.search(
+        r"\b(?:into|onto|to|in)\s+(?:(?:the|a|an)\s+)?(.+?)(?:[.,;!]|\s+(?:and|then|until|with)\b|$)",
+        text,
+        re.I,
+    )
+    return m.group(1).lower() if m else None
+
+
 def verify_step(
     item: EditedStep,
     drafts: dict[str, _Draft],
@@ -387,11 +398,31 @@ def verify_step(
     for c in cited_claims:
         from_sources |= _foods(" ".join((a.normalized or a.text) for a in c.arguments), vocabulary)
         from_sources |= _foods(c.translation_en or "", vocabulary)
+    if cited and bool(_NEGATION.search(bare)) != any(d.negated for d in cited):
+        return False, "prohibition lost" if not _NEGATION.search(bare) else "new prohibition"
+    transfers = [d for d in cited if any(is_transfer(c.predicate or "") for c in d.claims)]
+    if len(transfers) > 1 and not set.intersection(
+        *[{w.evidence_id for w in d.step.original_wording} for d in transfers]
+    ):
+        return False, "separate transfers"
+    for d in cited:
+        dest = _destination(d.masked)
+        if dest and _destination(bare) != dest:
+            return False, "changed destination"
+    # A food elsewhere in the recipe cannot justify substituting it in this step.
+    established = _foods(source_text, vocabulary) & allowed_foods
+    evidence = {
+        a.normalized.lower()
+        for d in cited
+        for c in d.claims
+        for a in c.arguments
+        if a.normalized and a.role in {"ingredient", "mixture", "portion"}
+    }
+    if established and (established - named or named - from_sources - evidence):
+        return False, "changed ingredient"
     for f in named - from_sources:
         if f not in allowed_foods:
             return False, f"new ingredient '{f}'"
-    if any(d.negated for d in cited) and not _NEGATION.search(bare):
-        return False, "prohibition lost"
     conds = {c for d in cited for c in d.conditions}
     if conds - {m.lower() for m in _CONDITION.findall(bare)}:
         return False, "condition lost"
@@ -833,10 +864,42 @@ _TRANSFORMS = (_PREPARATIONS - {"take out"}) | {
 _EQUIVALENTS = {"reduce": "reduce|cook down", "crush": "crush|pound", "roast": "roast|toast"}
 
 
+def _transfer_fallback(draft: _Draft, graph: ActionGraph) -> str | None:
+    """Don't discard a transfer with a known endpoint as merely implied."""
+    if draft.negated or draft.step.status != "required":
+        return None
+    transfers = [c for c in draft.claims if is_transfer(c.predicate or "")]
+    if not transfers:
+        return None
+    if _destination(draft.masked):
+        return draft.masked
+    if not draft.masked.startswith("Add everything."):
+        return None
+    vessels = {e.label for e in graph.entities if e.kind == "container"}
+    sources = {
+        v
+        for v in vessels
+        for c in transfers
+        if re.search(
+            rf"\b(?:whatever is in|contents of|remaining in|left in) (?:the |our |my )?{re.escape(v)}\b",
+            c.translation_en or "",
+            re.I,
+        )
+    }
+    if len(sources) == 1:
+        return draft.masked.replace("everything", f"the remaining contents of the {sources.pop()}", 1)
+    return None
+
+
 def _lost_operation(draft: _Draft, text: str) -> bool:
     if draft.negated or not draft.masked:
         return False
     verb = draft.masked.lower().split()[0]
+    if verb in {"mix", "dissolve"} and draft.step.ingredients:
+        if not re.search(rf"\b{verb}\b", text, re.I):
+            return True
+        if "Add the mixture." in draft.masked and not re.search(r"\b(add|pour|transfer)\b", text, re.I):
+            return True
     if verb in {"add", "pour", "transfer"} and draft.step.ingredients:
         return not re.search(r"\b(add|pour|transfer|put|stir in|fold in|sprinkle)\b", text, re.I)
     if draft.masked.lower().startswith("cook down "):
@@ -992,8 +1055,10 @@ def run_editor(
     for d in drafts:
         if d.did in covered:
             continue
+        transfer = _transfer_fallback(d, graph)
         if (
             d.did in dropped_ok
+            and not transfer
             and not _lost_operation(d, "")
             and not d.holders
             and not d.negated
@@ -1013,7 +1078,7 @@ def run_editor(
             diags.append(
                 _diag("editor.fallback", Severity.info, f"{d.did} kept in draft wording", [d.step.id])
             )
-        items.append(_Item(d.masked, [d], [], False))
+        items.append(_Item(transfer or d.masked, [d], [], False))
 
     items, silent = drop_camera_only(items)
     for how in silent:

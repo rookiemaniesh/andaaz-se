@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from itertools import pairwise
 
 from andaaz import numwords
 from andaaz.alignment.lexicon import INGREDIENT_SYNONYMS
-from andaaz.extraction import hedge_word
+from andaaz.extraction import hedge_word, preparation_verb
 from andaaz.lexicon import FOODS
 from andaaz.quantities import display_quantity
 from andaaz.referring import argument_refers, can_name_ingredient, ingredient_name
-from andaaz.render import _contains_word, _resolution, is_transfer
+from andaaz.render import _contains_word, _food_parts, _resolution, is_transfer
 from andaaz.schemas import (
     ActionGraph,
     Claim,
@@ -208,6 +209,122 @@ def _following_name(
     _link(step, line, [w.evidence_id for w in step.original_wording])
 
 
+def _mentioned_foods(text: str) -> set[str]:
+    found = set(_food_parts(text))
+    found.update(en for word, (_, en) in FOODS.items() if _contains_word(text, word))
+    for alias, name in INGREDIENT_SYNONYMS.items():
+        if (_contains_word(text, alias) or _contains_word(text, name)) and not any(
+            _contains_word(part, name) for part in found
+        ):
+            found.add(name)
+    return found
+
+
+@dataclass(frozen=True)
+class Preparation:
+    mixture: str
+    cue: SpeechEvidence
+    verb: str
+
+
+def preparation_plans(
+    recording: RecordingInput, claims: ClaimSet, graph: ActionGraph
+) -> dict[str, Preparation]:
+    """Link a measured component to a later mixture transfer before rendering."""
+    speech = {e.id: e for e in recording.evidence if isinstance(e, SpeechEvidence)}
+    active = {
+        c.id: c
+        for c in claims.claims
+        if c.context == ClaimContext.current_batch
+        and not _negative(c)
+        and c.modality not in {Modality.optional, Modality.conditional, Modality.unclear}
+    }
+    # Include locally named ingredients even if the shared food lexicon lacks them.
+    local_names = {
+        ingredient_name(a).lower()
+        for c in active.values()
+        for a in c.arguments
+        if a.role == "ingredient" and not argument_refers(a) and ingredient_name(a)
+    }
+    plans = {}
+    for action in graph.actions:
+        if not is_transfer(action.predicate) or action.execution_status == "negated":
+            continue
+        group = [active[i] for i in action.claim_ids if i in active]
+        mixtures = {
+            (a.normalized, s.evidence_id)
+            for c in group
+            for a in c.arguments
+            if a.role == "mixture" and a.normalized and not a.referring
+            for s in c.sources
+            if s.evidence_id in speech and len(a.normalized.split()) >= 2
+        }
+        if len(mixtures) != 1:
+            continue
+        mixture, end = mixtures.pop()
+        parts = set(_food_parts(mixture))
+        parts.update(
+            n
+            for n in sorted(local_names, key=len, reverse=True)
+            if _contains_word(mixture, n) and n != mixture and not any(_contains_word(p, n) for p in parts)
+        )
+        if len(parts) != 2:
+            continue
+        starts = [
+            s.evidence_id
+            for c in group
+            if c.quantity
+            and c.quantity.kind in {"approximate", "exact", "household_count", "interval"}
+            and any(a.role == "ingredient" and not a.referring and a.normalized in parts for a in c.arguments)
+            for s in c.sources
+            if s.evidence_id in speech
+        ]
+        if len(starts) != 1:
+            continue
+        left, right = speech[starts[0]], speech[end]
+        cues = [
+            e
+            for e in speech.values()
+            if left.start_ms < e.start_ms < right.start_ms
+            and left.speaker == e.speaker == right.speaker
+            and preparation_verb(e.text)
+        ]
+        if len(cues) != 1:
+            continue
+        cue = cues[0]
+        verb = preparation_verb(cue.text)
+        evidence = [c for c in active.values() if any(s.evidence_id == cue.id for s in c.sources)]
+        # A minority reading can supply the operation, never override contrary material evidence.
+        if not (
+            claims.preparation_candidates.get(cue.id) == verb
+            or any(c.predicate == verb or is_transfer(c.predicate or "") for c in evidence)
+        ):
+            continue
+        named = {
+            a.normalized
+            for c in evidence
+            for a in c.arguments
+            if a.role == "ingredient" and a.normalized and not argument_refers(a) and ingredient_name(a)
+        }
+        named.update(_mentioned_foods(cue.text))
+        if named - parts:
+            continue
+        plans[action.id] = Preparation(mixture, cue, verb)
+    return plans
+
+
+def prepare_drafts(plans: dict[str, Preparation], claims: ClaimSet, recipe: RecipeOutput) -> None:
+    for step in list(recipe.steps):
+        if step.status != "required" or len(step.action_ids) != 1:
+            continue
+        plan = plans.get(step.action_ids[0])
+        if plan:
+            cue = OriginalWording(evidence_id=plan.cue.id, text=plan.cue.text)
+            _restore_preparation(
+                step, plan.mixture, recipe.ingredients, claims.claims, cue, recipe.steps, plan.verb
+            )
+
+
 def _restore_preparation(
     step: RecipeStep,
     mixture: str,
@@ -215,21 +332,24 @@ def _restore_preparation(
     claims: list[Claim],
     cue: OriginalWording | None = None,
     steps: list[RecipeStep] | None = None,
+    planned_verb: str | None = None,
 ):
     """Expand a bare mixture addition only when its own evidence includes a preparation verb."""
     parts = [line for line in lines if _contains_word(mixture, line.name)]
     if len(parts) != 2 or not re.fullmatch(r"Add (?:[^.!?]|[.](?=\d))+[.]?", step.beginner_wording):
         return
-    wording = step.original_wording + ([cue] if cue else [])
+    wording = step.original_wording + (
+        [cue] if cue and not any(w.evidence_id == cue.evidence_id for w in step.original_wording) else []
+    )
     text = " ".join(w.text for w in wording)
-    if re.search(r"नहीं|मत |\b(?:not|never|without)\b", text, re.I):
+    operation = planned_verb or preparation_verb(text)
+    if not operation:
         return
-    if re.search(r"घोल|\bdissolv", text, re.I):
-        verb = "Dissolve"
-    elif re.search(r"मिला|मिक्स|\b(?:mix|whisk|blend)\w*\b", text, re.I):
-        verb = "Mix"
-    else:
-        return
+    # The late fallback must not associate a different mixture with this transfer either.
+    for w in wording:
+        if preparation_verb(w.text) and _mentioned_foods(w.text) - {line.name for line in parts}:
+            return
+    verb = operation.capitalize()
     ids = [w.evidence_id for w in wording]
     measured = [
         (line, c.quantity)
@@ -250,6 +370,7 @@ def _restore_preparation(
     if target not in {
         mixture,
         f"the {mixture}",
+        f"the {other.name}" if planned_verb else mixture,
         f"the {other.name} and {base.name}",
         f"the {base.name} and {other.name}",
         f"the {base.name}",
